@@ -1,8 +1,4 @@
-"""
-Legacy help strings (flat text). The web app help panel is built from README.md via
-build_neurosim_web.py (Markdown → HTML). This module is kept for reference or offline
-copy/paste only — it is not imported by the build script.
-"""
+"""Help text for the Python desktop simulator."""
 
 
 def get_defs():

@@ -1,10 +1,9 @@
 #!/usr/bin/env python3
 """
 Download MNIST or Fashion-MNIST (IDX, gzip) from the public web and write
-JSON suitable for the browser simulator (press M → J and pick this file).
-
-Output shape matches neurosim/training.py: one-hot target is at cells[9:19, 14]
-(first index x = 9..18, second y = 14), same as neurosim_web.js prediction.
+JSON for NeuroSim. Choose Open in the browser and select the resulting file.
+Compact records store 784 row-major intensities and one class index per image.
+The full format represents each intensity and target as a cell.
 
 Uses only the Python standard library (no TensorFlow).
 """
