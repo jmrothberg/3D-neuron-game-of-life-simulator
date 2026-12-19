@@ -2,7 +2,28 @@
 
 **[Open the simulator](https://jmrothberg.github.io/3D-neuron-game-of-life-simulator/neurosim_web.html)** · [Read the single source file](neurosim_web.html)
 
-**Press Run MNIST demo.** The browser creates a population with random dendrite weights, teaches it handwritten digits and then runs a separate test. Every prediction, birth, death and score comes from the current simulation.
+**Choose a guided run**
+
+- **Run Transformer demo** starts with random weights and two hidden planes. It predicts the next character in Tiny Shakespeare, shows a newborn’s inheritance and finishes with a frozen test. Press **Run** afterward to keep learning with that same network.
+- **Run MNIST demo** grows and trains neurons on 400 handwritten digits, then tests on 100 different digits. **Continue training** keeps the trained network. **Replay demo** starts over.
+
+**Run your own experiment** with the Grow, Train and Prune switches. **Until paused** repeats across passes. **To end of pass** stops at the next boundary. **To validation goal** checks your chosen percentage at the end of each pass. A goal may be unreachable. Use Pause at any time. The separate test set never determines when training stops.
+
+## Watch a neuron learn
+
+Click a neuron during training to follow it without pausing. The gold ring marks the watched neuron. **Live protein** displays one protein with a bead for each site. Choose a protein, then click a bead or select a character or wire. If the neuron dies, the watch moves to another living neuron and starts a new trace.
+
+| What you see | What it means |
+|---|---|
+| Purple bead | Binding at a character site. Larger fill means stronger binding. |
+| Teal or orange bead | Positive or negative value. Bead size is relative to this protein’s strongest site. |
+| White ring and bright edges | The white ring marks the selected site. Colored outlines indicate sites changed since the batch began. |
+| Before batch → Now | The selected site’s actual values. Binding changes are in percentage points. |
+| Small line chart | Up to 60 recent batch states, with the current state while partway through a batch. |
+
+**Births** follows the latest generation with newborns. Choose a child to hold its record. Select a colored gene to see both parents’ values and the child’s allele at birth. Teal A and violet B identify parents. Orange ✦ indicates a mutation draw, which can yield the same value. Both parent selections can refer to the same neuron.
+
+A child can take genes from both parents. When protein inheritance is on, **one compatible donor** supplies the learning proteins. The chart shows the donor, the number of inherited sites and how many differed from their initial states. Pick a protein, then a site to see the transferred value. **Watch this neuron learn** follows the child’s independent changes. Open **Genome → Birth record** for another surviving neuron. Earlier saves may lack detailed birth snapshots.
 
 **Grow your own neurons on Tiny Shakespeare**
 
@@ -10,7 +31,7 @@
 2. Expand **Starter chromosomes**. Click a gene to see its protein. Check **Use these exact genes for every neuron I draw** to give all your starting neurons that chromosome set. Leave it off to vary the founders.
 3. Choose **Draw neurons**. Drag across three neighboring squares, or click **Draw 3 in a row**. The grid is a slice of the 3D network. Use the layer menu to draw on another plane.
 4. Press **Run**. The first step grows and wires neurons before they learn their first batch. Watch the layer counts, dendrites, training updates and validation score. Choose **3D** to orbit the network.
-5. Click a neuron and choose **Genome**. In **Gene → Protein**, click **Binding**. Inspect a character site and compare its state at birth with its state now. After growth, **Find inherited memory** locates a child with a donor when available.
+5. Pause, click a neuron and choose **Genome**. In **Gene → Protein**, click **Binding**. Inspect a character site and compare its state at birth with its state now. After growth, **Find inherited memory** locates a child with a donor when available.
 
 Use **Open Transformer network** to start with a populated network. Use **Apply to this network** to change the examples a population sees while keeping its neurons.
 
@@ -23,7 +44,7 @@ Use **Open Transformer network** to start with a populated network. Use **Apply 
 | Temporal | 22 | 4 | The next character using sparse time reads, fading with age |
 | Transformer | 25 | 6 | The next character using sparse causal attention and a direct path from the newest character |
 
-Each species has its own population. Change **Neuron species** to switch. Returning to a population restores it paused in manual mode. **Back to images** and the Shakespeare shortcut also switch tasks. Save each network you want to keep before closing the tab. **Guide** contains interactive chromosome charts and protein models for all four species.
+Each species has its own population. Change **Neuron species** to switch. Returning to a population restores it paused in manual mode. Choose **Image** to return to digits or clothing. Save each network you want to keep before closing the tab. **Guide** contains interactive chromosome charts and protein models for all four species.
 
 ## Follow a gene to a molecule
 
@@ -94,7 +115,7 @@ The rolling input contains the last 12 characters. The molecular state stores le
 ## See every cell and connection
 
 1. Choose **3D**, then **All connections** in the menu beside the cell color. The legend counts the actual sites and wires drawn. Drag to orbit, scroll to zoom and use **Fit view** to return. In a crowded network, **2D** separates the layers. Click **Done drawing** to see the entire network.
-2. Open **Wiring & memory** to pause. Choose a plane and a cell by address, including a cell hidden behind another. You can also click a cell in the network and choose **Memory**. The coordinates are horizontal position x, vertical position y and plane z.
+2. Open **Lessons → Wiring & memory** to pause. Choose a plane and a cell by address, including a cell hidden behind another. You can also click a cell in the network and choose **Memory**. The coordinates are horizontal position x, vertical position y and plane z.
 3. **Inputs** lists every incoming dendrite. **Receivers** lists every cell that reads this one. Choose a wire to light up both ends. Compare the signal going forward with the error coming back. **Visit** moves to the other cell. **Explain this weight** follows the math using that specific connection.
 4. Compare **At prediction** and **Stored now**. The first is the weight used in the displayed calculation. The second includes any completed batch update. Expand **How it remembers past training** for the moving averages and pending gradient. Each dendrite and bias owns its own learning history. An input has no learned parameters.
 
@@ -112,7 +133,16 @@ flowchart LR
 
 ## Grow a character predictor
 
-**Run Tiny Shakespeare** starts a new population the first time. Its 12 input buttons show a real passage from left to right. **␣** means a space and **↵** means a line break. Click a character to find its active input. The grid of probabilities beside the network shows all 65 possible next characters. Teal marks the answer. Orange marks an incorrect guess.
+**Run Transformer demo** uses the same neuron, growth and learning code as a manual experiment. Each first-layer reader has a scalar attention head. The query for the newest character compares with the keys for a few positions in the last 12 characters. The 65 outputs vote on what comes next.
+
+1. The first 32 examples advance by one character at a time. The rest of the 32,768 training examples are shuffled and shown one batch at a time.
+2. Validation compares the same 512 held-out examples from the initial network through training. Lower loss means the model assigns more probability to the actual answers.
+3. A new generation grows before each group of 256 batches. The guide shows what a newborn inherited unless you already chose your own neuron to watch.
+4. The last 2,048 reserved examples are scored with learning off. The simulator compares neuron state before and after this test, and reports the accuracy of always guessing the most common training character on those same examples.
+
+**Read the input plane.** The oldest character is at the top, the newest at the bottom. Each active site is one character in a row of 65 possibilities. Switch to **28 × 28 sites** to see the physical positions used by wiring. The row above the network shows the same characters from left to right. **␣** is a space and **↵** a line break. Violet highlights time reads, with fill proportional to the share. Teal marks direct inputs. The guess and actual answer appear separately.
+
+**Read in order** advances one real training example at a time. If you switch midway through a shuffled pass, only the remaining examples are sorted. The next pass is continuous. The model still applies accumulated gradients at batch boundaries. Use **Speed** to slow down or **Step** to move one character at a time.
 
 ```text
 12 previous characters      3D growing tissue       next character
@@ -122,8 +152,8 @@ flowchart LR
 
 - **Context.** The most recent character occupies the first 65 sites. Each earlier position gets another 65. Four input sites stay quiet. The answer is withheld until scoring. The rolling text window supplies short-term context. The cells retain weights, biases and training statistics across examples. The Letter species uses a feedforward predictor. Temporal and Transformer add the memory mechanisms above.
 - **Wiring.** In the Letter species, the first hidden layer initially tries to spend half of each cell's free slots on the two most recent characters, within that cell's radius. The default maximum is 48 dendrites per receiving cell, with reach up to 27 sites and two earlier planes. **Pruning & life rules** shows the settings. **Memory** shows the individual genes.
-- **Run.** One pass teaches 32,768 shuffled examples in batches of 32. The populated text demo’s life interval is 256 batches, giving four growth steps per pass. Switch **Grow**, **Train** and **Prune** independently. Slide **Speed** left for layer-by-layer playback. **Draw neurons** keeps the task and lets you draw the first neurons yourself.
-- **Check learning.** The curve samples the first 512 training examples and the chosen validation range at regular updates. The default validation set has 512 examples. A separate frozen test scores 2,048 examples at the end of a run. Use the arrows to inspect test predictions. Backprop in a test lesson is hypothetical. **Run** teaches another pass. **Data** changes the ranges on the current network. Leave at least 12 unused examples between ranges so their contexts stay separate.
+- **Run.** One default pass teaches 32,768 examples in batches of 32. The populated text demo’s life interval is 256 batches, giving four growth steps per pass. Switch **Grow**, **Train** and **Prune** independently. Slide **Speed** left for layer-by-layer playback. **Draw neurons** keeps the task and lets you draw the first neurons yourself.
+- **Check learning.** The curve samples the first 512 training examples and the chosen validation range at regular updates. The default validation set has 512 examples. The demo scores 2,048 separate test examples. In manual mode choose **Test without learning** to score and pause. Use the arrows to inspect test predictions. Backprop in a test lesson is hypothetical. **Run** resumes according to the selected stopping rule. **Data** changes the ranges on the current network. Leave at least 12 unused examples between ranges so their contexts stay separate.
 - **Write 100 characters.** Enter a prompt below the network. The simulator samples a character from the learned probabilities, appends it and repeats using the latest 12 characters. Short prompts use leading spaces. The sample uses its own repeatable random sequence and leaves training unchanged. Expect fragments and spelling patterns.
 
 The single HTML file includes excerpts from [Andrej Karpathy’s Tiny Shakespeare corpus](https://github.com/karpathy/char-rnn/blob/master/data/tinyshakespeare/input.txt). The first 100,012 characters provide up to 100,000 training examples. The final 2,584 characters supply the default validation and test passages with their contexts.
@@ -132,19 +162,19 @@ The single HTML file includes excerpts from [Andrej Karpathy’s Tiny Shakespear
 
 1. Open **Data** and keep the same neuron species. Pick **MNIST**, **Fashion MNIST** or **Tiny Shakespeare**, then expand **Edit sets**. For images, **Load JSON** imports a single row and **Split one JSON 80 / 20** fills training and validation. For text, choose separate character ranges with at least 12 unused examples between them.
 2. Set **Start** and **Count**. Image numbers begin at 1. Example training range 1–350 uses Start 1 and Count 350. Validation 351–500 uses Start 351 and Count 150. Check the thumbnails.
-3. Choose **Apply to this network**. The simulator pauses and keeps your living cells, wiring, genes, biases, learned weights and Adam memory. **Train one batch** teaches those same cells. **Run** repeats the checked actions. Applying from the guided demo opens manual mode with only Train checked. Existing manual switches stay as you set them.
+3. Choose **Apply to this network**. The simulator pauses and keeps your living cells, wiring, genes, biases, learned weights and Adam memory. **Single actions → Train one batch** teaches those same neurons. **Run** repeats the checked actions. Applying from the guided MNIST demo opens manual mode with only Train checked. Existing manual switches stay as you set them.
 4. To test without learning, check **Include test set**, choose a separate source or range and press **Apply & test**. Look under **Learning** for the score. Keep test data out of training. The panel checks overlapping rows in the same source. Different files can contain duplicates, and the simulator cannot tell which images a network saw in earlier experiments.
 
 Changing validation alone keeps your current training order, epoch and unfinished batch. Changing training restarts the image order and epoch count. If a batch is unfinished, the panel shows how many images have pending gradients that will be cleared. Completed updates stay. Changing either set starts a fresh score chart so measurements from different sets stay separate. The total images trained and update counts follow the network.
 
-**New network**, **Draw neurons** and **Run MNIST demo** start new populations. Use **Data** to keep the current one.
+**New network**, **Draw neurons** and both guided demos start fresh populations. Use **Data** to keep the current one.
 
 ## Grow and train at the same time
 
 1. Click **Draw neurons**. Drag across three adjacent sites in a straight line, or press **Draw 3 in a row**. Start a drag on a neuron to erase it. The row goes on the enlarged hidden layer. Try birth gene 3 first.
 2. Press **Run**. Grow and Train start checked, with Prune off. A drawing starts with one growth step per batch for images and one every 20 batches for text. The first growth step precedes the first batch in either case. Watch **Gen**, **images trained** or **characters trained**, and **updates**.
 3. Change the **Grow**, **Train** and **Prune** checkboxes as it runs. Turn off Train for growth alone. Turn off Grow and leave Train on to keep teaching the same population. Prune is independent. Each round reads the switches again.
-4. **Pause** stops the run. **Step** does one round. **Run** repeats the checked actions. **Life every** sets the spacing between life steps. At five batches the first life step is before batch 1, the next before batch 6.
+4. **Pause** stops the run. **Step** does one round. **Single actions** lets you grow, train or prune once. **Run** repeats the checked actions. **Life every** sets the spacing between life steps. At five batches the first life step is before batch 1, the next before batch 6.
 
 **Draw neurons** starts empty hidden layers, a fresh training record and new output cells. It uses the chosen data and architecture. **Edit neurons** draws on your existing network. **Return to my network** restores the previous experiment in manual mode. Save a JSON copy before leaving the tab.
 
@@ -194,11 +224,11 @@ The six bars show **training accuracy during each pass**, measured as the networ
 1. **Run MNIST demo** and wait for the first training image. At the default speed it plays one layer at a time. Teal dots carry signals toward the ten votes. Orange dots carry error back toward the pixels. Each receiving cell highlights its strongest contribution in the current direction. Learning uses all connected dendrites.
 2. **Move Speed left** to keep following every image layer by layer. The three leftmost positions give 3, 1.5 or 1 second per layer. Move right for individual images or all the way right for **By batch**. Batch view draws the final image on the network and shows all 20 guesses underneath. Speed changes the presentation only.
 3. **Pause trace** and use **‹ / ›** to move between layers. **End trace** returns to the ordinary view. **Trace signal** replays an image without applying another update. During the frozen test it only moves forward. Outside a trace, **Pause demo** and **Step** advance one generation, image or phase transition at a time.
-4. **Click a cell** in 2D or 3D, a vote under the digit or **Cell lesson**. This pauses the simulation. Start with a hidden cell to explore all six tabs. Close the lesson and use **Resume demo** to continue the guided run.
+4. **Click a neuron** during training to watch it live. For the math, pause and click a neuron or choose **Lessons → Cell lesson**. Close the lesson and resume the run.
 
 ### Follow the math inside a cell
 
-Press **Follow the error**. The network pauses and highlights the output it guessed. The lesson sits beside the network on a computer and below it on a phone.
+Press **Lessons → Follow the error**. The network pauses and highlights the output it guessed. The lesson sits beside the network on a computer and below it on a phone.
 
 1. **Vote.** The correct output should get 1 and the others 0. Subtract the target from the actual vote. If the answer is 8 and output 4 gets 0.27, its error is `0.27 − 0 = +0.27`. Lowering that score helps. If output 8 gets 0.12, its error is `0.12 − 1 = −0.88`. Raising that score helps. **Compare output** switches between them after a mistake.
 2. **Slope.** Multiply the error by the input on one dendrite. This tells you how sensitive the loss is to the weight. Try lowering or raising that weight by 0.01. The program recomputes the loss for the same image without changing the network.
@@ -244,8 +274,8 @@ For offline use, download [the HTML file](https://raw.githubusercontent.com/jmro
 
 1. **Select the correct digit** under Prediction. The white ring marks its output cell. Teal lines are positive weights, orange lines negative. Close the cell lesson to see the inspector. Select an input there to go one cell farther back.
 2. **Click Trace signal** to replay the forward signals and returning errors for that image. The animation shows one strongest contribution per receiving cell in each direction. It leaves the weights untouched.
-3. **Press Train one batch**, then check **Train** and press **Run**. Choose **Hold validation image**. Watch the same validation image as learning proceeds. Choose **Weight change** to see where the last update was largest. Select **Genes & proteins → All values & weights** for individual weights, weighted inputs and changes.
-4. **Switch to 3D** and drag to orbit. Choose **Layer skips** to highlight longer dendrites. Use **Grow once** for one generation or **Run** with only Grow checked to watch the genetic rules alone. Lime rings mark births and pink crosses mark deaths.
+3. **Choose Single actions → Train one batch**, then check **Train** and press **Run**. Choose **Hold validation image**. Watch the same validation image as learning proceeds. Choose **Weight change** to see where the last update was largest. Select **Genes & proteins → All values & weights** for individual weights, weighted inputs and changes.
+4. **Switch to 3D** and drag to orbit. Choose **Layer skips** to highlight longer dendrites. Use **Single actions → Grow once** for one generation or **Run** with only Grow checked to watch the genetic rules alone. Lime rings mark births and pink crosses mark deaths.
 
 ```mermaid
 flowchart LR
