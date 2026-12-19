@@ -4,6 +4,45 @@
 
 **Press Run MNIST demo.** The browser creates a population with random dendrite weights, teaches it handwritten digits and then runs a separate test. Every prediction, birth, death and score comes from the current simulation.
 
+**Or press Run Tiny Shakespeare.** Two hidden layers grow in 3D and learn to predict the next character. Switch between the two networks with **Back to images** and **Back to Shakespeare**. Returning to a task opens its network paused in manual mode. Use **Save** on each network you want to keep before closing the tab.
+
+## See every cell and connection
+
+1. Choose **3D**, then **All connections** in the menu beside the cell color. The legend counts the actual sites and wires drawn. Drag to orbit, scroll to zoom and use **Fit view** to return. In a crowded network, **2D** separates the layers. Exit single-layer planting to see the entire network.
+2. Open **Wiring & memory** to pause. Choose a plane and a cell by address, including a cell hidden behind another. You can also click a cell in the network and choose **Memory**. The coordinates are horizontal position x, vertical position y and plane z.
+3. **Inputs** lists every incoming dendrite. **Receivers** lists every cell that reads this one. Choose a wire to light up both ends. Compare the signal going forward with the error coming back. **Visit** moves to the other cell. **Explain this weight** follows the math using that specific connection.
+4. Compare **At prediction** and **Stored now**. The first is the weight used in the displayed calculation. The second includes any completed batch update. Expand **How it remembers past training** for the moving averages and pending gradient. Each dendrite and bias owns its own learning history. An input has no learned parameters.
+
+```mermaid
+flowchart LR
+  S["Source cell<br/>sends signal x"] -->|"x"| W
+  subgraph R["Receiving cell"]
+    W["Dendrite<br/>weight w and Adam memory"] -->|"x × w"| C["Sum inputs and bias<br/>then fire"]
+    C -->|"local error × x"| W
+  end
+  W -.->|"local error × w"| S
+```
+
+**What is local?** The hidden cells occupy a 28 × 28 grid on each plane. Growth checks adjacent sites in three dimensions. A cell chooses its own input sites within its inherited limits. Learning changes the receiving cell's dendrites. The simulator coordinates the shared clock, example order, output comparison and batch boundaries. Leave **Also prune by rank** off to use local thresholds without a population ranking. Input and output sites are fixed.
+
+## Grow a character predictor
+
+**Run Tiny Shakespeare** starts a new population the first time. Its 12 input buttons show a real passage from left to right. **␣** means a space and **↵** means a line break. Click a character to find its active input. The grid of probabilities beside the network shows all 65 possible next characters. Teal marks the answer. Orange marks an incorrect guess.
+
+```text
+12 previous characters      3D growing tissue       next character
+12 × 65 input sites    →    Layer 1 → Layer 2   →   65 votes
+      12 active             with layer skips         one answer
+```
+
+- **Context.** The most recent character occupies the first 65 sites. Each earlier position gets another 65. Four input sites stay quiet. The answer is withheld until scoring. The rolling text window supplies short-term context. The cells retain weights, biases and training statistics across examples. This is a feedforward character predictor without recurrent state or transformer attention.
+- **Wiring.** The first hidden layer tries to spend half of each cell's free slots on the two most recent characters, within that cell's radius. The default maximum is 48 dendrites per receiving cell, with reach up to 27 sites and two earlier planes. **Pruning & life rules** shows the settings. **Memory** shows the individual genes.
+- **Run.** One pass teaches 32,768 shuffled examples in batches of 32. The default life interval is 256 batches, giving four growth steps per pass. Switch **Grow**, **Train** and **Prune** independently. Slide **Speed** left for layer-by-layer playback. **Clean slate · Draw** keeps the task and lets you plant the first cells yourself.
+- **Check learning.** The curve samples the first 512 training examples and the chosen validation range at regular updates. The default validation set has 512 examples. A separate frozen test scores 2,048 examples at the end of a run. Use the arrows to inspect test predictions. Backprop in a test lesson is hypothetical. **Run** teaches another pass. **Data** changes the ranges on the current network. Leave at least 12 unused examples between ranges so their contexts stay separate.
+- **Write 100 characters.** Enter a prompt below the network. The simulator samples a character from the learned probabilities, appends it and repeats using the latest 12 characters. Short prompts use leading spaces. The sample uses its own repeatable random sequence and leaves training unchanged. Expect fragments and spelling patterns.
+
+The single HTML file includes excerpts from [Andrej Karpathy’s Tiny Shakespeare corpus](https://github.com/karpathy/char-rnn/blob/master/data/tinyshakespeare/input.txt). The first 100,012 characters provide up to 100,000 training examples. The final 2,584 characters supply the default validation and test passages with their contexts.
+
 ## Change images on the network you have
 
 **Choose Data in the top bar.** If your network is open in a tab without Data, use **Save** there first. Open the updated simulator in another tab, click **Open** and select your saved network JSON.
@@ -51,7 +90,7 @@ Open **Pruning & life rules**. Choose a rule and click **Preview pruning**. Purp
 | Forward OR reverse | The charge range exceeds the minimum in at least one direction. |
 | Forward AND reverse | Both ranges exceed the minimum. |
 
-The signal rules work even before training. The forward range is the maximum minus minimum charge across training images. The reverse range uses the ten class signals sent separately through the actual dendrites in reverse. These scans never apply gradients. Higher minimum changes generally remove more cells. Preview first, especially with a small population.
+The signal rules work even before training. The forward range is the maximum minus minimum charge across training examples. The reverse range uses all class signals sent separately through the actual dendrites in reverse. These scans never apply gradients. Higher minimum changes generally remove more cells. Preview first, especially with a small population.
 
 **Protect contributing cells** applies to crowding and isolation during growth. Optional somatic mutation lets living cells change their birth, isolation and crowding genes at their own mutation rate.
 
@@ -72,7 +111,7 @@ The six bars show **training accuracy during each pass**, measured as the networ
 1. **Run MNIST demo** and wait for the first training image. At the default speed it plays one layer at a time. Teal dots carry signals toward the ten votes. Orange dots carry error back toward the pixels. Each receiving cell highlights its strongest contribution in the current direction. Learning uses all connected dendrites.
 2. **Move Speed left** to keep following every image layer by layer. The three leftmost positions give 3, 1.5 or 1 second per layer. Move right for individual images or all the way right for **By batch**. Batch view draws the final image on the network and shows all 20 guesses underneath. Speed changes the presentation only.
 3. **Pause trace** and use **‹ / ›** to move between layers. **End trace** returns to the ordinary view. **Trace signal** replays an image without applying another update. During the frozen test it only moves forward. Outside a trace, **Pause demo** and **Step** advance one generation, image or phase transition at a time.
-4. **Click a cell** in 2D or 3D, a vote under the digit or **Cell lesson**. This pauses the simulation. Start with a hidden cell to explore all four tabs. Close the lesson and use **Resume demo** to continue the guided run.
+4. **Click a cell** in 2D or 3D, a vote under the digit or **Cell lesson**. This pauses the simulation. Start with a hidden cell to explore all five tabs. Close the lesson and use **Resume demo** to continue the guided run.
 
 ### Follow the math inside a cell
 
@@ -165,7 +204,7 @@ flowchart LR
 
 **Initialization.** Each cell counts its actual inputs. For a hidden cell with `n` inputs and negative slope `a`, the starting weight standard deviation is `sqrt(2 / ((1 + a²) × n))`. An output uses `1 / sqrt(n)`. Bias starts at zero. A disconnected cell has no weight samples. The calibrated option centers each newborn's weighted input on up to 48 unlabeled training images and limits the gain to 0.25–3. Existing weights keep their learned values.
 
-**Learning.** A hidden cell sums its weighted inputs and bias, then applies its own leaky ReLU. Ten linear output cells supply scores to a shared softmax. Cross-entropy measures the loss. Each output starts with probability minus the one-hot target. Each cell sends its error times its own weight back to that exact source. Contributions from all paths add before the source responds. Only after the batch does each cell update its own bias and dendrites using Adam moments and its own learning rate. Weight decay applies to dendrites. Learning is supervised. The simulator coordinates pass order, class comparison and batch timing.
+**Learning.** A hidden cell sums its weighted inputs and bias, then applies its own leaky ReLU. The output cells (10 for images or 65 for characters) supply scores to a shared softmax. Cross-entropy measures the loss. Each output starts with probability minus the one-hot target. Each cell sends its error times its own weight back to that exact source. Contributions from all paths add before the source responds. Only after the batch does each cell update its own bias and dendrites using Adam moments and its own learning rate. Weight decay applies to dendrites. Learning is supervised. The simulator coordinates pass order, class comparison and batch timing.
 
 **Growth.** Each hidden site sees up to 26 hidden neighbors. Everyone reads the same generation. A potential parent must match the local birth count. A child inherits traits separately from two randomly chosen neighbors, with possible mutation, and must match the birth count too. A cell dies at or below its isolation threshold or at or above its crowding threshold unless contribution protection applies. A surviving connection keeps both its weight and optimizer memory. Vacant slots can accept new inputs. A full cell keeps its connections even when new neighbors appear.
 
@@ -182,7 +221,8 @@ flowchart LR
 | 2D / 3D · 2 or 3 | Flat planes or an orbiting stack. Scroll in 3D to zoom and use Fit view to reset. |
 | Color selector · G | Charge and error show signs. Weight strength and change use mean absolute values. Brightness is scaled separately within each plane. |
 | Reverse signal | Start with one vote at the selected output and sum weighted paths backward. This shows connectivity. Backprop error includes the target and activation derivatives. |
-| Selected cell / Strongest paths / Layer skips | Trace a receiver or highlight one strongest eligible path per receiver, up to 350 lines. The display limit never changes the math. |
+| All connections / Selected cell | Draw every connection or focus on the selected cell's incoming wires. Selecting an input shows its receivers. |
+| Strongest paths / Layer skips | Highlight one strongest eligible path per receiver, up to 350 lines. The display limit never changes the math. |
 | Edit cells | In 2D, click a hidden site to plant or remove a cell. A starting density of zero gives a blank canvas. |
 | Grow once · A / Prune once · P | Pause learning and apply one population change. Run with only Grow checked repeats without training. |
 | New network | Set seed, density, layers, radius, depth, budget, learning rate, batch and initialization. Turn off individual traits for uniform network settings. |
@@ -223,11 +263,11 @@ Open `neurosim_web.html` in a text editor. Start at `prepareDemo` for the initia
 flowchart TD
   Start["main → begin"] --> Frame["frame"]
   Frame --> Demo["advanceDemo"]
-  Demo --> Batch["trainOnScreen → learnNextImage"]
+  Demo --> Batch["trainOnScreen → learnNextExample"]
   Frame --> Selection["stepSelection"]
   Selection -->|Train| Manual
   Selection -->|Life step| Life
-  Manual["Manual · advanceBatch → learnNextImage"]
+  Manual["Manual · advanceBatch → learnNextExample"]
   Manual --> Predict
   Demo --> Test["testOneImage → predict only"]
   Test --> Draw
