@@ -4,7 +4,71 @@
 
 **Press Run MNIST demo.** The browser creates a population with random dendrite weights, teaches it handwritten digits and then runs a separate test. Every prediction, birth, death and score comes from the current simulation.
 
-**Or press Run Tiny Shakespeare.** Two hidden layers grow in 3D and learn to predict the next character. Switch between the two networks with **Back to images** and **Back to Shakespeare**. Returning to a task opens its network paused in manual mode. Use **Save** on each network you want to keep before closing the tab.
+**To grow a network that remembers letters, choose Species → Transformer.** It starts in 3D. Let it reach generation 2. Press **Chromosomes → Find inherited memory**. Try the **Query** and **Binding** icons. To inspect a particular cell, click it and choose **Genome**.
+
+## Four species
+
+| Species | Genes | Protein types | What it learns |
+|---|---:|---:|---|
+| Image | 17 | 2 | Ten image classes, including MNIST and Fashion MNIST |
+| Shakespeare | 18 | 2 | The next character from a fixed window with a heritable preference for recent positions |
+| Temporal | 22 | 4 | The next character using sparse time reads, fading with age |
+| Transformer | 25 | 6 | The next character using sparse causal attention and a direct path from the newest character |
+
+Each species has its own population. Change **Species** to switch. Returning to a population restores it paused in manual mode. **Back to images** and the Shakespeare shortcut also switch tasks. Save each network you want to keep before closing the tab. **Guide** contains interactive chromosome charts and protein models for all four species.
+
+## Follow a gene to a molecule
+
+A **gene** specifies a trait or encodes a type of simulated protein. Its **allele** is the version the cell carries. A coding allele sets how fast the protein can change. **Slow** multiplies the response by 0.8, **Standard** by 1 and **Fast** by 1.2. A cell can express a gene many times. Each protein copy has its own state. The diagrams model software behavior.
+
+```mermaid
+flowchart LR
+  A["Parent A genes"] --> G["Child chromosome<br/>one allele per gene"]
+  B["Parent B genes"] --> G
+  M["Possible mutation"] --> G
+  G -->|Synthesis| N["Fresh protein<br/>child allele"]
+  P["Donor protein<br/>allele + working state"] -->|Independent copy| C["Inherited protein<br/>donor allele + state"]
+  C --> L["Further learning in the child"]
+  N --> L
+```
+
+**Read the chromosome.** Each color groups related genes. Click a band to see its function, allele and origin. A and B identify the neighbors chosen at birth. A star marks a mutation draw or a change during life. A random draw can return the same value. The X, Y and Z coordinates identify sites at birth. A different cell may occupy a site later.
+
+| Chromosome | Genes and roles |
+|---|---|
+| Life | Birth, isolation, crowding and mutation probability |
+| Wiring | Radius, depth, budget and the Shakespeare species’ recent-input preference |
+| Signal | Learning rate, leak and weight decay |
+| Survival | Grace period and minimum activity, error, strength and contribution |
+| Time | Span, read count and retention for both time species, plus attention temperature for Transformer |
+| Proteins | Weight and bias in every species, plus binding and value in the time species |
+| Attention | Query and key in Transformer |
+
+| Coding gene | Copies and state |
+|---|---|
+| `weightGene` | One per ordinary incoming dendrite. Stores a weight and its learning history. |
+| `biasGene` | One per receiving cell. Stores its offset and learning history. |
+| `bindingGene` | One per character in a time reader. Starts unbound. Exposure changes the bound fraction. |
+| `valueGene` | One per character in a time reader. Stores a learned signal. |
+| `queryGene` | One per character in an attention cell. The newest character supplies the query. |
+| `keyGene` | One per character in an attention cell. Each read supplies the key matched to the query. |
+
+**Inspect the state.** Pick a protein icon, then a character or wire. Purple fill shows how strongly a character is bound. Compare the donor state at birth with the state now. A child can inherit a Fast gene and a protein made with a Slow allele. The protein retains its own responsiveness. In manual mode, choose **Hold validation text** or **Hold validation image** and open **Modify this protein**. **Apply to this copy** changes one state. **Make fresh protein from gene** uses the cell’s own allele and the original starting value, resetting that copy’s learning history. Neither action rewrites the chromosome.
+
+**Inheritance.** Under **Pruning & life rules**, enable **Copy proteins and their states at birth**. A child can receive a copied bias, dendrites connected to the very same surviving source objects, and a compatible layer 1 memory bank. The first parent donates unless a layer 1 child needs the second parent’s memory. New connections and missing molecules start fresh. Learning averages on copied proteins transfer. Pending gradients, age, activity, fitness and the displayed example stay separate. Disable copying to compare with genes alone. Copying defaults on for Temporal and Transformer.
+
+**Selection.** Transformer also starts with **Favor helpful parents in local contests**. For each parent, draw two neighboring cells and favor the one with the higher moving estimate of the cost of silencing it, computed from minus its signal times the incoming loss derivative. This local estimate can be wrong. The birth count, inheritance, mutation and survival rules still apply. Comparisons between species do not isolate the benefit of attention unless you match these switches.
+
+## How sparse time reads work
+
+Layer 1 time readers reserve a few slots inside their dendrite budget. Violet lines connect the active character sites to each reader. Click a bar to light up a wire. The most recent letter is one position back. The span gene ranges from 4 to 12 for random founders and the read count from 3 to 6. Older positions are spread across the inherited span. Only sites within the cell’s radius participate. Other planes carry these genes but do not express the time bank.
+
+- **Temporal** gives position `lag` a score of `(lag − 1) × ln(retention)`.
+- **Transformer** adds `query × key / temperature`. Each reader is a scalar attention head with its own learned projections shared across positions. This small single-stage model computes only the final position of a causal window. A direct input path adds to the memory signal. The following cells mix the results.
+- **Both** apply softmax to the available scores. A position contributes `share × value × (1 + binding)`. The shares sum to one when at least one position is available. The attention lesson shows actual scores and gradients.
+- **After each training example**, add the shares of repeated letters. Each encountered letter’s binding moves toward its total share by a fraction `(1 − retention) × protein responsiveness`, limited to 1. Unseen letters keep their state. Validation, tests and writing leave it unchanged. Binding is a local state update. Gradients train the projections with binding held fixed for that example.
+
+The rolling input contains the last 12 characters. The molecular state stores learned responses and exposure statistics across shuffled examples. It does not store an ordered transcript of the book.
 
 ## See every cell and connection
 
@@ -35,8 +99,8 @@ flowchart LR
       12 active             with layer skips         one answer
 ```
 
-- **Context.** The most recent character occupies the first 65 sites. Each earlier position gets another 65. Four input sites stay quiet. The answer is withheld until scoring. The rolling text window supplies short-term context. The cells retain weights, biases and training statistics across examples. This is a feedforward character predictor without recurrent state or transformer attention.
-- **Wiring.** The first hidden layer tries to spend half of each cell's free slots on the two most recent characters, within that cell's radius. The default maximum is 48 dendrites per receiving cell, with reach up to 27 sites and two earlier planes. **Pruning & life rules** shows the settings. **Memory** shows the individual genes.
+- **Context.** The most recent character occupies the first 65 sites. Each earlier position gets another 65. Four input sites stay quiet. The answer is withheld until scoring. The rolling text window supplies short-term context. The cells retain weights, biases and training statistics across examples. The Shakespeare species uses a feedforward predictor. Temporal and Transformer add the memory mechanisms above.
+- **Wiring.** In the Shakespeare species, the first hidden layer initially tries to spend half of each cell's free slots on the two most recent characters, within that cell's radius. The default maximum is 48 dendrites per receiving cell, with reach up to 27 sites and two earlier planes. **Pruning & life rules** shows the settings. **Memory** shows the individual genes.
 - **Run.** One pass teaches 32,768 shuffled examples in batches of 32. The default life interval is 256 batches, giving four growth steps per pass. Switch **Grow**, **Train** and **Prune** independently. Slide **Speed** left for layer-by-layer playback. **Clean slate · Draw** keeps the task and lets you plant the first cells yourself.
 - **Check learning.** The curve samples the first 512 training examples and the chosen validation range at regular updates. The default validation set has 512 examples. A separate frozen test scores 2,048 examples at the end of a run. Use the arrows to inspect test predictions. Backprop in a test lesson is hypothetical. **Run** teaches another pass. **Data** changes the ranges on the current network. Leave at least 12 unused examples between ranges so their contexts stay separate.
 - **Write 100 characters.** Enter a prompt below the network. The simulator samples a character from the learned probabilities, appends it and repeats using the latest 12 characters. Short prompts use leading spaces. The sample uses its own repeatable random sequence and leaves training unchanged. Expect fragments and spelling patterns.
@@ -111,7 +175,7 @@ The six bars show **training accuracy during each pass**, measured as the networ
 1. **Run MNIST demo** and wait for the first training image. At the default speed it plays one layer at a time. Teal dots carry signals toward the ten votes. Orange dots carry error back toward the pixels. Each receiving cell highlights its strongest contribution in the current direction. Learning uses all connected dendrites.
 2. **Move Speed left** to keep following every image layer by layer. The three leftmost positions give 3, 1.5 or 1 second per layer. Move right for individual images or all the way right for **By batch**. Batch view draws the final image on the network and shows all 20 guesses underneath. Speed changes the presentation only.
 3. **Pause trace** and use **‹ / ›** to move between layers. **End trace** returns to the ordinary view. **Trace signal** replays an image without applying another update. During the frozen test it only moves forward. Outside a trace, **Pause demo** and **Step** advance one generation, image or phase transition at a time.
-4. **Click a cell** in 2D or 3D, a vote under the digit or **Cell lesson**. This pauses the simulation. Start with a hidden cell to explore all five tabs. Close the lesson and use **Resume demo** to continue the guided run.
+4. **Click a cell** in 2D or 3D, a vote under the digit or **Cell lesson**. This pauses the simulation. Start with a hidden cell to explore all six tabs. Close the lesson and use **Resume demo** to continue the guided run.
 
 ### Follow the math inside a cell
 
@@ -204,7 +268,7 @@ flowchart LR
 
 **Initialization.** Each cell counts its actual inputs. For a hidden cell with `n` inputs and negative slope `a`, the starting weight standard deviation is `sqrt(2 / ((1 + a²) × n))`. An output uses `1 / sqrt(n)`. Bias starts at zero. A disconnected cell has no weight samples. The calibrated option centers each newborn's weighted input on up to 48 unlabeled training images and limits the gain to 0.25–3. Existing weights keep their learned values.
 
-**Learning.** A hidden cell sums its weighted inputs and bias, then applies its own leaky ReLU. The output cells (10 for images or 65 for characters) supply scores to a shared softmax. Cross-entropy measures the loss. Each output starts with probability minus the one-hot target. Each cell sends its error times its own weight back to that exact source. Contributions from all paths add before the source responds. Only after the batch does each cell update its own bias and dendrites using Adam moments and its own learning rate. Weight decay applies to dendrites. Learning is supervised. The simulator coordinates pass order, class comparison and batch timing.
+**Learning.** A hidden cell sums its weighted inputs and bias, then applies its own leaky ReLU. The output cells (10 for images or 65 for characters) supply scores to a shared softmax. Cross-entropy measures the loss. Each output starts with probability minus the one-hot target. Each cell sends its error times its own weight back to that exact source. Contributions from all paths add before the source responds. Only after the batch does each cell update its own bias and dendrites using Adam moments and its own learning rate multiplied by the protein’s response allele. Weight decay applies to dendrites. Learning is supervised. The simulator coordinates pass order, class comparison and batch timing.
 
 **Growth.** Each hidden site sees up to 26 hidden neighbors. Everyone reads the same generation. A potential parent must match the local birth count. A child inherits traits separately from two randomly chosen neighbors, with possible mutation, and must match the birth count too. A cell dies at or below its isolation threshold or at or above its crowding threshold unless contribution protection applies. A surviving connection keeps both its weight and optimizer memory. Vacant slots can accept new inputs. A full cell keeps its connections even when new neighbors appear.
 
@@ -281,7 +345,7 @@ flowchart TD
   Connect --> Draw
 ```
 
-In the browser console, `await checkLearning()` checks wiring limits, numerical gradients across a skip, pruning immunity, surviving synapses, growth from three planted cells and signal checks. `await studyMNIST()` runs the 55 trials behind the table in separate networks. Timing varies with hardware and browser load.
+In the browser console, `checkMemoryLearning()` checks sparse reads, projection gradients, frozen evaluation and independent inheritance. `await checkLearning()` checks wiring limits, numerical gradients across a skip, pruning immunity, surviving synapses, growth from three planted cells and signal checks. `await studyMNIST()` runs the 55 trials behind the table in separate networks. Timing varies with hardware and browser load.
 
 ### Images and saved states
 
