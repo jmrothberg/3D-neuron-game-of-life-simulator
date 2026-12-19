@@ -33,7 +33,19 @@ button.primary {background:var(--aqua); border-color:var(--aqua); color:#062621;
 button.primary:hover {background:#95f6e4}
 button.active,button[aria-pressed=true] {background:#163c40; border-color:#347872; color:#85f4da}
 .flat {background:transparent; border-color:transparent}
-#train {min-width:105px}
+#train {border-color:#40827c;color:var(--aqua)}
+body:not(.guided) #runDemo {background:#182737;color:var(--ink);border-color:#304355;font-weight:500}
+#cycle label:has(input:checked) {color:var(--aqua)}
+#animate {min-width:88px}
+#runReadout {margin:5px 0;gap:4px}
+#runReadout strong {color:#e3eeff;font-weight:550}
+#watch {font-size:12px;min-height:26px;padding:3px 6px}
+#identity.live {color:var(--aqua)}
+#explainError {color:var(--gold);border-color:#92613c}
+#pruningOverlay {margin-top:6px}
+#pruneNow,#applyPreview {color:#23172c;background:#d2b6ff}
+#cycle label:has(input) {padding:6px 4px;cursor:pointer}
+#cycle input:focus-visible {outline-offset:3px}
 .toolbar {padding:12px; background:var(--panel); border:1px solid var(--line); border-radius:14px}
 .push {margin-left:auto}
 .divider {width:1px; height:24px; background:var(--line); margin:0 4px}
@@ -293,6 +305,22 @@ aside {min-width:0}
  #cycle {gap:9px}
  #single small {width:100%}
 }
+#errorSteps {display:flex;flex-wrap:wrap;gap:5px;margin:10px 0 6px}
+#errorSteps button {font-size:12px;min-height:28px;padding:4px 8px;flex:1}
+#errorSteps button[aria-pressed=true] {background:#422f23;color:var(--gold);border-color:#ad7c43}
+#lesson #errorPage {min-width:0;padding:0}
+#errorDigit {width:48px;height:48px;image-rendering:pixelated;border-radius:6px}
+.voteBar {display:grid;grid-template-columns:58px 1fr 54px;align-items:center;gap:6px;margin:6px 0}
+.voteBar div {height:12px;background:#23374a;border-radius:4px;overflow:hidden}
+.voteBar i {display:block;background:var(--gold);height:100%}
+.voteBar+.voteBar i {background:var(--aqua)}
+.voteBar b {text-align:right}
+#compareVote,#upstream {margin-top:8px}
+#trialResult {color:var(--aqua);padding:8px 0}
+#errorPage .math b {font-size:16px}
+#pictureExample {border-top:1px solid var(--line);padding-top:8px}
+#lesson footer {border-top:1px solid var(--line)}
+#lesson select {width:100%}
 </style>
 </head>
 <body class="guided">
@@ -318,7 +346,7 @@ aside {min-width:0}
     </div>
     <div id="tourActions">
       <button class="primary" id="runDemo" disabled>Run MNIST demo</button>
-      <button id="plant">Plant cells</button>
+      <button id="plant" title="Start on empty hidden layers and draw your own cells">Clean slate · Draw</button>
       <button id="explore">Manual controls</button>
       <button id="returnNetwork" hidden>Return to my network</button>
     </div>
@@ -334,20 +362,20 @@ aside {min-width:0}
     </div>
   </div>
   <div class="toolbar" id="cycle">
-    <button id="animate" class="primary">Run selection</button>
-    <button id="cycleStep">Step selection</button>
+    <button id="animate" class="primary">Run</button>
+    <button id="cycleStep">Step</button>
+    <label><input id="cycleGrow" type="checkbox" checked> Grow</label>
     <label><input id="cycleTrain" type="checkbox"> Train</label>
     <label><input id="cyclePrune" type="checkbox"> Prune</label>
-    <label><input id="cycleGrow" type="checkbox" checked> Grow</label>
-    <label id="intervalLabel">Life every <select id="interval"><option value="1">batch</option><option value="5" selected>5 batches</option><option value="10">10 batches</option><option value="20">20 batches</option></select></label>
-    <button id="life" class="push">Life rules</button>
+    <label id="intervalLabel">Life every <select id="interval"><option value="1">batch</option><option value="5">5 batches</option><option value="10">10 batches</option><option value="20">20 batches</option></select></label>
+    <button id="train" class="push">Grow + train now</button>
+    <button id="life">Pruning &amp; life rules</button>
   </div>
   <div class="toolbar" id="single">
-    <small>Individual controls</small>
-    <button id="train" class="primary">▶　Train</button>
-    <button id="step" title="Learn one batch, then pause">Step batch</button>
-    <button id="grow">Grow once</button><button id="growthOnly">Run growth</button><button id="prune">Prune once</button>
-
+    <small>One action</small>
+    <button id="grow">Grow once</button>
+    <button id="step">Train one batch</button>
+    <button id="prune">Prune once</button>
     <span class="push subtle" id="identity"></span>
   </div>
   <div class="layout">
@@ -380,15 +408,24 @@ aside {min-width:0}
         <select id="plantLayer" aria-label="Planting view"></select>
         <button class="compact" id="seedThree">Plant 3 in a row</button>
         <label>Birth <select id="plantBirth"><option value="0">Inherited range</option><option>1</option><option>2</option><option selected>3</option><option>4</option><option>5</option><option>6</option><option>7</option></select></label>
-        <small id="plantHint">Drag to plant. Start on a cell to erase. Run selection when ready.</small>
+        <small id="plantHint">Drag to plant. Start on a cell to erase. Press Run when ready.</small>
       </div>
       <div id="activityLog" class="manualOnly">
         <div class="row spread"><b id="counts"></b><small id="wiringCount"></small></div>
+        <div class="row spread" id="runReadout">
+          <strong id="stepTotals"></strong>
+          <select id="watch" aria-label="Image on the network">
+            <option value="train">Follow training</option><option value="validation">Hold validation image</option>
+          </select>
+        </div>
         <div id="events"></div>
         <small id="learningEvent"></small>
         <div id="pruningOverlay" class="row spread" hidden>
           <span class="violet" id="prunePreview"></span>
-          <button class="compact" id="hidePreview">Clear preview</button>
+          <div class="row">
+            <button class="compact" id="applyPreview">Prune marked cells</button>
+            <button class="compact" id="hidePreview">Cancel</button>
+          </div>
         </div>
       </div>
       <div id="playback" class="row">
@@ -396,6 +433,7 @@ aside {min-width:0}
         <label for="pace">Speed</label>
         <input type="range" id="pace" min="1" max="9" step="1" value="8" aria-label="Simulation and trace speed">
         <output id="paceName" for="pace"></output>
+        <button id="explainError" class="compact">Follow the error</button>
         <button id="teach" class="compact">Cell lesson</button>
       </div>
       <div id="signalGuide" hidden>
@@ -490,10 +528,10 @@ aside {min-width:0}
   </form>
 </dialog>
 <dialog id="rules">
-  <h2>Life rules</h2>
+  <h2>Pruning &amp; life rules</h2>
   <p>Grow advances one generation. Cells inherit traits from neighbors. Their learned weights stay with them.</p>
   <label class="check"><input type="checkbox" id="protect" checked> Protect contributing cells from crowding and isolation</label>
-  <label class="check"><input type="checkbox" id="autoGrow"> Grow after each epoch with Train or Step batch</label>
+  <label class="check"><input type="checkbox" id="autoGrow"> Also grow at epoch end when Grow is off</label>
   <label class="check"><input type="checkbox" id="somatic"> Allow living cells to mutate their birth and survival limits each generation</label>
   <h3>Pruning rule</h3>
   <select id="pruneMethod" aria-label="Pruning rule">
@@ -517,10 +555,10 @@ aside {min-width:0}
     <option value="10">Lowest 10%</option><option value="20">Lowest 20%</option>
   </select></label>
   </div>
-  <button id="previewPrune">Preview on network</button>
-  <p>Preview marks candidates in purple. Use Prune once to remove them.</p>
-  <label class="check"><input type="checkbox" id="autoPrune"> Prune before growth after each epoch with Train or Step batch</label>
-  <footer><button class="primary" data-close>Done</button></footer>
+  <button id="previewPrune">Preview pruning</button>
+  <p>Purple squares show exactly which cells would be removed. You can then prune them or cancel.</p>
+  <label class="check"><input type="checkbox" id="autoPrune"> Also prune at epoch end when Prune is off</label>
+  <footer><button data-close>Done</button><button id="pruneNow" class="primary">Prune now</button></footer>
 </dialog>
 <dialog id="ruleBook">
   <h2>How these cells work</h2>
@@ -543,19 +581,18 @@ aside {min-width:0}
   <h3>Watch one decision</h3>
   <p>The first training image plays layer by layer. Move <b>Speed</b> left to follow every image this way, or right to finish in batches. <b>Trace signal</b> replays the displayed image. Teal dots carry inputs forward. Orange dots send error back. Pause and use ‹ or › to step through the layers. The test runs forward only.</p>
   <p><b>Click any cell</b> in 2D or 3D to pause. Try Life to change its neighbors, Forward to see how it votes, Backprop to follow the math and Weight to explore the loss curve. These experiments leave the cells unchanged. Close and press Resume demo to continue.</p>
-  <p>Genes lists every incoming weight. Choose Weight change for the last real update. Explore network switches to the manual validation images.</p>
-  <h3>Plant and grow your own cells</h3>
-  <p><b>Plant cells</b> starts with empty hidden planes. Draw three cells in a straight line or use <b>Plant 3 in a row</b>. Start a drag on a living cell to erase. <b>Edit cells</b> lets you add to an existing network. <b>Fit cells</b> zooms the hidden planes together.</p>
-  <p>Check <b>Grow</b> alone and press <b>Step selection</b>. Look for lime rings around births, pink crosses for deaths and new dendrites. Check Train for one batch per step. Add Prune to remove cells before growth. Choose the interval and press <b>Run selection</b> to repeat.</p>
-  <p>In <b>Life rules</b> preview pruning with learned thresholds or compare forward and reverse signal ranges even without training. Purple squares mark candidates. Purple crosses show removals.</p>
-  <p>Click a neuron for <b>Backprop</b>. Try the apples example, then switch to the neuron. Change the weight by 0.01 and compare the estimate to the measured change in loss.</p>
-  <h3>Using manual controls</h3>
-  <h3>1　Choose a prediction</h3><p>Use ‹ and › to browse validation images. Select a class bar to trace the dendrites that produced its vote. Click a neuron to follow that path further back.</p>
-  <h3>2　Train or step</h3><p>Step batch teaches one batch. Train repeats. The displayed image stays fixed so you can watch its prediction change. Accuracy and loss refresh at epoch boundaries. Validation images never teach.</p>
-  <h3>3　Trace learning in 3D</h3><p>Trace signal replays one image without training. Moving dots follow the largest input contribution per cell, then the largest error sent back. Drag to orbit, scroll to zoom. The ring marks the receiving cell. Teal lines carry positive weights and orange lines negative weights. Select Backprop error for the current image, or Weight change for the last update. Reverse signal traces the selected class back without learning.</p>
-  <h3>4　Change the population</h3><p>Grow once, Run growth continuously, or automate growth in Life rules. Lime rings mark newborns and pink crosses mark deaths. In 2D, Edit cells lets you plant or remove a hidden cell. New network sets the limits on inherited traits. Open accepts network saves and compact image JSON.</p>
-  <p>Rank pruning compares contribution across all eligible cells. Leave it off for fully local pruning.</p>
-  <h3>Shortcuts</h3><p>Space or T trains or pauses · N steps · A grows · P prunes · 2 / 3 switches view · G cycles color · ← / → browses · S saves · L opens · H shows this guide.</p>
+  <p>Genes lists every incoming weight. Choose Weight change for the last real update. Explore network opens the manual controls.</p>
+  <h3>Draw, grow and train</h3>
+  <p>Choose <b>Clean slate · Draw</b>. Draw three cells in a straight line or press <b>Plant 3 in a row</b>. Start on a living cell to erase. <b>Edit cells</b> adds to the current network. <b>Fit cells</b> enlarges sparse layers together.</p>
+  <p>Press <b>Grow + train now</b>. Watch the generation, image and update counts rise together. Or choose Grow, Train and Prune in any combination and press <b>Run</b>. You can change them while running. <b>Step</b> runs one round. The one-action buttons pause the run and do only that action.</p>
+  <p>At a life step the network prunes first, then grows. Training uses the resulting connections. With training on, choose how many batches to teach between generations. Lime rings mark births, pink crosses mark deaths and purple crosses mark pruning.</p>
+  <p><b>Follow training</b> shows the last image in the batch as it was predicted. <b>Hold validation image</b> keeps one separate image in view. Use ‹ and › to browse. Validation never trains the network.</p>
+  <h3>Choose what to prune</h3>
+  <p>Open <b>Pruning &amp; life rules</b>. Learned thresholds give newborns a grace period. To prune without training, choose a forward OR reverse or forward AND reverse rule. OR keeps a cell active in either direction. AND requires both. Use <b>Preview pruning</b>, inspect the purple squares, then <b>Prune marked cells</b> or cancel.</p>
+  <h3>Start with the error</h3>
+  <p><b>Follow the error</b> pauses on the winning vote. Subtract its target to see the error. Choose <b>Next</b> to multiply by the input and see which way the weight should move. Try both directions. The Update page compares that one example with what the whole batch did. Follow the wire back to see how the source receives its share of the error.</p>
+  <p>Click a hidden cell to follow a path from an output back to that cell. Open the apples example to practice multiplying two rates. The lesson uses temporary numbers for experiments.</p>
+  <h3>Manual shortcuts</h3><p>Space runs or pauses · T toggles training · N trains one batch · A grows once · P prunes once · 2 / 3 switches views · G cycles color · ← / → browses validation · S saves · L opens · H shows this guide.</p>
   <footer><button data-close class="primary">Got it</button></footer>
 </dialog>
 <dialog id="genome"><h2>Cell traits</h2><p id="coordinates"></p><div id="genes"></div><h3>Dendrites</h3>
@@ -1126,7 +1163,7 @@ let in3D = false, editing = false, selected, points = [], tiles = [];
 let tissue, dataset, training, validation, sampleIndex, prediction;
 let epoch, sequence, cursor, history, running = false, lastTick = 0;
 let reverseClass = 0;
-let growing = false, lastGrowth = 0, trace = null;
+let trace = null, lastBatchImage = null;
 let births = new Set(), deaths = [], changedAt = -Infinity;
 
 function canvasContext(canvas) {
@@ -1416,21 +1453,35 @@ function drawScene() {
   }
   if (trace) drawSignal(ctx);
   else drawLinks(ctx);
-  if ($("lesson").open && chosenInput && chapter!==0 && selected.dendrites.includes(chosenInput)) {
-    // Match the highlighted wire to the numbers in the lesson.
-    const a = chosenInput.source.point, b = selected.point;
+  if ($("lesson").open && chapter!==0) {
+    const cell = highlightedStep?.cell ?? selected;
+    const edge = highlightedStep ? highlightedStep.edge : chosenInput;
+    const b = cell.point;
     ctx.save();
     ctx.strokeStyle = chapter===2 ? orange : aqua;
     ctx.lineWidth = 2.5;
     ctx.shadowColor = ctx.strokeStyle;
     ctx.shadowBlur = 6;
     ctx.beginPath();
-    ctx.moveTo(a.x,a.y);
-    ctx.lineTo(b.x,b.y);
+    ctx.arc(b.x,b.y,Math.max(7,b.size*0.75),0,2*Math.PI);
     ctx.stroke();
-    ctx.beginPath();
-    ctx.arc(a.x,a.y,Math.max(5,a.size*0.65),0,2*Math.PI);
-    ctx.stroke();
+    if (edge) {
+      const a = edge.source.point;
+      ctx.beginPath();
+      ctx.moveTo(a.x,a.y);
+      ctx.lineTo(b.x,b.y);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.arc(a.x,a.y,Math.max(5,a.size*0.65),0,2*Math.PI);
+      ctx.stroke();
+      if (chapter===2) {
+        ctx.translate((a.x+b.x)/2,(a.y+b.y)/2);
+        ctx.rotate(Math.atan2(a.y-b.y,a.x-b.x));
+        ctx.beginPath();
+        ctx.moveTo(-6,-6);ctx.lineTo(3,0);ctx.lineTo(-6,6);
+        ctx.stroke();
+      }
+    }
     ctx.restore();
   }
   if (prunePreview) {
@@ -1450,7 +1501,7 @@ function drawScene() {
   ctx.arc(x,y,Math.max(7, size * 0.72),0,2*Math.PI);
   ctx.strokeStyle = "white";
   ctx.lineWidth = 2;
-  ctx.stroke();
+  if (!$("lesson").open || !highlightedStep) ctx.stroke();
   $("gesture").textContent = in3D ? "Drag to orbit · scroll to zoom" :
     isGuided() ? "Click any cell for the math" :
     editing ? "Tap to plant or remove a hidden cell" : "Click a cell for the math";
@@ -1591,7 +1642,7 @@ function showPrediction(sample) {
   drawDigit($("sample"),sample);
   const {guess, probabilities} = prediction;
   $("counter").textContent = (sampleIndex + 1) + " / " + validation.length;
-  $("actual").textContent = (isGuided() ? "Actual digit " : "Validation · actual ") + className(sample.label);
+  $("actual").textContent = "Actual " + className(sample.label);
   $("guess").textContent = "Guess " + className(guess);
   $("guess").className = guess === sample.label ? "teal" : "gold";
   $("confidence").textContent = percent(probabilities[guess]) + " probability";
@@ -1607,13 +1658,30 @@ function showPrediction(sample) {
 function refresh() {
   closeLesson();
   stopTrace();
-  const sample = validation[sampleIndex];
-  shownImage = sample;
-  shownUpdate = null;
-  prediction = tissue.predict(sample);
-  tissue.propagateError(sample,prediction,false);
+  const live = lastBatchImage && $("watch").value==="train";
+  if (live) {
+    const {sample,index,result,before,signals} = lastBatchImage;
+    for (const [cell,charge,error] of signals) {
+      cell.charge = charge;
+      cell.error = error;
+    }
+    shownImage = sample;
+    shownUpdate = before;
+    prediction = result;
+    $("predTitle").textContent = "Training #" + (index+1);
+    $("stageHint").textContent = "Network shows the final image of this batch, before the update.";
+    if (selected?.role==="output") selected = tissue.outputs[result.guess];
+  } else {
+    shownImage = validation[sampleIndex];
+    shownUpdate = null;
+    prediction = tissue.predict(shownImage);
+    tissue.propagateError(shownImage,prediction,false);
+    $("predTitle").textContent = "Validation #" + (sampleIndex+1);
+    $("stageHint").textContent = "Network shows a separate validation image.";
+  }
+  $("browse").hidden = Boolean(live);
   if (!selected || tissue.grid[selected.site] !== selected) selected = tissue.outputs[prediction.guess];
-  showPrediction(sample);
+  showPrediction(shownImage);
   showInspector();
   drawScene();
   const latest = history.at(-1);
@@ -1623,10 +1691,10 @@ function refresh() {
   $("epoch").textContent = "Epoch " + epoch;
   $("progress").firstChild.style.width = percent(cursor / training.length);
   $("batch").textContent = cursor + " / " + training.length + " training images · batches of " + tissue.settings.batch;
-  $("identity").textContent = dataset + " · seed " + tissue.settings.seed + " · " + (running ? "Training" : "Paused");
+  showRunState();
   $("population").textContent = "Gen " + tissue.generation + "　 " + tissue.hidden.length.toLocaleString() +
     " hidden cells　 " + tissue.links.toLocaleString() + " dendrites";
-  if (cycling || growing) $("identity").textContent = cycling ? "Running selection" : "Growing";
+
   showActivity();
   drawLearningCurve();
 }
@@ -1656,7 +1724,7 @@ function changePopulation(prune, grow) {
   const rules = readRules();
   const before = capturePopulation();
   const summary = [];
-  const removed = prune ? tissue.pruningCandidates(rules) : [];
+  const removed = prune ? (prunePreview ?? tissue.pruningCandidates(rules)) : [];
   if (prune) {
     tissue.prune(rules,removed);
     const rule = rules.pruneMethod==="learned" ? "learned limits" :
@@ -1700,7 +1768,7 @@ function learnNextImage() {
   const count = cursor % tissue.settings.batch + 1;
   cursor++;
   const updated = count === tissue.settings.batch || cursor === training.length;
-  const before = updated && isGuided() ? recordBatch(count) : null;
+  const before = updated ? recordBatch(count) : null;
   if (updated) tissue.applyGradients(count);
   if (cursor === training.length) {
     cursor = 0;
@@ -1709,44 +1777,46 @@ function learnNextImage() {
   return {sample,index,result,updated,before};
 }
 
-function advanceBatch(useEpochRules = true) {
+function advanceBatch(rules = {...readRules(),cycleGrow:false,cyclePrune:false}) {
   clearPrunePreview();
-  let image, correct = 0, count = 0;
+  let image, correct = 0, count = 0, loss = 0;
   $("digits").replaceChildren();
   $("stream").classList.add("batchVisible");
   $("phase").textContent = "Last training batch";
   $("streamHint").textContent = "Guesses below images · orange = mistake";
-  $("stageHint").textContent = "Network view follows a separate validation image.";
+
   do {
     image = learnNextImage();
     appendDigit(image.sample,image.result,image.index,false);
     correct += Number(image.result.guess===image.sample.label);
+    loss += image.result.loss;
     count++;
   } while (!image.updated);
-  trainingEvent = "Batch · " + correct + "/" + count + " correct · last guess " + image.result.guess +
-    " for " + className(image.sample.label);
+  trainingEvent = "Last batch · " + correct + "/" + count + " correct · mean loss " + (loss/count).toFixed(3);
   let total = 0;
   for (const cell of tissue.cells) for (const d of cell.dendrites) total += Math.abs(d.change);
   if (tissue.links) trainingEvent += " · mean |Δw| " + (total/tissue.links).toPrecision(3);
+  // Keep the final prediction intact while evaluation uses the same cells.
+  lastBatchImage = image;
+  image.signals = tissue.inputs.concat(tissue.cells).map(cell=>[cell,cell.charge,cell.error]);
   if (!cursor) {
-    const rules = readRules();
-    if (useEpochRules && (rules.autoPrune || rules.autoGrow)) changePopulation(rules.autoPrune, rules.autoGrow);
+    const prune = rules.autoPrune && !rules.cyclePrune;
+    const grow = rules.autoGrow && !rules.cycleGrow;
+    if (prune || grow) changePopulation(prune,grow);
     measure();
   }
 }
 
 function setRunning(play) {
   stopTrace();
-  cycling = growing = false;
-  changeSpeed();
   closeLesson();
-  $("animate").textContent = "Run selection";
-  $("growthOnly").textContent = "Run growth";
   running = play;
-  if (play && editing) editCells(false);
-  $("edit").classList.toggle("active",editing);
-  $("train").textContent = play ? "Ⅱ　Pause" : "▶　Train";
-  $("identity").textContent = dataset + " · seed " + tissue.settings.seed + " · " + (play ? "Training" : "Paused");
+  if (play) {
+    if (editing) editCells(false);
+    lastTick = -Infinity;
+  }
+  showRunState();
+  changeSpeed();
 }
 
 // Speed changes the clock, never the examples, the genetic rules or the update count.
@@ -1769,8 +1839,8 @@ function speedSetting() {
 function changeSpeed() {
   const speed = speedSetting();
   let label = speed.label;
-  if (cycling || growing) label = speed.layer/1000 + " s / step";
-  else if (trace) label = speed.layer/1000 + " s / layer";
+  if (trace) label = speed.layer/1000 + " s / layer";
+  else if (!isGuided() && ($("cycleGrow").checked || $("cyclePrune").checked)) label = manualDelay()/1000 + " s / step";
   else if (!isGuided()) label = speed.label.replace("images","batches").replace("image","batch");
   $("paceName").textContent = label;
   $("pace").setAttribute("aria-valuetext",label);
@@ -1927,26 +1997,15 @@ function replaySignal(now) {
 function frame(now) {
   if (!trace && walkthrough && !walkthrough.paused && now >= walkthrough.nextStep) advanceDemo(now);
   if (trace) replaySignal(now);
-  if (cycling && now-lastGrowth >= Math.max(150,speedSetting().layer)) {
-    lastGrowth = now;
-    stepSelection();
-  }
-  if (growing && now - lastGrowth > Math.max(150,speedSetting().layer)) {
-    lastGrowth = now;
-    changePopulation(false,true);
-    measure();
-    refresh();
-  }
   if (isGuided() && now - changedAt >= 650 && (births.size || deaths.length)) {
     births.clear();
     deaths = [];
     drawScene();
   }
-  if (!trace && running && now - lastTick >= (speedSetting().batch ? 0 : speedSetting().delay)) {
+  if (!trace && running && now-lastTick>=manualDelay()) {
     lastTick = now;
-    advanceBatch();
-    refresh();
-    if (speedSetting().follow) startTrace(true);
+    stepSelection();
+    if ($("cycleTrain").checked && speedSetting().follow) startTrace(true);
   }
   requestAnimationFrame(frame);
 }
@@ -2219,6 +2278,8 @@ function begin(name, samples, settings, saved = null, guided = false) {
     selected = tissue.grid[saved.selected];
     restoreRules(saved.rules || {});
   } else restoreRules({});
+  lastBatchImage = null;
+  $("watch").value = "train";
   recentEvent = wireEvent = trainingEvent = "";
   addedLinks = new WeakSet();
   prunedCells.clear();
@@ -2300,7 +2361,7 @@ function setGuidedView(guided) {
     $("runDemo").textContent = "Run MNIST demo";
     $("demoNumbers").hidden = true;
     $("demoTitle").textContent = "Manual controls";
-    $("demoHint").textContent = "Choose what runs together. Edit cells adds to this network. Plant cells starts with empty hidden layers.";
+    $("demoHint").textContent = "Check Grow, Train or Prune and press Run. Change the switches at any time. Edit cells adds to the current network.";
     $("demoSeed").disabled = $("randomSeed").disabled = false;
   }
 }
@@ -2789,8 +2850,13 @@ function drawChain(container,edge,delta) {
 
 function openLesson() {
   pauseDemo();
-  if (trace) pauseTrace(true);
-  else setRunning(false);
+  if (trace) {
+    pauseTrace(true);
+    if (!isGuided()) {
+      running = false;
+      showRunState();
+    }
+  } else setRunning(false);
   if (editing) editCells(false);
   const lesson = $("lesson");
   if (!lesson.open) lesson.show();
@@ -2799,31 +2865,45 @@ function openLesson() {
     Math.abs(b.source.charge*atPrediction(b)) - Math.abs(a.source.charge*atPrediction(a)));
   chosenInput = lessonInputs[0];
   $("lessonTitle").textContent = titleFor(selected);
-  const source = isGuided() ? $("predTitle").textContent : "Validation #" + (sampleIndex+1);
+  const source = $("predTitle").textContent;
   const note = isGuided() && $("phase").dataset.state==="Test" ? "Frozen test · hypothetical gradients" : "Read-only";
   $("lessonSample").textContent = `${source} · Actual ${className(shownImage.label)} · Guess ${className(prediction.guess)} · ${note}`;
   showChapter(selected.role === "input" ? 1 : 2);
   if (innerWidth<=850) {
     const top = lesson.getBoundingClientRect().top;
     window.scrollBy(0,top-innerHeight*0.39);
-  } else if (lesson.getBoundingClientRect().top>innerHeight*0.4) {
-    lesson.scrollIntoView({block:"start"});
+  } else if (lesson.getBoundingClientRect().bottom>innerHeight || lesson.getBoundingClientRect().top<0) {
+    lesson.scrollIntoView({block:"center"});
   }
 }
 
 function connectLesson() {
   $("teach").onclick = openLesson;
+  $("explainError").onclick = () => {
+    if (editing) editCells(false);
+    selectCell(tissue.outputs[prediction.guess]);
+    openLesson();
+  };
   $("lesson").onclose = drawScene;
   document.addEventListener("keydown",event=>{
     if (event.key==="Escape" && !document.querySelector("dialog:modal")) closeLesson();
   });
   Array.from($("chapters").children).forEach((button,index) => button.onclick = () => showChapter(index));
-  $("prevChapter").onclick = () => showChapter(chapter-1);
-  $("nextChapter").onclick = () => chapter === 3 ? $("lesson").close() : showChapter(chapter+1);
+  $("prevChapter").onclick = () => {
+    if (highlightedStep && errorPage>0) showErrorPage(errorPage-1);
+    else showChapter(chapter-1);
+  };
+  $("nextChapter").onclick = () => {
+    if (highlightedStep && errorPage+1<errorPages.length) showErrorPage(errorPage+1);
+    else if (chapter===3) closeLesson();
+    else showChapter(chapter+1);
+  };
 }
 
 function showChapter(index) {
   chapter = index;
+  highlightedStep = null;
+  $("prevChapter").textContent = "Back";
   Array.from($("chapters").children).forEach((button,i) => button.setAttribute("aria-pressed",i===index));
   $("prevChapter").disabled = chapter === 0;
   $("nextChapter").textContent = ["Next · Forward","Next · Backprop","Try a weight","Done"][index];
@@ -2975,40 +3055,124 @@ function forwardLesson(body) {
     <small>Ten output probabilities · teal marks the target ${className(shownImage.label)} · guess ${className(prediction.guess)}. Displayed numbers are rounded.</small>`;
 }
 
-function backwardLesson(body) {
-  const cell = selected, edge = chosenInput;
-  const output = cell.role==="output";
-  const digit = output ? tissue.outputs.indexOf(cell) : prediction.guess;
-  const target = Number(digit===shownImage.label);
-  const p = prediction.probabilities[digit], delta = lessonErrors[cell.site];
-  const x = edge?.source.charge ?? 0, w = edge ? atPrediction(edge) : 0;
-  let rule = equation(`Output ${className(digit)} · error δ = probability − target`,`${formatMath(p)} − ${target} ≈ ${formatMath(p-target)}`);
-  if (!output) {
-    let sum = 0, count = 0, largest = 0, child, returnWeight;
-    for (const next of tissue.cells) for (const d of next.dendrites) {
-      if (d.source !== cell) continue;
-      const signal = lessonErrors[next.site]*atPrediction(d);
-      count++;
-      sum += signal;
-      if (!child || Math.abs(signal)>Math.abs(largest)) { largest=signal; child=next; returnWeight=atPrediction(d); }
+// A receiver returns one part of the error to each of its sources.
+// Walk from the selected cell toward the outputs, then teach that path in reverse.
+let errorPages = [], errorPage = 0, highlightedStep = null;
+const withSign = value => (value>0 ? "+" : "") + formatMath(value);
+
+function errorPath(start) {
+  const path = [];
+  let source = start;
+  while (source.role==="hidden") {
+    let strongest = null, sum = 0, count = 0;
+    for (const receiver of tissue.cells) {
+      if (receiver.layer<=source.layer) continue;
+      for (const edge of receiver.dendrites) {
+        if (edge.source!==source) continue;
+        const returned = atPrediction(edge)*lessonErrors[receiver.site];
+        sum += returned;
+        count++;
+        if (!strongest || Math.abs(returned)>Math.abs(strongest.returned)) {
+          strongest = {receiver,edge,returned};
+        }
+      }
     }
-    const slope = cell.charge > 0 ? 1 : cell.genes.leak;
-    rule += `<p>${count ? `This cell gets ${count} returning signals. The largest comes from ${titleFor(child)} · ${times(returnWeight,lessonErrors[child.site])} ≈ ${formatMath(largest)}.` :
-      "No downstream cell uses this signal, so its error is zero."} Add them and multiply by the local activation slope.</p>
-      ${equation("Hidden error δ = sum of downstream (weight × error) × slope",`${times(sum,slope)} ≈ ${formatMath(delta)}`)}`;
+    if (!strongest) return [];
+    path.unshift({source,...strongest,sum,count});
+    source = strongest.receiver;
   }
-  body.innerHTML = `${edge?'<div id="chain"></div>':""}
-    <h3>Where do the numbers come from?</h3>
-    <p>Target 1 for ${className(shownImage.label)}, 0 for the rest. Loss = −ln(${formatMath(prediction.probabilities[shownImage.label])}) ≈ <b>${formatMath(prediction.loss)}</b>.
-    More probability on the correct answer means less loss. δ measures how sensitive loss is to a cell’s weighted sum.</p>
-    ${rule}
-    ${edge ? diagram([[titleFor(edge.source),formatMath(w*delta),"sent upstream"],["Weight w",formatMath(w),"multiply by w"],[titleFor(cell),formatMath(delta),"local error δ"]],true) +
-      `<div class="two"><div><small>To the source · w × δ</small><b class="gold">${formatMath(w*delta)}</b>
-       <p>This is one contribution to the source’s error.</p></div>
-       <div><small>For this weight · x × δ</small><b class="teal">${formatMath(x*delta)}</b>
-       <p>${times(x,delta)} is this image’s gradient.</p></div></div>` :
-       "<p>The bias receives δ. This cell has no connected inputs yet.</p>"}
-    <small>The gradient is the slope of loss. Positive means a small increase in weight raises loss. Negative means it lowers loss.</small>
+  return path;
+}
+
+function outputErrorPage(output) {
+  const digit = tissue.outputs.indexOf(output);
+  const actual = shownImage.label, guess = prediction.guess;
+  const target = Number(digit===actual);
+  const p = prediction.probabilities[digit];
+  const error = lessonErrors[output.site];
+  const bar = (name,value) => `<div class="voteBar"><span>${name}</span>
+    <div><i style="width:${value*100}%"></i></div><b>${percent(value)}</b></div>`;
+  const direction = !error ? "This score is already on target." : error>0 ?
+    "Positive error means this score is too high. Lowering it a little helps." :
+    "Negative error means this score is too low. Raising it a little helps.";
+  return `<h3>What did the network see?</h3>
+    <div class="row"><canvas width="28" height="28" id="errorDigit"></canvas>
+      <div><b class="teal">Answer ${className(actual)}</b><br>Guess ${className(guess)} · ${guess===actual?"correct":"missed"}</div></div>
+    <p>Each output votes for one class. We want 100% for ${className(actual)} and 0% for the rest. Even a correct guess can be uncertain.</p>
+    <b>Output ${className(digit)}</b>
+    ${bar("Its vote",p)}${bar("Wanted",target)}
+    ${equation("Error = vote − target",`${formatMath(p)} − ${target} ≈ <b class="gold">${withSign(error)}</b>`)}
+    <p>${direction}</p>
+    <small>Loss = −ln(${formatMath(prediction.probabilities[actual])}) ≈ ${formatMath(prediction.loss)}. More of the vote for the right answer lowers this penalty. The signed error tells us which way to move the score.</small>
+    ${guess!==actual ? `<button class="compact" id="compareVote">Compare output ${className(digit===actual?guess:actual)}</button>` : ""}`;
+}
+
+function returnPage(hop) {
+  const {receiver,edge,source,returned,sum,count} = hop;
+  const error = lessonErrors[receiver.site], weight = atPrediction(edge);
+  const slope = source.charge>0 ? 1 : source.genes.leak;
+  return `<h3>How did the error get here?</h3>
+    <p>${titleFor(receiver)} used a signal from ${titleFor(source)}. Now follow the orange wire backward. Its weight multiplies the error.</p>
+    ${diagram([["Returned",withSign(returned),"one part"],["× weight",formatMath(weight),"on this wire"],["Error",withSign(error),titleFor(receiver)]],true)}
+    ${equation("One part = error × weight",`${times(error,weight)} ≈ ${withSign(returned)}`)}
+    <p>${titleFor(source)} adds ${count} returning ${count===1?"signal":"signals"}. ${count>1?`The others together contribute ${withSign(sum-returned)}.`:""}
+    ${slope===1 ? "Its sum was positive, so all of the error passes through." : "Its sum was zero or negative, so its leak gene lets only "+percent(slope)+" through."}</p>
+    ${equation("Local error = total × fraction passed",`${times(sum,slope)} ≈ <b class="gold">${withSign(lessonErrors[source.site])}</b>`)}`;
+}
+
+function gradientPage(cell,edge) {
+  const x = edge.source.charge, error = lessonErrors[cell.site];
+  const gradient = x*error;
+  const reason = !x ? "This input was silent. This image gives the weight no push." :
+    !error ? "No error reached this cell. This image gives the weight no push." :
+    `A tiny increase in weight would ${gradient>0?"raise":"lower"} the loss. For this image, try going ${gradient>0?"down":"up"}.`;
+  return `<h3>Which way should the weight move?</h3>
+    <p>${titleFor(edge.source)} supplied ${formatMath(x)}. Change this weight by a little and the cell’s sum changes by that amount times the input.</p>
+    ${diagram([["Input",formatMath(x),"signal"],["× error",withSign(error),"at this cell"],["Slope",withSign(gradient),"gradient"]])}
+    ${equation("Slope of loss = input × error",`${times(x,error)} ≈ ${withSign(gradient)}`)}
+    <p>${reason}</p>
+    <div class="row"><button id="tryLower">Lower by 0.01</button><button id="tryHigher">Raise by 0.01</button></div>
+    <div id="trialResult" aria-live="polite">Try both directions. We’ll run the same image again without saving the change.</div>`;
+}
+
+function updatePage(cell,edge,canFollow) {
+  const gradient = lessonErrors[cell.site]*edge.source.charge;
+  const batch = shownUpdate?.get(edge);
+  const step = batch ? `${equation("Batch average of the gradients",withSign(batch.mean))}
+    <p>Adam uses that average, this dendrite’s past gradients and a small weight decay. This is the actual update.</p>
+    ${diagram([["Before",formatMath(batch.value),"weight"],["Change",withSign(edge.change),"applied"],["After",formatMath(edge.value),"weight"]])}` :
+    "<p>This image is for inspection or the batch is still being collected. No update is shown for it. Choose Follow training in manual mode and train one batch to see a real update.</p>";
+  return `<h3>Did the weight actually move?</h3>
+    <p>One image gives one slope, <b>${withSign(gradient)}</b>. Each cell averages the slopes from its batch. Other images can push the opposite way.</p>${step}
+    <p>Two different products use the same error.</p>
+    <div class="two"><div>For this weight<br><b class="teal">${withSign(gradient)}</b><small>input × error</small></div>
+    <div>Back to the source<br><b class="gold">${withSign(atPrediction(edge)*lessonErrors[cell.site])}</b><small>weight × error</small></div></div>
+    ${edge.source.role==="input" ? "<p>The signal came from a pixel. Pixels have no weights to update.</p>" :
+      canFollow ? '<button id="upstream" class="compact">Follow this wire back one cell</button>' : ""}`;
+}
+
+function backwardLesson(body,firstHop = null) {
+  const cell = selected, edge = chosenInput;
+  const path = firstHop ? [firstHop] : errorPath(cell);
+  const output = path[0]?.receiver ?? cell;
+  errorPages = [];
+  if (output.role==="output") {
+    errorPages.push({name:"Vote",cell:output,html:()=>outputErrorPage(output)});
+  } else if (!path.length) {
+    errorPages.push({name:"No path",cell,html:()=>"<h3>No path to a vote</h3><p>This cell cannot affect any output yet. Its error is zero. Grow more cells or try a different neuron.</p>"});
+  }
+  for (const hop of path) {
+    errorPages.push({name:"L"+hop.source.layer,cell:hop.receiver,edge:hop.edge,html:()=>returnPage(hop)});
+  }
+  if (edge) {
+    errorPages.push({name:"Slope",cell,edge,html:()=>gradientPage(cell,edge)},
+      {name:"Update",cell,edge,html:()=>updatePage(cell,edge,output.role==="output" || path.length>0)});
+  } else {
+    errorPages.push({name:"Bias",cell,html:()=>`<h3>Only the bias can learn here</h3>
+      <p>No dendrites reach this cell yet. The bias receives the local error ${withSign(lessonErrors[cell.site])} directly.</p>`});
+  }
+  body.innerHTML = `<div id="errorSteps"></div><section id="errorPage"></section>
+    <details id="pictureExample"><summary>See the chain rule with apples</summary><div id="chain"></div></details>
     <details><summary>Why multiply? See the chain rule</summary>
     <p>Start with the output scores. Loss is the log of the sum of their exponentials minus the correct score. Differentiating the first term gives each probability. The second subtracts 1 only for the correct digit.</p>
     ${equation("Output score s, correct class t, loss L","L = ln(Σ exp(sᵢ)) − sₜ<br>∂L/∂sᵢ = pᵢ − targetᵢ")}
@@ -3017,7 +3181,64 @@ function backwardLesson(body) {
       "∂L/∂w = (∂L/∂z)(∂z/∂w) = δ × x<br>∂L/∂x = δ × w<br>∂L/∂bias = δ")}
     <p>Each source adds contributions from all receivers. The slope of its activation is 1 for a positive sum or its leak gene otherwise. Multiplying by that slope gives the source’s own δ.</p>
     </details>`;
-  if (edge) drawChain($("chain"),edge,delta);
+  if (edge) {
+    $("pictureExample").ontoggle = () => {
+      if ($("pictureExample").open && !$("simpleChain")) {
+        drawChain($("chain"),edge,lessonErrors[cell.site]);
+        $("simpleChain").click();
+      }
+    };
+  } else $("pictureExample").hidden = true;
+  showErrorPage(firstHop && output.role==="output" ? 1 : 0);
+}
+
+function showErrorPage(index) {
+  errorPage = index;
+  highlightedStep = errorPages[index];
+  const {cell,edge} = highlightedStep;
+  $("errorSteps").replaceChildren();
+  errorPages.forEach((step,i)=>{
+    const button = document.createElement("button");
+    button.textContent = step.name;
+    button.setAttribute("aria-pressed",i===index);
+    button.onclick = ()=>showErrorPage(i);
+    $("errorSteps").append(button);
+  });
+  $("errorPage").innerHTML = highlightedStep.html();
+  if ($("errorDigit")) drawDigit($("errorDigit"),shownImage);
+  if ($("compareVote")) $("compareVote").onclick = ()=>{
+    const target = cell===tissue.outputs[shownImage.label] ? prediction.guess : shownImage.label;
+    selectCell(tissue.outputs[target]);
+    openLesson();
+  };
+  if ($("tryLower")) {
+    const tryStep = amount=>{
+      const loss = trialLoss(edge,atPrediction(edge)+amount);
+      const verdict = loss===prediction.loss ? "Same loss" : loss<prediction.loss ? "Lower loss" : "Higher loss";
+      $("trialResult").textContent = `${verdict} · ${formatMath(prediction.loss)} → ${formatMath(loss)} (change ${withSign(loss-prediction.loss)})`;
+    };
+    $("tryLower").onclick = ()=>tryStep(-0.01);
+    $("tryHigher").onclick = ()=>tryStep(0.01);
+  }
+  if ($("upstream")) $("upstream").onclick = ()=>{
+    const source = edge.source;
+    const path = errorPath(source);
+    const hop = path.at(-1);
+    if (!hop) {
+      selectCell(source);
+      openLesson();
+      return;
+    }
+    const returned = atPrediction(edge)*lessonErrors[cell.site];
+    selectCell(source);
+    openLesson();
+    backwardLesson($("lessonBody").lastElementChild,{...hop,receiver:cell,edge,returned});
+  };
+  const next = errorPages[index+1];
+  $("prevChapter").textContent = index ? "Back" : "Forward math";
+  $("nextChapter").textContent = next ? "Next · "+next.name : "Try a weight";
+  $("lesson").scrollTop = 0;
+  drawScene();
 }
 
 // Recompute this image with one different weight. Only the scratch charges change.
@@ -3136,14 +3357,16 @@ function startPlanting() {
   const rules = readRules();
   if (!isGuided() || !previousExperiment) rememberExperiment();
   begin(dataset,training.concat(validation),{...tissue.settings,density:0});
-  restoreRules({...rules,cycleTrain:false,cycleGrow:true,cyclePrune:false,plantBirth:3});
+  restoreRules({...rules,cycleTrain:false,cycleGrow:true,cyclePrune:false,plantBirth:3,
+    interval:1,cycleBatches:0,autoGrow:false,autoPrune:false});
+  showRunState();
   $("mode").value = "charge";
   $("paths").value = "new";
   $("fitCells").setAttribute("aria-pressed","true");
   $("pace").value = "5";
   changeSpeed();
-  $("demoTitle").textContent = "Grow a network from your own cells";
-  $("demoHint").textContent = "Draw three cells in a line, or plant a row. Press Step selection to see births. Choose what runs together.";
+  $("demoTitle").textContent = "Draw your own network";
+  $("demoHint").textContent = "Draw three cells in a line or plant a row. Press Grow + train now, or check any combination and press Run. Change the switches while running.";
   setView(false);
   editCells(true);
   showActivity();
@@ -3156,7 +3379,7 @@ function editCells(on) {
   $("edit").textContent = on ? "Done planting" : "Edit cells";
   $("fitCells").hidden = on || in3D;
   if (on) clearPrunePreview();
-  if (on) $("plantHint").textContent = "Drag to plant. Start on a cell to erase. Run selection when ready.";
+  if (on) $("plantHint").textContent = "Drag to plant. Start on a cell to erase. Press Run when ready.";
   $("plantTools").hidden = !on;
   if (on) {
     const layer = $("plantLayer");
@@ -3234,7 +3457,7 @@ function plantRow() {
     return;
   }
   applyStroke(row,false);
-  $("plantHint").textContent = `Row planted in L${layer}. Try Step selection with Grow checked.`;
+  $("plantHint").textContent = `Row planted in L${layer}. Try Grow + train now.`;
 }
 
 // Topology changes are counted by object identity. A replacement at the same address is a new cell.
@@ -3254,6 +3477,7 @@ function capturePopulation() {
 }
 
 function reportPopulation(before,description,removed = []) {
+  lastBatchImage = null;
   prunedCells = new Set(removed);
   clearPrunePreview();
   markPopulationChanges(before.cells);
@@ -3270,16 +3494,19 @@ function reportPopulation(before,description,removed = []) {
 function showActivity() {
   if (isGuided()) return;
   const sizes = tissue.planes.slice(1,-1).map((p,i)=>`L${i+1} · ${p.length}`);
-  $("counts").textContent = `Gen ${tissue.generation}   |   ${sizes.join(" → ")}`;
+  $("counts").textContent = sizes.join(" → ");
   $("wiringCount").textContent = `${tissue.links.toLocaleString()} dendrites`;
   $("events").textContent = [recentEvent,wireEvent].filter(Boolean).join("  ·  ") ||
     "Green rings show births, pink crosses show deaths and purple crosses show pruning.";
   const hint = !tissue.hidden.length ? "Empty layers · plant a row or draw cells in 2D." :
     !tissue.outputs.some(c=>c.dendrites.length) ? "No output wires yet. Grow nearer the output layer." :
     $("paths").value==="new" ? "New wiring shows the strongest new dendrite per receiver." : "";
+  const updates = tissue.outputs[0].bias.steps;
+  const seen = epoch*training.length + cursor;
+  $("stepTotals").textContent = `Gen ${tissue.generation}  ·  ${seen.toLocaleString()} images trained  ·  ${updates.toLocaleString()} updates`;
   const untilLife = Number($("interval").value)-cycleBatches;
   const remaining = $("cycleTrain").checked && ($("cycleGrow").checked || $("cyclePrune").checked)
-    ? "Life in " + untilLife + (untilLife===1 ? " batch" : " batches") : "";
+    ? (cycleBatches ? "Life in " + untilLife + (untilLife===1 ? " batch" : " batches") : "Life on next step") : "";
   const pruning = $("cyclePrune").checked ? $("pruneMethod").selectedOptions[0].text : "";
   $("learningEvent").textContent = [trainingEvent || (epoch || cursor ? "" : "No training updates yet"),remaining,pruning,hint].filter(Boolean).join(" · ");
 }
@@ -3289,7 +3516,7 @@ function showRunOptions() {
   $("intervalLabel").hidden = !(train && life);
   $("cycleStep").disabled = !train && !life;
   $("animate").disabled = !train && !life;
-  if (!train && !life && cycling) setRunning(false);
+  if (!train && !life && running) setRunning(false);
   $("scanRules").hidden = $("pruneMethod").value==="learned";
   $("thresholdRules").hidden = !$("scanRules").hidden;
   clearPrunePreview();
@@ -3297,33 +3524,67 @@ function showRunOptions() {
 
 function restoreRules(rules) {
   for (const key of ruleNames) $(key).checked = Boolean(rules[key] ?? $(key).defaultChecked);
-  for (const [key,fallback] of Object.entries({percentile:0,interval:5,pruneMethod:"learned",plantBirth:0})) {
+  for (const [key,fallback] of Object.entries({percentile:0,interval:1,pruneMethod:"learned",plantBirth:0})) {
     const field = $(key);
     field.value = String(rules[key] ?? fallback);
     if (field.selectedIndex<0) field.value = String(fallback);
   }
   $("chargeDelta").value = Number.isFinite(rules.chargeDelta) && rules.chargeDelta>=0 ? rules.chargeDelta : 0.001;
-  cycleBatches = Number.isInteger(rules.cycleBatches) ? rules.cycleBatches : 0;
+  cycleBatches = Number.isInteger(rules.cycleBatches) ? clamp(rules.cycleBatches,0,Number($("interval").value)-1) : 0;
   showRunOptions();
 }
 
-// The selection has its own clock. A tick can run life alone or insert life between batches.
-let cycling = false, cycleBatches = 0;
+// Every manual action runs on the same clock. Read the switches again on every step.
+let cycleBatches = 0;
 function stepSelection() {
-  const rules = readRules();
   if (editing) editCells(false);
-  if (rules.cycleTrain) {
-    advanceBatch(false);
-    cycleBatches++;
-  }
-  if (!rules.cycleTrain || cycleBatches>=rules.interval) {
-    cycleBatches = 0;
-    if (rules.cyclePrune || rules.cycleGrow) {
-      changePopulation(rules.cyclePrune,rules.cycleGrow);
-      measure();
-    }
-  }
+  const rules = readRules();
+  const train = rules.cycleTrain;
+  const lifeDue = !train || cycleBatches===0;
+  const grow = rules.cycleGrow && lifeDue;
+  const prune = rules.cyclePrune && lifeDue;
+  // As in the Python loop, prune and grow before teaching the resulting cells.
+  if (grow || prune) changePopulation(prune,grow);
+  if (train) {
+    advanceBatch(rules);
+    if ((grow || prune) && cursor) measure();
+    cycleBatches = (cycleBatches+1) % rules.interval;
+  } else if (grow || prune) measure();
   refresh();
+}
+
+function manualDelay() {
+  const speed = speedSetting();
+  if ($("cycleGrow").checked || $("cyclePrune").checked) {
+    return speed.follow ? speed.layer : Math.max(150,speed.delay);
+  }
+  return speed.batch ? 0 : speed.delay;
+}
+
+function showRunState() {
+  if (isGuided()) return;
+  const actions = [];
+  if ($("cycleGrow").checked) actions.push("Grow");
+  if ($("cycleTrain").checked) actions.push("Train");
+  if ($("cyclePrune").checked) actions.push("Prune");
+  if ($("cycleTrain").checked && $("autoGrow").checked && !$("cycleGrow").checked) actions.push("Grow each epoch");
+  if ($("cycleTrain").checked && $("autoPrune").checked && !$("cyclePrune").checked) actions.push("Prune each epoch");
+  const state = running ? "Running" : "Paused";
+  $("identity").classList.toggle("live",running);
+  $("identity").textContent = `${state} · ${actions.join(" + ") || "Choose an action"} · ${dataset} · seed ${tissue.settings.seed}`;
+  $("animate").textContent = running ? "Pause" : "Run";
+  $("train").disabled = running && $("cycleGrow").checked && $("cycleTrain").checked;
+  $("train").textContent = $("train").disabled ? "Growing + training" : "Grow + train now";
+}
+
+function changeSelection() {
+  cycleBatches = 0;
+  if (trace?.automatic) stopTrace();
+  showRunOptions();
+  changeSpeed();
+  showRunState();
+  showActivity();
+  drawScene();
 }
 
 function connectGarden() {
@@ -3337,24 +3598,29 @@ function connectGarden() {
   $("seedThree").onclick = plantRow;
   $("plantLayer").onchange = drawScene;
   $("cycleStep").onclick = () => { setRunning(false); stepSelection(); };
-  $("animate").onclick = () => {
-    const resume = !cycling;
-    setRunning(false);
-    if (!resume) return;
-    if (editing) editCells(false);
-    cycling = true;
-    changeSpeed();
-    lastGrowth = -Infinity;
-    $("animate").textContent = "Pause selection";
+  $("animate").onclick = () => setRunning(!running);
+  $("train").onclick = () => {
+    $("cycleTrain").checked = $("cycleGrow").checked = true;
+    $("interval").value = "1";
+    changeSelection();
+    setRunning(true);
   };
-  $("cycle").onchange = () => { cycleBatches = 0; showRunOptions(); showActivity(); drawScene(); };
+  $("cycle").onchange = changeSelection;
+  $("watch").onchange = refresh;
   $("rules").oninput = () => { showRunOptions(); drawScene(); };
   $("rules").onclose = () => {
     if (!$("chargeDelta").validity.valid) $("chargeDelta").value = 0.001;
     showInspector();
+    showRunState();
     showActivity();
   };
-  $("hidePreview").onclick = () => { clearPrunePreview(); drawScene(); };
+  $("hidePreview").onclick = () => { clearPrunePreview(); showInspector(); drawScene(); };
+  $("applyPreview").onclick = () => $("prune").click();
+  $("pruneNow").onclick = () => {
+    if (!$("scanRules").hidden && !$("chargeDelta").reportValidity()) return;
+    $("rules").close();
+    $("prune").click();
+  };
   $("previewPrune").onclick = () => {
     if (!$("scanRules").hidden && !$("chargeDelta").reportValidity()) return;
     const doomed = tissue.pruningCandidates(readRules());
@@ -3402,19 +3668,12 @@ function connectControls() {
   $("nextLayer").onclick = () => stepTrace(1);
   connectLesson();
   connectGarden();
-  $("growthOnly").onclick = () => {
-    const wasGrowing = growing;
+  $("step").onclick = () => {
     setRunning(false);
-    if (wasGrowing) return;
-    setView(in3D);
-    growing = true;
-    changeSpeed();
-    lastGrowth = -Infinity;
-    $("growthOnly").textContent = "Stop growth";
-    $("identity").textContent = dataset + " · Growing";
+    if (editing) editCells(false);
+    advanceBatch();
+    refresh();
   };
-  $("train").onclick = () => setRunning(!running);
-  $("step").onclick = () => { setRunning(false); if (editing) editCells(false); advanceBatch(); refresh(); };
   for (const action of ["grow","prune"]) {
     $(action).onclick = () => {
       setRunning(false);
@@ -3432,6 +3691,7 @@ function connectControls() {
     editCells(!editing);
   };
   function browse(offset) {
+    $("watch").value = "validation";
     sampleIndex = (sampleIndex + offset + validation.length) % validation.length;
     refresh();
   }
@@ -3489,8 +3749,8 @@ function connectControls() {
     if (event.altKey || event.ctrlKey || event.metaKey || event.repeat ||
         document.querySelector("dialog[open]") || event.target.matches("input,select")) return;
     const key = event.key.toLowerCase();
+    if (key === " " && event.target.matches("button")) return;
     if (isGuided()) {
-      if (key === " " && event.target.matches("button")) return;
       if (key === " " || key === "t") {
         event.preventDefault();
         toggleDemo();
@@ -3498,7 +3758,12 @@ function connectControls() {
       }
       if (!["2","3","s","h","l"].includes(key)) return;
     }
-    const shortcuts = {" ":"train", t:"train", n:"step", a:"grow", p:"prune", "2":"flat",
+    if (key==="t") {
+      $("cycleTrain").checked = !$("cycleTrain").checked;
+      changeSelection();
+      return;
+    }
+    const shortcuts = {" ":"animate", n:"step", a:"grow", p:"prune", "2":"flat",
       "3":"space", h:"help", s:"save", l:"load", arrowleft:"prev", arrowright:"next"};
     if (key === "g" && !trace) {
       const selector = $("mode");

@@ -4,40 +4,43 @@
 
 **Press Run MNIST demo.** The browser creates a population with random dendrite weights, teaches it handwritten digits and then runs a separate test. Every prediction, birth, death and score comes from the current simulation.
 
-## Start with just three cells
+## Grow and train at the same time
 
-1. Press **Plant cells**. This opens a blank set of hidden layers with the current images and network settings. Use **Edit cells** instead to add to an existing network. **Return to my network** brings back the previous experiment in manual mode. Save to keep an experiment beyond the current tab.
-2. Drag across three neighboring sites in a straight line, or click **Plant 3 in a row**. The button plants in the center of the middle hidden layer, or the layer you enlarged. Start a drag on a living cell to erase. **Birth** sets the birth gene of the cells you plant. Try 3 first.
-3. Leave **Grow** checked and press **Step selection**. Look for lime rings around new cells, pink crosses at deaths and the counts of dendrites added and lost. In 2D, **Fit cells** zooms all hidden layers together. **New wiring** draws the strongest newly connected dendrite per receiving cell, up to 350. For all incoming weights on a selected cell, open **Genes**.
-4. Choose **Run selection** to repeat. Turn on **Train** to learn from images or **Prune** to remove cells. Adjust **Speed** while it runs. The individual controls below the checkboxes work independently.
+1. Click **Clean slate · Draw**. Drag across three adjacent sites in a straight line, or press **Plant 3 in a row**. Start a drag on a living cell to erase. The row button plants in the middle hidden layer or the layer you enlarged. Try birth gene 3 first.
+2. Press **Grow + train now**. The network grows one generation, learns one batch and repeats. Watch **Gen**, **images trained** and **updates** rise together. At the default batch size the first three rounds teach 60 images.
+3. Change the **Grow**, **Train** and **Prune** checkboxes as it runs. Turn off Train for growth alone. Turn off Grow and leave Train on to keep teaching the same population. Prune is independent. Each round reads the switches again.
+4. **Pause** stops the run. **Step** does one round. **Run** repeats the checked actions. **Life every** sets the spacing between life steps. At five batches the first life step is before batch 1, the next before batch 6.
 
-With the opening seed 7 and the centered row, the first generation has eight births and two deaths. Nine living cells remain, three on each plane. A different location, seed or birth gene can give a different result. A lone cell with birth gene 3 has too few neighbors to reproduce.
+**Clean slate · Draw** starts empty hidden layers, a fresh training record and new output cells. It keeps the current images and architecture. **Edit cells** draws on your existing network. **Return to my network** restores the previous experiment in manual mode. Save a JSON copy before leaving the tab.
 
 ```mermaid
 flowchart LR
-  A["Draw cells"] --> B["Step or run selection"]
-  B --> C["Train if checked · one batch"]
-  C --> D{"Life step due?"}
-  D -->|Yes| E["Prune if checked"]
-  E --> F["Grow if checked"]
-  F --> G["Show cells and wiring"]
-  D -->|No| G
-  G -->|Run| B
+  A["Run or step"] --> B{"Life step due?"}
+  B -->|Yes| P["Prune if checked"]
+  P --> G["Grow if checked"]
+  G --> T["Train one batch if checked"]
+  B -->|No| T
+  T --> V["Display prediction and counters"]
+  V -->|Running| A
 ```
 
-With training off, each step runs the selected life rules. With training on, choose how many batches to run between life steps. Pruning precedes growth. Surviving cells keep their dendrites to surviving sources. The training strip shows real examples with the guesses made before the update. The large network view stays on a separate validation image so you can compare it across steps. Scores can change from wiring alone, even with learning off.
+With training off, each round runs the selected life actions. With training on, newborns can learn in the very same round. Surviving cells keep their dendrites to surviving sources. **Follow training** shows the final example in the last batch with the weights that produced the prediction. **Hold validation image** keeps an independent digit visible so you can compare it across updates. The strip under the network shows the real training images and guesses. Growth alone can change predictions by changing the wiring.
 
-### See which cells would be pruned
+In 2D, **Fit cells** zooms the hidden planes together. **New wiring** shows the strongest new dendrite per receiving cell, up to 350. Lime rings show births and pink crosses show deaths. For every incoming weight on a selected cell, open **Genes**.
 
-In **Life rules**, choose a method and click **Preview on network**. Purple squares mark candidates. Click a cell to see its measurements in the inspector. **Prune once** applies the selected rule. Purple crosses mark removals. Training or editing can change which cells qualify.
+### Choose how to prune
+
+Open **Pruning & life rules**. Choose a rule and click **Preview pruning**. Purple squares mark the candidates. Click a cell to inspect its measurements. Press **Prune marked cells** or **Cancel**. Purple crosses show removals. To prune immediately use **Prune now** inside the rules window or **Prune once** in the toolbar. For recurring pruning, check **Prune** and press **Run**.
 
 | Rule | What keeps a cell alive during pruning |
 |---|---|
-| Learned thresholds | The cell is still in its learning grace period, or passes the enabled tests. Optional rank pruning can also remove eligible cells. |
+| Learned thresholds | The cell is still in its learning grace period, or passes the enabled tests. Optional rank pruning can remove eligible cells. |
 | Forward OR reverse | The charge range exceeds the minimum in at least one direction. |
 | Forward AND reverse | Both ranges exceed the minimum. |
 
-The signal rules work without training. Each forward range is the maximum minus minimum charge across the training images. Each reverse range uses the ten class signals sent separately through the actual dendrites in reverse. This measures connectivity and never applies a gradient. These two rules use the minimum change setting directly, without a learning grace period. **Protect contributing cells** applies to crowding and isolation during growth. **Somatic mutation** is optional and lets a living cell change its birth, isolation and crowding genes at its own mutation rate.
+The signal rules work even before training. The forward range is the maximum minus minimum charge across training images. The reverse range uses the ten class signals sent separately through the actual dendrites in reverse. These scans never apply gradients. Higher minimum changes generally remove more cells. Preview first, especially with a small population.
+
+**Protect contributing cells** applies to crowding and isolation during growth. Optional somatic mutation lets living cells change their birth, isolation and crowding genes at their own mutation rate.
 
 ## What am I looking at?
 
@@ -60,38 +63,28 @@ The six bars show **training accuracy during each pass**, measured as the networ
 
 ### Follow the math inside a cell
 
-Click a hidden neuron or a vote and choose **Backprop**. The lesson sits beside the network on a computer and below it on a phone. Choose **Try it with apples**. One box holds three bags and each bag holds four apples. An extra box changes the number of apples by 3 × 4 = 12. Press **Use this neuron** to follow the same two multiplications with the selected cell’s values.
+Press **Follow the error**. The network pauses and highlights the output it guessed. The lesson sits beside the network on a computer and below it on a phone.
+
+1. **Vote.** The correct output should get 1 and the others 0. Subtract the target from the actual vote. If the answer is 8 and output 4 gets 0.27, its error is `0.27 − 0 = +0.27`. Lowering that score helps. If output 8 gets 0.12, its error is `0.12 − 1 = −0.88`. Raising that score helps. **Compare output** switches between them after a mistake.
+2. **Slope.** Multiply the error by the input on one dendrite. This tells you how sensitive the loss is to the weight. Try lowering or raising that weight by 0.01. The program recomputes the loss for the same image without changing the network.
+3. **Update.** One image suggests a direction. The receiving cell averages the gradients in the batch and uses its own Adam memory. A batch can move a weight the other way. During manual training the lesson shows the weight before and after the actual update.
+4. **Follow this wire back one cell.** Multiply the error by the weight to see what returns to the source. The source adds all the other returning signals, then multiplies by its activation slope to get its own error. Repeat for the next dendrite.
 
 ```mermaid
-flowchart LR
-  A["1 box"] -->|"× 3 bags per box"| B["3 bags"]
-  B -->|"× 4 apples per bag"| C["12 apples"]
-  W["Change a weight by +0.01"] -->|"× input"| Z["Change in cell sum"]
-  Z -->|"× local slope"| L["Estimated change in loss"]
+flowchart TD
+  P["Vote minus target"] --> E["Output error"]
+  E -->|"× input"| W["Gradient for this weight"]
+  E -->|"× weight"| X["One part sent to the source"]
+  X --> S["Add all returning parts"]
+  S -->|"× activation slope"| H["Source cell error"]
+  H -->|"× its input"| G["Gradient for its own weight"]
 ```
 
-Try **− 0.01** and **+ 0.01**. The arrows show whether each number goes up or down. The simulator checks the estimate by recomputing the image with that one change in temporary memory. The slope predicts small changes. Curvature or crossing an activation threshold can make the measured result differ.
+Click a hidden cell to start at an output and follow the orange arrows into that cell. The highlighted path follows a strong returning signal. The math includes every connected path. A disconnected cell receives no error. The **Life**, **Forward** and **Weight** tabs let you change a trial neighborhood, check an input sum and explore the loss curve.
 
-| Tab | Try it |
-|---|---|
-| **1 · Life** | Toggle a neighbor on a different plane. Conway’s count stays the same. JMR’s count changes. Compare the trial count to the cell’s inherited limits and look for protection from learning. Reset restores its real neighborhood. |
-| **2 · Forward** | Choose an incoming dendrite. Its source sends charge `x`. The receiving cell owns weight `w`. It adds `x × w` to the other inputs and the bias. A hidden cell scales a negative sum by its leak gene. The output scores become ten probabilities. |
-| **3 · Backprop** | Loss is `−ln(probability of the correct digit)`. Each output starts with `δ = probability − target`. The target is 1 for the correct digit and 0 elsewhere. A hidden cell adds the returning signals and multiplies by its activation slope to get its own δ. Expand **Why multiply?** for the chain rule. |
-| **4 · Weight** | Drag one weight and watch the browser recompute the loss on this image. The slope of the dashed line is the gradient at the original weight. Try a small step downhill. Expand the batch details to compare this experiment to the dendrite’s actual training history. |
+Open **See the chain rule with apples**. One box holds three bags and each bag holds four apples. An extra box changes the number of apples by 3 × 4 = 12. Choose **Use this neuron** to follow the same idea with the actual input and local error. Compare the estimated change in loss with the measured change.
 
-```mermaid
-flowchart LR
-  X["Source charge x"] -->|"x × w"| Z["Receiving cell · weighted sum z"]
-  Z -->|"activation"| N["Later cells and votes"]
-  N -->|"returning signals"| E["Local error δ = ∂loss / ∂z"]
-  E -->|"w × δ"| X
-  E -->|"x × δ"| W["Dendrite gradient"]
-  E -->|"δ"| B["Bias gradient"]
-```
-
-The two products answer different questions. **Weight × error** tells the source how much it contributed to the error. **Input × error** tells this dendrite how sensitive the loss is to its weight. A positive gradient suggests reducing that weight by a small amount. A negative gradient suggests increasing it.
-
-The lesson uses the weights that produced the displayed prediction, including on the last image before a batch update. The trial graph changes only temporary values. During testing, the Backprop tab can calculate hypothetical gradients for inspection. These never enter the training state or test score.
+Test scoring stays forward only. During testing, the lesson calculates hypothetical gradients in temporary memory.
 
 ### Explore the run
 
@@ -116,8 +109,8 @@ For offline use, download [the HTML file](https://raw.githubusercontent.com/jmro
 
 1. **Select the correct digit** under Prediction. The white ring marks its output cell. Teal lines are positive weights, orange lines negative. Close the cell lesson to see the inspector. Select an input there to go one cell farther back.
 2. **Click Trace signal** to replay the forward signals and returning errors for that image. The animation shows one strongest contribution per receiving cell in each direction. It leaves the weights untouched.
-3. **Press Step batch** for one batch, then **Train**. Watch the same validation image as learning proceeds. Choose **Weight change** to see where the last update was largest. Select **Genes** for individual weights, weighted inputs and changes.
-4. **Switch to 3D** and drag to orbit. Choose **Layer skips** to highlight longer dendrites. Use **Grow once** for one generation or **Run growth** to watch the genetic rules alone. Lime rings mark births and pink crosses mark deaths.
+3. **Press Train one batch**, then check **Train** and press **Run**. Choose **Hold validation image**. Watch the same validation image as learning proceeds. Choose **Weight change** to see where the last update was largest. Select **Genes** for individual weights, weighted inputs and changes.
+4. **Switch to 3D** and drag to orbit. Choose **Layer skips** to highlight longer dendrites. Use **Grow once** for one generation or **Run** with only Grow checked to watch the genetic rules alone. Lime rings mark births and pink crosses mark deaths.
 
 ```mermaid
 flowchart LR
@@ -163,14 +156,14 @@ flowchart LR
 
 **Growth.** Each hidden site sees up to 26 hidden neighbors. Everyone reads the same generation. A potential parent must match the local birth count. A child inherits traits separately from two randomly chosen neighbors, with possible mutation, and must match the birth count too. A cell dies at or below its isolation threshold or at or above its crowding threshold unless contribution protection applies. A surviving connection keeps both its weight and optimizer memory. Vacant slots can accept new inputs. A full cell keeps its connections even when new neighbors appear.
 
-**Pruning.** Open **Life rules** to combine low activity, weak error, small weights or low contribution. Activity and error magnitude use exponential moving averages with 2.5% weight on the latest training sample. Contribution is their product. Each cell judges these quantities against its own thresholds after its grace period. Rank pruning optionally compares eligible cells across the population. For the individual Train and Step batch controls, optional epoch-end pruning precedes epoch-end growth. Both options start off. Run selection uses the interval above the network instead.
+**Pruning.** Open **Pruning & life rules** to combine low activity, weak error, small weights or low contribution. Activity and error magnitude use exponential moving averages with 2.5% weight on the latest training sample. Contribution is their product. Each cell judges these quantities against its own thresholds after its grace period. Rank pruning optionally compares eligible cells across the population. Optional epoch-end pruning and growth are off by default. Enabling one schedules it at epoch boundaries when the corresponding run switch is off.
 
 ## Reading the display
 
 | Control | What it shows or changes |
 |---|---|
-| Train / Pause · Space or T | Continuous learning. Speed controls the delay between batches. |
-| Step batch · N | One update. The default batch contains 20 training images. |
+| Run / Pause · Space | Repeat the checked actions. T toggles training. Speed controls the delay between steps. |
+| Train one batch · N | One update. The default batch contains 20 training images. |
 | Accuracy / Loss | Toggle the training and validation curves for up to 100 epochs. Lower cross-entropy is better. Metrics refresh after each epoch and population edit. |
 | ‹ / › · arrow keys | Browse validation images independently of the shuffled training sequence. The inspected output stays selected even if the winning class changes. |
 | 2D / 3D · 2 or 3 | Flat planes or an orbiting stack. Scroll in 3D to zoom and use Fit view to reset. |
@@ -178,7 +171,7 @@ flowchart LR
 | Reverse signal | Start with one vote at the selected output and sum weighted paths backward. This shows connectivity. Backprop error includes the target and activation derivatives. |
 | Selected cell / Strongest paths / Layer skips | Trace a receiver or highlight one strongest eligible path per receiver, up to 350 lines. The display limit never changes the math. |
 | Edit cells | In 2D, click a hidden site to plant or remove a cell. A starting density of zero gives a blank canvas. |
-| Grow once · A / Prune once · P | Pause learning and apply one population change. Run growth repeats without training. |
+| Grow once · A / Prune once · P | Pause learning and apply one population change. Run with only Grow checked repeats without training. |
 | New network | Set seed, density, layers, radius, depth, budget, learning rate, batch and initialization. Turn off individual traits for uniform network settings. |
 | Save · S / Open · L | Download or open a network JSON. Save before replacing the experiment. |
 | Guide · H | Show the in-app controls. |
@@ -221,7 +214,7 @@ flowchart TD
   Frame --> Selection["stepSelection"]
   Selection -->|Train| Manual
   Selection -->|Life step| Life
-  Frame --> Manual["Manual · advanceBatch → learnNextImage"]
+  Manual["Manual · advanceBatch → learnNextImage"]
   Manual --> Predict
   Demo --> Test["testOneImage → predict only"]
   Test --> Draw
