@@ -2,11 +2,27 @@
 
 **[Open the simulator](https://jmrothberg.github.io/3D-neuron-game-of-life-simulator/neurosim_web.html)** · [Read the single source file](neurosim_web.html)
 
-Grow a population of neurons, teach it handwritten digits or clothing, and follow a prediction back to individual dendrites. **The receiving cell owns every incoming weight.** Its genes govern which cells it can reach, how it learns, when it reproduces and how it responds to pruning.
+**First time here? Press Run MNIST demo.** It grows and trains a small network in about 25 seconds. No setup is needed. MNIST is a collection of handwritten digits.
+
+## Watch the demo
+
+| What happens | What to watch |
+|---|---|
+| **1 · Grow** | Find the handwritten 2. The network starts with 194 hidden neurons. Green rings show births and pink crosses show deaths. |
+| **2 · Learn while growing** | Follow the guess for that same 2. The network trains on 400 other images, growing again after each of its first three passes. |
+| **3 · Improve the predictions** | For three more passes, the cells adjust their own weights while the population stays fixed. The purple validation score counts correct guesses on 100 digits held out of training. |
+
+**Pause demo** freezes the run. **Resume demo** continues from the same place. The demo stops automatically and compares the first guess and score with the final ones. In the reference run the guess changed from 7 to 2, the population reached 739 hidden neurons and the score rose from 14 to 86 correct out of 100. The simulator calculates those numbers live.
+
+**Explore network** keeps the cells you just watched. Click a digit below Prediction and then **Trace** to see which cells contributed. **Replay demo** starts from the same seed. If you launched the demo while working on a network, **Return to my network** restores that experiment within the current tab. Use **Save** to keep a copy after closing the tab.
+
+## Run your own experiment
+
+Choose **Manual controls** on the opening screen. **New network** lets you change the images, the size of the starting population and how far dendrites can reach. The demo starts at 8% density to make growth visible. The standard configuration uses 22% density. **The receiving cell owns every incoming weight.** Its genes govern which cells it can reach, how it learns, when it reproduces and how it responds to pruning.
 
 For offline use, download [the HTML file](https://raw.githubusercontent.com/jmrothberg/3D-neuron-game-of-life-simulator/main/neurosim_web.html) and open it in a current browser. It contains the JavaScript, the 2D and 3D renderer, the guide and both 500-image demos. No installation, server or build step is needed.
 
-## Watch one prediction change
+### Follow one prediction by hand
 
 1. **Select the correct digit** under Prediction. The white ring marks its output cell. Teal lines are positive weights, orange lines negative. Select an input in the inspector to go one cell farther back.
 2. **Click Trace** to replay the forward signals and returning errors for that image. The animation shows one strongest contribution per receiving cell in each direction. It leaves the weights untouched.
@@ -105,7 +121,7 @@ With **growth every epoch**, validation averaged 84.0% and the final networks av
 
 ## Read and check the program
 
-Open `neurosim_web.html` in a text editor. Search for these names to follow the main operations. The two compressed data blocks are at the very end.
+Open `neurosim_web.html` in a text editor. Start at `prepareDemo` for the initial settings and `advanceDemo` for the three stages. Search for these names to follow the main operations. The two compressed data blocks are at the very end.
 
 ```mermaid
 flowchart TD
