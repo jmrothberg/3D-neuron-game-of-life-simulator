@@ -266,19 +266,19 @@ body.guided .row.guidedOnly {display:flex}
 }
 .guided .manualOnly {display:none}
 #cycle {margin-top:10px; padding:9px 12px;gap:13px; border-radius:12px 12px 0 0}
-#cycle label,#plantTools label {display:flex;align-items:center;gap:5px;font-size:13px}
+#cycle label,#drawingTools label {display:flex;align-items:center;gap:5px;font-size:13px}
 #cycle input {min-height:0;accent-color:var(--aqua);width:16px;height:16px;margin:0}
 #single {border-top:0;border-radius:0 0 12px 12px;padding:6px 12px;background:#0d1927}
-#single button,#cycle select,#plantTools select {font-size:13px;padding:5px 8px;min-height:30px}
-#plant {border-color:#57e4ce;color:var(--aqua)}
-#activityLog,#plantTools {background:#102232;padding:8px 14px;border-bottom:1px solid var(--line);font-size:13px}
+#single button,#cycle select,#drawingTools select {font-size:13px;padding:5px 8px;min-height:30px}
+#drawNeurons {border-color:#57e4ce;color:var(--aqua)}
+#activityLog,#drawingTools {background:#102232;padding:8px 14px;border-bottom:1px solid var(--line);font-size:13px}
 #stream.batchVisible {display:block}
 body:not(.guided) .stage {align-self:start;width:100%}
 body:not(.guided) .viewport {min-height:clamp(310px,47vh,640px)}
 body:not(.guided) #message:empty {display:none}
-#activityLog b,#plantTools small {color:var(--aqua)}
+#activityLog b,#drawingTools small {color:var(--aqua)}
 #events {margin:3px 0}
-#plantHint {flex:1;min-width:160px}
+#drawingHint {flex:1;min-width:160px}
 #rules {max-height:90vh}
 #rules select,#rules input[type=number] {margin:6px 0;max-width:100%}
 #previewPrune {margin-top:10px}
@@ -356,13 +356,13 @@ body.guided #activeData {display:none}
 #textAnswer {font:14px monospace}
 #writing {font:14px/1.45 monospace;white-space:pre-wrap;overflow-wrap:anywhere;max-height:120px;overflow:auto;padding:7px;background:#081523}
 #prompt {max-width:100%;width:184px}
-.textMode #stream,.textMode #presets,.textMode #dataRows button,.textMode #runDemo,.textMode #sample {display:none}
+#dataPanel.textData #dataRows button,#dataPanel.textData #fileSplit,.textMode #stream,.textMode #runDemo,.textMode #sample {display:none}
 .textMode #scores {display:grid;grid-template-columns:repeat(13,1fr);height:auto;gap:3px}
 .textMode #scores button {min-height:27px}
 .textMode #lesson .bars {grid-template-columns:repeat(13,1fr)}
-.textMode .dataFields {grid-template-columns:minmax(100px,1fr) 84px 84px}
-.textMode #sampleTrain,.textMode #sampleValid,.textMode #sampleTest {font:14px monospace;color:var(--aqua)}
-@media(max-width:530px){.textMode .dataFields {grid-template-columns:1fr 1fr}.textMode .dataFields label:first-child {grid-column:1/-1}}
+#dataPanel.textData .dataFields {grid-template-columns:minmax(100px,1fr) 84px 84px}
+#dataPanel.textData #sampleTrain,#dataPanel.textData #sampleValid,#dataPanel.textData #sampleTest {font:14px monospace;color:var(--aqua)}
+@media(max-width:530px){#dataPanel.textData .dataFields {grid-template-columns:1fr 1fr}#dataPanel.textData .dataFields label:first-child {grid-column:1/-1}}
 #memory {border-color:#756ca9;color:#d3caff}
 #findLink {margin:8px 0 0}
 #linkInfo .math {margin:6px 0}
@@ -400,28 +400,96 @@ body.textMode #testReport {color:var(--aqua)}
 .geneCaption b,.transfer b {color:var(--aqua)}
 .transfer {display:grid;grid-template-columns:1fr 20px 1fr;text-align:center;align-items:center;margin:9px 0}
 .transfer div {background:#192b3c;padding:8px 4px;border-radius:8px}
-.proteinRack {display:flex;gap:4px;margin:7px 0;flex-wrap:wrap}
-.proteinRack svg {max-width:100%}
-.proteinRack button {min-width:46px}
-#lesson .proteinRack button,.proteinRack button {font-size:11px}
-#lesson .proteinRack svg {width:44px}
 #geneProduct {padding:8px 0}
 #geneProduct b,.proteinInfo b {color:var(--aqua)}
 .proteinInfo {display:block;font-size:12px;margin-top:6px}
-@media(max-width:480px){.proteinRack button {flex-basis:28%!important}.chromosome button{letter-spacing:-.35px}}
 
-.proteinRack button {display:grid;justify-items:center;padding:4px 1px;font-size:12px;flex:1}
 .tapChart {margin:8px 0}
 .tapChart button {display:grid;align-items:center;grid-template-columns:55px 20px 1fr 53px;text-align:right;width:100%;margin:3px 0;min-height:28px;padding:3px 7px;font-size:12px;gap:5px}
 .tapChart strong {font-size:15px;text-align:center;color:var(--aqua)}
 .share {background:#0b1723;height:10px;border-radius:4px}
 .share i {display:block;height:100%;background:#b7a0ff;border-radius:4px}
 .unitGrid {display:grid;grid-template-columns:repeat(13,1fr);gap:3px}
-.unitGrid button {font:13px monospace;min-height:28px;padding:1px;background:linear-gradient(to top,#755eb1 var(--bound),#182737 var(--bound))}
+.unitGrid button {font:13px monospace;min-height:28px;padding:1px;background:linear-gradient(to top,var(--siteColor) var(--bound),#182737 var(--bound))}
 .unitGrid button[aria-pressed=true] {outline:2px solid var(--aqua)}
 #ancestry {margin:7px 0}
 #unitState .math,#tapMath .math {margin:5px 0}
 @media(max-width:450px) {.chromosome small {width:42px;font-size:10px}.chromosome button {font-size:10px}.unitGrid{gap:2px}}
+
+#dataName {color:var(--aqua);margin-left:4px}
+#dataPanel h3 {font-size:15px;margin:18px 0 8px}
+.choiceGrid {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+.choiceGrid button {padding:12px;text-align:left;display:flex;flex-direction:column;gap:4px;align-items:start;line-height:1.35}
+.choiceGrid button:only-child {grid-column:1/-1}
+.choiceGrid button[aria-pressed=true] {border-color:var(--aqua);background:#143c40;color:var(--aqua)}
+.choiceGrid button[aria-pressed=true] b:after {content:" ✓"}
+.choiceGrid small {font-weight:400;color:#c4d6e8;font-size:13px}
+#rangePanel {background:#0b1825;border:1px solid var(--line);border-radius:10px;padding:12px}
+#rangePanel[open] summary {margin-bottom:12px}
+#drawData {border-color:var(--aqua);color:var(--aqua);margin-right:auto}
+#dataNotice {font-size:13px}
+body:has(#drawingTools:not([hidden])) :is(#textLab,#playback,#drawNeurons,#stream,#single) {display:none}
+body:has(#drawingTools:not([hidden])) .viewport {min-height:clamp(325px,100vh - 430px,680px)}
+@media (max-width:600px) {
+ .choiceGrid button {padding:8px}
+ .choiceGrid small {font-size:12px}
+ #dataPanel footer button {flex:auto}
+ #applyTest {order:2}
+}
+#genomePreview {padding:8px 0}
+#genomePreview summary,#rangeSummary {cursor:pointer;color:#c6b8ff;font-weight:600}
+#genomePreview label {display:flex;align-items:center;gap:7px;color:var(--aqua);font-weight:600}
+#genomePreview input {accent-color:var(--aqua)}
+.genomeTabs {display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:9px 0}
+.genomeTabs button[aria-pressed=true],.proteinMap button[aria-pressed=true] {color:#e2d9ff;border-color:#bd9efb;background:#372d51}
+#liveBands,.guideBands,#previewBands {container-type:inline-size}
+.chromosome {gap:3px}
+.chromosome small {width:58px;font-weight:650;font-size:12px}
+.chromosome button,#dataPanel .chromosome button {font-size:12px;font-weight:500;line-height:1.3;padding:5px 1px;min-width:0;white-space:normal}
+.chromosome button strong {display:block;font-size:13px;font-variant-numeric:tabular-nums}
+.geneCaption {margin:8px 0 12px;line-height:1.45;font-size:14px;border-left:3px solid var(--aqua)}
+.geneCaption small {display:block;font-size:12px}
+.geneCaption button {margin-top:5px}
+@container (max-width:405px) {
+ .chromosome {flex-wrap:wrap;margin:9px 0;gap:2px}
+ .chromosome small {width:100%}
+ .chromosome button,#dataPanel .chromosome button {font-size:11px}
+ .chromosome button strong {font-size:12px}
+}
+#lesson .proteinInfo {font-size:13px}
+#molecule .transfer b {font-size:18px}
+#lesson #molecule p {font-size:14px}
+#lesson #molecule h3 {color:#d1baff}
+.proteinMap {display:grid;gap:4px;margin:9px 0}
+.proteinMap button {display:grid;grid-template-columns:minmax(94px,1fr) 23px 39px minmax(125px,1.45fr);text-align:left;align-items:center;gap:4px;padding:5px 9px;line-height:1.25}
+.proteinMap b {font-size:14px}
+.proteinMap small {font-size:12px;display:block;color:#c4d8e7;font-weight:400}
+.proteinMap .coding b {color:var(--aqua);font:600 13px ui-monospace,monospace}
+.proteinMap svg {width:37px;height:32px}
+.proteinMap .makes {color:#c4a6ff;font-size:20px}
+.proteinMap .different,.different {color:var(--gold)}
+.copyOrigin {font-size:13px;color:#ccdeee;line-height:1.5;padding:7px 9px;background:#0b1521;border-radius:6px}
+#lesson .copyOrigin b {color:var(--aqua)}
+#proteinPanel>p {color:#c6d9ea}
+#lesson .proteinInfo>strong {color:#c6b8ff}
+body:has(#drawingTools:not([hidden])) :is(#learningEvent,#events,#runReadout) {display:none}
+@media(max-width:530px) {
+ .proteinMap button {padding:5px;grid-template-columns:minmax(88px,1fr) 18px 30px minmax(100px,1.35fr)}
+ .proteinMap svg {width:30px}
+ .proteinMap b {font-size:13px}
+ .proteinMap .coding b {font-size:12px}
+}
+.proteinMap button:has(.sites) {grid-template-columns:minmax(90px,1fr) 20px 35px minmax(98px,1.3fr) 19%}
+.proteinMap .sites,.proteinInfo .sites {display:block;width:100%;height:26px;margin:2px 0}
+#findChild {margin:4px 0}
+@media(max-width:1100px) {
+ .proteinMap button:has(.sites) {grid-template-columns:minmax(82px,1fr) 14px 26px minmax(91px,1.2fr) 12%;padding:4px;gap:2px}
+ .proteinMap svg:not(.sites) {width:26px}
+}
+.regulators {margin:10px 0}
+.regulators button {display:grid;grid-template-columns:1.25fr 16px 1fr auto;align-items:center;gap:3px;width:100%;font-size:12px;text-align:left;padding:5px 6px;margin-top:4px}
+.regulators b {color:var(--aqua);overflow-wrap:anywhere}
+.regulators strong {color:#cfbcff}
 </style>
 </head>
 <body class="guided">
@@ -435,14 +503,14 @@ body.textMode #testReport {color:var(--aqua)}
       </svg>
       <h1>NeuroSim</h1><small>JMR’s Neural Game of Life</small>
     </div>
-    <nav><label id="speciesLabel">Species <select id="species" aria-label="Network species">
-      <option value="image">Image · MNIST</option><option value="letters">Shakespeare</option>
+    <nav><button id="dataButton">Data <b id="dataName">MNIST</b> ▾</button><label id="speciesLabel">Neuron species <select id="species" aria-label="Neuron species">
+      <option value="image">Image</option><option value="letters">Letter</option>
       <option value="temporal">Temporal</option><option value="transformer">Transformer</option>
-    </select></label><button id="shakespeare" disabled>Run Tiny Shakespeare</button><button id="dataButton" title="Choose images for this network">Data</button><button class="flat" id="help">Guide</button><button class="flat" id="load">Open</button><button class="flat" id="save">Save</button>
+    </select></label><button id="shakespeare" disabled>Run Tiny Shakespeare</button><button class="flat" id="help">Guide</button><button class="flat" id="load">Open</button><button class="flat" id="save">Save</button>
       <button id="new">New network</button></nav>
     <input hidden type="file" accept=".json" id="file">
   </header>
-  <section id="tour" aria-label="Guided MNIST example">
+  <section id="tour" aria-label="Current experiment">
     <div id="tourText">
       <h2 id="demoTitle" aria-live="polite">Grow neurons, train them, then test them</h2>
       <p id="demoHint">Run the network from random weights. Watch it learn 400 digits, then classify 100 separate MNIST test images with learning off.</p>
@@ -450,7 +518,7 @@ body.textMode #testReport {color:var(--aqua)}
     </div>
     <div id="tourActions">
       <button class="primary" id="runDemo" disabled>Run MNIST demo</button>
-      <button id="plant" title="Start on empty hidden layers and draw your own cells">Clean slate · Draw</button>
+      <button id="drawNeurons" title="Start on empty hidden layers and draw your own neurons">Draw neurons</button>
       <button id="explore">Manual controls</button>
       <button id="returnNetwork" hidden>Return to my network</button>
     </div>
@@ -504,15 +572,15 @@ body.textMode #testReport {color:var(--aqua)}
           <option value="focus">Selected cell</option><option value="all">All connections</option><option id="onlyTime" value="time">Time reads</option><option value="strong">Strongest paths</option>
           <option value="new">New wiring</option><option value="skip">Layer skips</option><option value="off">No lines</option>
         </select>
-        <button class="push compact" id="edit">Edit cells</button>
+        <button class="push compact" id="edit">Edit neurons</button>
         <button class="compact" id="home">Fit view</button>
-        <button class="manualOnly compact" id="fitCells" aria-pressed="false">Fit cells</button>
+        <button class="manualOnly compact" id="fitCells" aria-pressed="false">Fit neurons</button>
       </div>
-      <div id="plantTools" class="row" hidden>
-        <select id="plantLayer" aria-label="Planting view"></select>
-        <button class="compact" id="seedThree">Plant 3 in a row</button>
-        <label>Birth <select id="plantBirth"><option value="0">Inherited range</option><option>1</option><option>2</option><option selected>3</option><option>4</option><option>5</option><option>6</option><option>7</option></select></label>
-        <small id="plantHint">Drag to plant. Start on a cell to erase. Press Run when ready.</small>
+      <div id="drawingTools" class="row" hidden>
+        <select id="drawingLayer" aria-label="Drawing view"></select>
+        <button class="compact" id="seedThree">Draw 3 in a row</button>
+        <label>Birth <select id="drawingBirth"><option value="0">Inherited range</option><option>1</option><option>2</option><option selected>3</option><option>4</option><option>5</option><option>6</option><option>7</option></select></label>
+        <small id="drawingHint">Drag to draw. Start on a neuron to erase. Press Run when ready.</small>
       </div>
       <div id="activityLog" class="manualOnly">
         <div class="row spread"><b id="counts"></b><small id="wiringCount"></small></div>
@@ -544,7 +612,7 @@ body.textMode #testReport {color:var(--aqua)}
         <output id="paceName" for="pace"></output>
         <button id="explainError" class="compact">Follow the error</button>
         <button id="teach" class="compact">Cell lesson</button>
-        <button id="chromosomes" class="compact">Chromosomes</button>
+        <button id="chromosomes" class="compact">Genes &amp; proteins</button>
         <button id="memory" class="compact">Wiring &amp; memory</button>
       </div>
       <div id="signalGuide" hidden>
@@ -613,7 +681,7 @@ body.textMode #testReport {color:var(--aqua)}
         <div id="scores"></div>
       </section>
       <section class="panel" id="inspector">
-        <div class="row spread"><h2 id="selected"></h2><button id="inspect" class="compact">Genes</button></div>
+        <div class="row spread"><h2 id="selected"></h2><button id="inspect" class="compact">Genes &amp; proteins</button></div>
         <div class="details" id="details"></div>
         <small id="connections"></small>
         <div id="liveGenes"></div>
@@ -624,28 +692,46 @@ body.textMode #testReport {color:var(--aqua)}
   <div role="status" id="message"></div>
 </main>
 <dialog id="dataPanel" aria-labelledby="dataHeading">
-  <div class="row spread"><h2 id="dataHeading">Data for this network</h2><button data-close>Cancel</button></div>
-  <p id="keepCells"></p>
-  <div class="row" id="presets">
-    <small>Train / validate</small>
-    <button class="compact" id="digitsSplit">MNIST 400 / 100</button>
-    <button class="compact" id="fashionSplit">Fashion 400 / 100</button>
-    <button class="compact" id="fileSplit">Split one JSON 80 / 20</button>
+  <div class="row spread"><h2 id="dataHeading">Choose data and neurons</h2><button data-close>Cancel</button></div>
+  <h3>1 · What should the network learn?</h3>
+  <div id="presets" class="choiceGrid">
+    <button id="digitsSplit"><b>MNIST</b><small>Recognize digits</small></button>
+    <button id="fashionSplit"><b>Fashion MNIST</b><small>Recognize clothing</small></button>
+    <button id="textSplit"><b>Tiny Shakespeare</b><small>Predict the next character</small></button>
   </div>
+  <h3>2 · Choose a neuron species</h3>
+  <div id="dataSpecies" class="choiceGrid"></div>
+  <details id="genomePreview">
+    <summary id="previewLabel"></summary>
+    <p>Each band shows one gene and its starting value, called an allele. Tap a band to learn what it does.</p>
+    <label><input type="checkbox" id="copyPreview"> Use these exact genes for every neuron I draw</label>
+    <small>Leave unchecked for varied founders. Both choices start with fresh proteins.</small>
+    <h3>Gene and allele → Learning protein</h3>
+    <div class="proteinMap" id="previewMap"></div>
+    <h3>All chromosomes</h3>
+    <div id="previewBands"></div>
+  </details>
+  <p id="keepCells"></p>
+  <details id="rangePanel">
+    <summary id="rangeSummary">Training, validation and test sets</summary>
+    <div class="row"><button class="compact" id="resetRanges">Use default ranges</button>
+    <button class="compact" id="fileSplit">Split one JSON 80 / 20</button></div>
   <input hidden type="file" accept=".json,application/json" id="imageFile">
   <div id="dataRows"></div>
   <small id="textAdvice" hidden>Use separate character ranges. Leave 12 unused examples between them so their input windows stay separate. Examples 1–100000 come from the opening passage. Validation and test defaults use the end of the book.</small>
   <small id="imageAdvice">Start at image 1 or later. Use separate ranges from the same source. JSON images must be 28 × 28 with labels 0–9. Scores on previously trained images are not independent.</small>
+  </details>
   <p id="dataNotice" role="status"></p>
   <p id="dataError" role="alert"></p>
-  <footer><button id="applyTest">Apply &amp; test</button><button class="primary" id="applyData">Apply to this network</button></footer>
+  <footer><button id="drawData">Draw neurons</button><button id="applyTest">Apply &amp; test</button><button class="primary" id="applyData">Apply to this network</button></footer>
 </dialog>
 <dialog id="setup">
   <form id="settings">
     <h2>New network</h2>
     <p>Limits apply to each receiving cell. Depth 1 connects adjacent planes. Try 2 for longer paths within the same budget.</p>
     <div class="fields">
-      <label>Data<select name="dataset"><option>MNIST</option><option>Fashion</option></select></label>
+      <label>Data<select name="dataset"><option value="Current">Keep current data</option><option>MNIST</option><option value="Fashion">Fashion MNIST</option><option value="Shakespeare">Tiny Shakespeare</option></select></label>
+      <label>Neuron species<select id="newSpecies"></select></label>
       <label>Random seed<input type="number" name="seed" min="0" max="4294967295" required></label>
       <label>Hidden planes<input type="number" name="layers" min="1" max="12" required></label>
       <label>Starting density<input type="number" name="density" min="0" max="1" step="0.01" required></label>
@@ -666,7 +752,7 @@ body.textMode #testReport {color:var(--aqua)}
   <p id="activeRules"></p>
   <p>Grow advances one generation. Cells inherit traits from neighbors. Their learned weights stay with them.</p>
   <label class="check"><input type="checkbox" id="inherit"> Copy proteins and their states at birth</label>
-  <small>Copy the donor’s bias, matching dendrites and compatible memory molecules. Copies can change independently. Turn off for genes alone.</small>
+  <small>Inherit the donor’s learning proteins with their bias, matched weight sites and compatible memory states. Each child can change them independently. Turn off for genes alone.</small>
   <label class="check"><input type="checkbox" id="selection"> Favor helpful parents in local contests</label>
   <small>For each parent, compare two random neighbors. A cell scores higher when removing its signal would tend to raise training loss. The usual birth rule still applies.</small>
   <label class="check"><input type="checkbox" id="protect" checked> Protect contributing cells from crowding and isolation</label>
@@ -716,11 +802,12 @@ body.textMode #testReport {color:var(--aqua)}
 <dialog id="guide">
   <h2>Start here</h2>
   <h3>Species, chromosomes and proteins</h3>
-  <p>Choose <b>Temporal</b> or <b>Transformer</b> from Species to start a growing text population. A return visit restores that species paused. Open <b>Chromosomes</b> and choose <b>Find inherited memory</b> after growth to inspect a child.</p>
-  <p>Each protein type has a coding gene. An allele is a version of that gene. A cell can make many copies from one recipe. A separate state belongs to each copy. For example, two dendrites can share one weight gene and learn very different weights.</p>
-  <p>Each colored band is a numerical gene. Click one to see the simulated protein or cell rule it controls. A child draws each gene from parent A or B. Mutations can change its recipe. It can also copy a donor’s working proteins. The copies have their own state from that moment on.</p>
+  <p>Open <b>Data → Tiny Shakespeare</b> and choose a neuron species. Letter, Temporal and Transformer neurons all grow and wire in 3D. Only the last two have time memory. Image neurons learn MNIST or Fashion MNIST.</p>
+  <p>Expand <b>Starter chromosomes</b> to inspect a sample neuron. Check the box to draw with exactly those genes. Choose <b>Draw neurons → Draw 3 in a row → Run</b>. Check the generation, wiring and training counters. Click a neuron and open <b>Genes &amp; proteins</b>. Try <b>Find inherited memory</b> after growth.</p>
+  <p>Each gene in this simulation makes one protein. Its allele specifies a starting property. Rule proteins control growth, wiring and survival. Learning proteins store changes at individual sites.</p>
+  <p>For example, <b>bindingGene → Binding protein → 65 sites</b>. One site remembers the letter A. Another remembers B. Training changes how strongly a site is bound. The next time that character appears, its binding boosts the signal. This models post-translational modification. The gene itself stays unchanged during training.</p>
   <div id="speciesChart"></div>
-  <p>Choose a protein icon in a live cell. The gene allele describes what it would make today. A molecule copied at birth can still have the donor’s allele. Open <b>Modify this protein</b> in manual mode to change one copy. <b>Make fresh protein from gene</b> replaces that copy using the current cell’s allele. Choose validation first if you are inspecting a frozen test.</p>
+  <p>A newborn takes each gene from one of two neighbors, with a chance of mutation. It can also inherit a donor’s working learning proteins with their states. In manual mode, <b>Modify a site</b> changes one state. <b>Remake whole protein</b> resets all its sites using the neuron’s current allele.</p>
   <p>The chromosome diagrams and protein shapes explain the simulation. The molecular levels and attention shares in a live cell come from its own state. These are software models, without biological sequences.</p>
   <p>Cells on the first hidden plane look back through a few positions. Temporal cells weight them by age. Transformer cells also compare a query from the newest letter with keys on the remembered letters. Larger matches receive more of the vote. A direct path from the latest letter runs alongside this memory signal.</p>
   <p><b>Pruning &amp; life rules</b> controls protein copying and local selection. A positive fitness score estimates that removing the cell would raise loss. A tournament compares two neighbors for each parent. Fitness starts fresh for each child.</p>
@@ -728,7 +815,7 @@ body.textMode #testReport {color:var(--aqua)}
   <p>Choose <b>3D → All connections</b>. Drag to rotate. Scroll to zoom. The legend counts every cell and dendrite drawn. Teal wires have positive weights and orange wires have negative weights. Use <b>Selected cell</b> to untangle a crowded view.</p>
   <p><b>Wiring &amp; memory</b> pauses the run. Pick a plane and a cell, even one behind another. Pick <b>Inputs</b> or <b>Receivers</b>, then a wire to light it up. Follow it to its other end or choose <b>Explain this weight</b>. The receiving cell stores the weight. Each weight and bias remembers its own past slopes. Input sites only supply signals.</p>
   <h3>Predict the next character</h3>
-  <p>Press <b>Run Tiny Shakespeare</b> for a 3D run with two growing hidden planes. The twelve buttons show the previous characters in order. Click one to locate its active input site. Each of 65 outputs votes for the next character. A first-layer cell tries to use half its open slots for the two most recent positions.</p>
+  <p>Press <b>Run Tiny Shakespeare</b> for a 3D run with two growing hidden planes. The twelve buttons show the previous characters in order. Click one to locate its active input site. Each of 65 outputs votes for the next character. In the Letter species, each first-layer neuron initially tries to use half its open slots for the two newest positions.</p>
   <p>One pass ends with a frozen test when enabled. Use the arrows to inspect test examples. <b>Write 100 characters</b> samples a continuation from the current weights. The last twelve characters are the context. Short prompts are padded with spaces. <b>Back to images</b> restores the image network in manual mode. Save each task before leaving the page.</p>
   <h3>Learn handwritten digits</h3>
   <p>Press <b>Run MNIST demo</b>. The input, three hidden layers and ten outputs form five layers. Green rings mark births and pink crosses mark deaths. The counters report the last generation.</p>
@@ -736,12 +823,12 @@ body.textMode #testReport {color:var(--aqua)}
   <h3>Watch one decision</h3>
   <p>The first training image plays layer by layer. Move <b>Speed</b> left to follow every image this way, or right to finish in batches. <b>Trace signal</b> replays the displayed image. Teal dots carry inputs forward. Orange dots send error back. Pause and use ‹ or › to step through the layers. The test runs forward only.</p>
   <p><b>Click any cell</b> in 2D or 3D to pause. Try Life to change its neighbors, Forward to see how it votes, Backprop to follow the math and Weight to explore the loss curve. These experiments leave the cells unchanged. Close and press Resume demo to continue.</p>
-  <p>Genes lists every incoming weight. Choose Weight change for the last real update. Explore network opens the manual controls.</p>
+  <p>Open Genes &amp; proteins → All values &amp; weights for the complete list. Choose Weight change for the last real update. Explore network opens the manual controls.</p>
   <h3>Use new data with your current network</h3>
-  <p>Press <b>Data</b>. Pick a preset or choose sources and ranges separately for training and validation. Load your own image JSON in either row. Use <b>Apply to this network</b>, then <b>Train one batch</b> or <b>Run</b>. Cells, wiring and learned values stay in place. Applying during the guided run opens manual mode.</p>
+  <p>Press <b>Data</b>. Pick a dataset and a neuron species. Expand Edit sets to choose training, validation and test ranges. Load your own image JSON in either row. Use <b>Apply to this network</b>, then <b>Train one batch</b> or <b>Run</b>. Cells, wiring and learned values stay in place. Applying during the guided run opens manual mode.</p>
   <p>Changing validation alone keeps the training order and progress. Changing training starts a new image order and clears any unfinished batch. To score the current cells without teaching, include a separate test set and choose <b>Apply &amp; test</b>. Keep test images out of training.</p>
   <h3>Draw, grow and train</h3>
-  <p>Choose <b>Clean slate · Draw</b>. Draw three cells in a straight line or press <b>Plant 3 in a row</b>. Start on a living cell to erase. <b>Edit cells</b> adds to the current network. <b>Fit cells</b> enlarges sparse layers together.</p>
+  <p>Choose <b>Draw neurons</b>. Draw three neurons in a straight line or press <b>Draw 3 in a row</b>. Start on a neuron to erase. <b>Edit neurons</b> adds to the current network. <b>Fit neurons</b> enlarges sparse layers together.</p>
   <p>Press <b>Grow + train now</b>. Watch the generation, image and update counts rise together. Or choose Grow, Train and Prune in any combination and press <b>Run</b>. You can change them while running. <b>Step</b> runs one round. The one-action buttons pause the run and do only that action.</p>
   <p>At a life step the network prunes first, then grows. Training uses the resulting connections. With training on, choose how many batches to teach between generations. Lime rings mark births, pink crosses mark deaths and purple crosses mark pruning.</p>
   <p><b>Follow training</b> shows the last image in the batch as it was predicted. <b>Hold validation image</b> keeps one separate image in view. Use ‹ and › to browse. Validation never trains the network.</p>
@@ -749,7 +836,7 @@ body.textMode #testReport {color:var(--aqua)}
   <p>Open <b>Pruning &amp; life rules</b>. Learned thresholds give newborns a grace period. To prune without training, choose a forward OR reverse or forward AND reverse rule. OR keeps a cell active in either direction. AND requires both. Use <b>Preview pruning</b>, inspect the purple squares, then <b>Prune marked cells</b> or cancel.</p>
   <h3>Start with the error</h3>
   <p><b>Follow the error</b> pauses on the winning vote. Subtract its target to see the error. Choose <b>Next</b> to multiply by the input and see which way the weight should move. Try both directions. The Update page compares that one example with what the whole batch did. Follow the wire back to see how the source receives its share of the error.</p>
-  <p>Click a hidden cell to follow a path from an output back to that cell. Open the apples example to practice multiplying two rates. The lesson uses temporary numbers for experiments.</p>
+  <p>Click a hidden neuron to follow a path from an output back to that cell. Open the apples example to practice multiplying two rates. The lesson uses temporary numbers for experiments.</p>
   <h3>Manual shortcuts</h3><p>Space runs or pauses · T toggles training · N trains one batch · A grows once · P prunes once · 2 / 3 switches views · G cycles color · ← / → browses validation · S saves · L opens · H shows this guide.</p>
   <footer><button data-close class="primary">Got it</button></footer>
 </dialog>
@@ -817,14 +904,13 @@ class Random {
   }
 }
 
-// One coding gene per protein type. A cell can express many copies of
-// the same gene, each with independent state, such as one per dendrite.
-const proteinTypes = {
+// These proteins have trainable sites. Other genes set the neuron’s local rules.
+const learningProteins = {
   weightGene:"Dendrite", biasGene:"Bias", bindingGene:"Binding",
   valueGene:"Value", queryGene:"Query", keyGene:"Key"
 };
 const alleles = [0.8,1,1.2];
-function codingGenes(species) {
+function learningGenes(species) {
   const names = ["weightGene","biasGene"];
   if (usesTime(species)) names.push("bindingGene","valueGene");
   if (species==="transformer") names.push("queryGene","keyGene");
@@ -861,7 +947,7 @@ function founderGenes(settings, random) {
     if (settings.species==="transformer") genes.temperature = autonomous ? random.between(0.55,1.5) : 1;
   }
   const variants = new Random(random.state+7421);
-  for (const name of codingGenes(settings.species)) {
+  for (const name of learningGenes(settings.species)) {
     genes[name] = autonomous && usesTime(settings.species) ? alleles[variants.integer(0,2)] : 1;
   }
   return genes;
@@ -872,20 +958,40 @@ function parameter(value = 0) {
   return {value, gradient: 0, momentum: 0, variance: 0, steps: 0, change: 0};
 }
 
-// A molecular copy starts with the same learned state and its own storage.
-// Pending batch gradients belong to the original cell's unfinished work.
-function copyProtein(p) {
-  return {gene:p.gene,allele:p.allele,initial:p.initial,...parameter(p.value),momentum:p.momentum,variance:p.variance,steps:p.steps,change:p.change};
+// Each gene produces one protein in this model. A regulatory protein has
+// a numeric setting. A learning protein holds independently modifiable sites.
+class NeuronProtein {
+  constructor(gene,allele) {
+    this.gene = gene;
+    this.allele = allele;
+    this.state = allele;
+    this.sites = [];
+  }
+
+  reset(allele) {
+    this.allele = this.state = allele;
+    for (const site of this.sites) {
+      delete site.response;
+      if (this.gene==="bindingGene") site.bound = 0;
+      else Object.assign(site,parameter(site.initial));
+    }
+  }
 }
 
-// The encoded responsiveness is fixed at synthesis. Training modifies state.
-function expressProtein(genes,gene,value=0) {
-  const allele = genes[gene];
-  if (!alleles.includes(allele)) throw Error("Missing coding allele for "+gene);
-  return {gene,allele,initial:value,...parameter(value)};
+// Sites belong to one protein. The wire or character lookup points directly at
+// the site, so a weight or binding level has only one writable location.
+function newSite(gene,value=0) {
+  return {gene,initial:value,...parameter(value)};
 }
 
-const speciesNames = {image:"Image", letters:"Shakespeare", temporal:"Temporal", transformer:"Transformer"};
+function inheritSite(p) {
+  const site = {...newSite(p.gene,p.initial),value:p.value,momentum:p.momentum,
+    variance:p.variance,steps:p.steps,change:p.change};
+  if (p.response!=null) site.response = p.response;
+  return site;
+}
+
+const speciesNames = {image:"Image", letters:"Letter", temporal:"Temporal", transformer:"Transformer"};
 const usesTime = species => species==="temporal" || species==="transformer";
 
 // A cell reads only a few positions. It always tries the newest two first.
@@ -894,18 +1000,17 @@ function memoryPositions(genes) {
   return Array.from({length:count},(_,i)=>i<2 ? i+1 : 2+Math.round((genes.span-2)*(i-1)/(count-2)));
 }
 
-// One molecule per character, shared across this cell's time positions.
-// Values store learned signals. The bound fraction modulates how much gets through.
-// A transformer head also learns query and key projections for the same alphabet.
-class MemoryProtein {
+// Group the sites at the same character for fast reading and learning.
+class TimeMemory {
   constructor(genes, random, parent = null) {
     this.lags = memoryPositions(genes);
     this.names = genes.temperature ? ["value","query","key"] : ["value"];
     this.units = Array.from(alphabet,(_,i)=>{
       const donor = parent?.units[i];
-      const unit = {gene:"bindingGene",allele:donor?.allele ?? genes.bindingGene,bound:donor?.bound ?? 0};
+      const unit = {gene:"bindingGene",bound:donor?.bound ?? 0};
+      if (donor?.response!=null) unit.response = donor.response;
       for (const name of this.names) {
-        unit[name] = donor ? copyProtein(donor[name]) : expressProtein(genes,name+"Gene",random.normal()*(name==="value" ? 0.18 : 0.45));
+        unit[name] = donor ? inheritSite(donor[name]) : newSite(name+"Gene",random.normal()*(name==="value" ? 0.18 : 0.45));
       }
       return unit;
     });
@@ -919,7 +1024,9 @@ class MemoryProtein {
 
   // Only the final position makes a prediction. No current answer or future token is visible.
   read(cell, active) {
-    const {radius,retention,temperature} = cell.genes;
+    const radius = cell.proteins.radius.state;
+    const retention = cell.proteins.retention.state;
+    const temperature = cell.proteins.temperature?.state;
     const reads = this.reads;
     let peak = -Infinity, count = 0;
     for (const lag of this.lags) {
@@ -966,7 +1073,9 @@ class MemoryProtein {
   }
 
   sendError(cell, learn) {
-    const delta = cell.error, {temperature,retention} = cell.genes;
+    const delta = cell.error;
+    const retention = cell.proteins.retention.state;
+    const temperature = cell.proteins.temperature?.state;
     for (const tap of this.reads) {
       tap.source.error += delta*tap.inputSlope;
       if (!learn) continue;
@@ -991,7 +1100,7 @@ class MemoryProtein {
       }
       if (!share) continue;
       const unit = this.units[token];
-      const kept = Math.max(0,1-(1-retention)*unit.allele);
+      const kept = Math.max(0,1-(1-retention)*(unit.response ?? cell.proteins.bindingGene.allele));
       unit.bound = kept*tap.bound + (1-kept)*share;
       if (i===0) this.last = {token,before:tap.bound,share,after:unit.bound,retention:kept};
     }
@@ -999,7 +1108,7 @@ class MemoryProtein {
 
   learn(cell,count) {
     for (const unit of this.units) {
-      for (const name of this.names) cell.adjust(unit[name],count,cell.genes.decay);
+      for (const name of this.names) cell.adjust(unit[name],count,cell.proteins.decay.state);
     }
   }
 
@@ -1017,8 +1126,12 @@ class Cell {
     this.layer = Math.floor(site / AREA);
     this.role = role;
     this.genes = genes;
+    this.proteins = {};
+    if (genes) for (const [gene,allele] of Object.entries(genes)) {
+      this.proteins[gene] = new NeuronProtein(gene,allele);
+    }
     this.dendrites = [];
-    this.bias = genes ? expressProtein(genes,"biasGene") : null;
+    this.bias = genes ? newSite("biasGene") : null;
     this.charge = this.error = this.activity = this.gradient = 0;
     this.lessons = this.age = 0;
     this.fresh = true;
@@ -1027,15 +1140,43 @@ class Cell {
     this.memory = null;
   }
 
+  // Rewiring changes which sites belong to the dendrite protein.
+  linkProteinSites() {
+    this.proteins.weightGene.sites = this.dendrites;
+    this.proteins.biasGene.sites = [this.bias];
+    if (!this.memory) return;
+    this.proteins.bindingGene.sites = this.memory.units;
+    for (const name of this.memory.names) {
+      this.proteins[name+"Gene"].sites = this.memory.units.map(unit=>unit[name]);
+    }
+  }
+
+  // Read a saved protein once, including site sensitivities from older saves.
+  restoreProteins(saved) {
+    this.linkProteinSites();
+    for (const protein of Object.values(this.proteins)) {
+      if (!Object.hasOwn(learningProteins,protein.gene)) continue;
+      const first = protein.sites[0];
+      const allele = saved?.[protein.gene] ?? first?.allele ?? protein.allele;
+      requireValid(alleles.includes(allele));
+      protein.state = protein.allele = allele;
+      for (const site of protein.sites) {
+        if (site.allele!=null && site.allele!==allele) site.response = site.allele;
+        if (site.response!=null) requireValid(alleles.includes(site.response));
+        delete site.allele;
+      }
+    }
+  }
+
   offspring(site, partner, settings, random, generation, inherit) {
     const genes = {}, origins = {};
     const mutation = founderGenes(settings, random);
     const variants = new Random(random.state+site);
     for (const name of Object.keys(this.genes)) {
-      const coding = Object.hasOwn(proteinTypes,name);
+      const coding = Object.hasOwn(learningProteins,name);
       const stream = coding || name==="recent" ? variants : random;
       const parent = stream.next() < 0.5 ? this : partner;
-      const changed = stream.next() < parent.genes.mutation;
+      const changed = stream.next() < parent.proteins.mutation.state;
       genes[name] = changed ? mutation[name] : parent.genes[name];
       if (changed && name==="recent") genes[name] = stream.between(0.25,0.75);
       if (changed && coding) {
@@ -1055,27 +1196,40 @@ class Cell {
     return child;
   }
 
+  get timeSettings() {
+    return {span:this.proteins.span.state,taps:this.proteins.taps.state,
+      budget:this.proteins.budget.state,temperature:this.proteins.temperature?.state};
+  }
+
   get timeSlots() {
-    return this.genes?.span && this.layer===1 && this.role==="hidden" ? memoryPositions(this.genes).length : 0;
+    return this.genes?.span && this.layer===1 && this.role==="hidden" ? memoryPositions(this.timeSettings).length : 0;
   }
 
   finishBirth(network) {
     const donor = this.donor;
     if (this.timeSlots) {
-      this.memory = new MemoryProtein(this.genes,network.weights,donor?.memory);
+      this.memory = new TimeMemory(this.timeSettings,network.weights,donor?.memory);
       if (donor?.memory) this.lineage.exposures = donor.memory.exposures;
     }
     if (donor) {
-      this.bias = copyProtein(donor.bias);
+      this.bias = inheritSite(donor.bias);
       this.lineage.bias = this.bias.value;
       for (const edge of this.dendrites) {
         const original = donor.dendrites.find(d=>d.source===edge.source);
         if (!original) continue;
-        Object.assign(edge,copyProtein(original));
+        Object.assign(edge,inheritSite(original));
         edge.birthValue = edge.value;
         this.lineage.copied++;
       }
       this.donor = null;
+    }
+    this.linkProteinSites();
+    if (donor) {
+      for (const protein of Object.values(this.proteins)) {
+        if (!protein.sites.length) continue;
+        const inherited = donor.proteins[protein.gene];
+        if (inherited.sites.length) protein.state = protein.allele = inherited.allele;
+      }
     }
     this.fresh = false;
   }
@@ -1085,7 +1239,7 @@ class Cell {
     const genes = this.genes;
     let changes = 0;
     for (const [name,low,high] of [["birth",3,7],["isolation",0,1],["crowding",9,15]]) {
-      if (random.next()>=genes.mutation) continue;
+      if (random.next()>=this.proteins.mutation.state) continue;
       const next = random.integer(low,high);
       if (next!==genes[name]) {
         changes++;
@@ -1093,6 +1247,7 @@ class Cell {
         this.edits[name] = genes[name];
       }
       genes[name] = next;
+      this.proteins[name].reset(next);
     }
     return changes;
   }
@@ -1100,8 +1255,8 @@ class Cell {
   get contribution() { return this.activity * this.gradient; }
 
   survives(neighbors, protect) {
-    if (protect && this.contribution > this.genes.contributionFloor) return true;
-    return neighbors > this.genes.isolation && neighbors < this.genes.crowding;
+    if (protect && this.contribution > this.proteins.contributionFloor.state) return true;
+    return neighbors > this.proteins.isolation.state && neighbors < this.proteins.crowding.state;
   }
 
   passesSignalRule(rules) {
@@ -1111,18 +1266,21 @@ class Cell {
   }
 
   shouldPrune(rules) {
-    const g = this.genes;
-    if (this.lessons < g.immunity) return false;
-    return (rules.activity && this.activity < g.activityFloor) ||
-      (rules.gradient && this.gradient < g.gradientFloor) ||
-      (rules.weight && this.dendrites.every(d => Math.abs(d.value) < g.weightFloor)) ||
-      (rules.contribution && this.contribution < g.contributionFloor);
+    const g = this.proteins;
+    if (this.lessons < g.immunity.state) return false;
+    return (rules.activity && this.activity < g.activityFloor.state) ||
+      (rules.gradient && this.gradient < g.gradientFloor.state) ||
+      (rules.weight && this.dendrites.every(d => Math.abs(d.value) < g.weightFloor.state)) ||
+      (rules.contribution && this.contribution < g.contributionFloor.state);
   }
 
   // Keep the exact objects for surviving synapses. A newborn at a vacated site is a new source.
   growDendrites(tissue) {
-    const {radius, depth, budget} = this.genes;
+    const radius = this.proteins.radius.state;
+    const depth = this.proteins.depth.state;
+    const budget = this.proteins.budget.state;
     this.dendrites = this.dendrites.filter(d => tissue.grid[d.source.site] === d.source);
+    this.proteins.weightGene.sites = this.dendrites;
     const open = budget - this.timeSlots - this.dendrites.length;
     if (open <= 0) return;
     const connected = new Set(this.dendrites.map(d => d.source));
@@ -1132,7 +1290,7 @@ class Cell {
       for (const source of tissue.planes[z]) {
         // Time readers have a direct residual path from the latest character.
         // Older positions enter through their reserved sparse time slots.
-        if (z===0 && this.genes.span && source.site >= alphabet.length*(this.layer===1 ? 1 : this.genes.span)) continue;
+        if (z===0 && this.genes.span && source.site >= alphabet.length*(this.layer===1 ? 1 : this.proteins.span.state)) continue;
         if (Math.abs(source.x - this.x) <= radius && Math.abs(source.y - this.y) <= radius &&
             !connected.has(source)) pool.push(source);
       }
@@ -1151,10 +1309,10 @@ class Cell {
     }
     const skips = this.dendrites.filter(d => d.source.layer < this.layer - 1).length;
     take(distant, Math.min(open, Math.floor(budget / 4) - skips));
-    // The Shakespeare species favors the last two characters according to its recent gene.
+    // The Letter species favors the last two characters according to its recent gene.
     // All sources must still be within its own radius, depth and budget.
     if (tissue.text && this.layer === 1 && !this.genes.span) {
-      take(near.filter(c => c.site < 2 * alphabet.length), Math.floor(open * this.genes.recent));
+      take(near.filter(c => c.site < 2 * alphabet.length), Math.floor(open * this.proteins.recent.state));
       const used = new Set(chosen);
       take(near.filter(c => !used.has(c)), open - chosen.length);
     } else take(near, open - chosen.length);
@@ -1162,12 +1320,12 @@ class Cell {
 
     const fanIn = this.dendrites.length + chosen.length;
     const mode = tissue.settings.initialization;
-    const gain = this.role === "output" ? 1 : Math.sqrt(2 / (1 + this.genes.leak ** 2));
+    const gain = this.role === "output" ? 1 : Math.sqrt(2 / (1 + this.proteins.leak.state ** 2));
     const scale = mode === "fixed" ? Math.sqrt(2 / 5) : gain / Math.sqrt(Math.max(1, fanIn));
     for (const source of chosen) {
       let weight = tissue.weights.normal() * scale;
       if (mode === "fixed") weight = clamp(weight, -1, 1);
-      this.dendrites.push({source, ...expressProtein(this.genes,"weightGene",weight)});
+      this.dendrites.push({source, ...newSite("weightGene",weight)});
     }
     if (this.fresh && (mode === "fixed" || mode === "random")) {
       this.bias.initial = this.bias.value = tissue.biases.between(-0.01, 0.01);
@@ -1191,7 +1349,7 @@ class Cell {
   fire(active) {
     if (this.memory) this.memory.read(this,active);
     const input = this.weightedInput() + (this.memory?.signal ?? 0);
-    this.charge = this.role === "output" || input > 0 ? input : input * this.genes.leak;
+    this.charge = this.role === "output" || input > 0 ? input : input * this.proteins.leak.state;
     this.error = 0;
   }
 
@@ -1199,7 +1357,7 @@ class Cell {
   sendError(learn) {
     // First-order estimate of the loss increase if this cell fell silent.
     if (learn && this.role==="hidden") this.fitness += 0.01*(-this.error*this.charge-this.fitness);
-    if (this.role === "hidden" && this.charge <= 0) this.error *= this.genes.leak;
+    if (this.role === "hidden" && this.charge <= 0) this.error *= this.proteins.leak.state;
     if (this.memory) this.memory.sendError(this,learn);
     if (learn) {
       this.bias.gradient += this.error;
@@ -1222,7 +1380,8 @@ class Cell {
     p.variance = 0.999 * p.variance + 0.001 * gradient ** 2;
     const direction = p.momentum / (1 - 0.9 ** p.steps);
     const magnitude = Math.sqrt(p.variance / (1 - 0.999 ** p.steps));
-    p.change = -this.genes.rate * p.allele * direction / (magnitude + 1e-8) - decay * p.value;
+    const response = p.response ?? this.proteins[p.gene].allele;
+    p.change = -this.proteins.rate.state * response * direction / (magnitude + 1e-8) - decay * p.value;
     p.value += p.change;
     p.gradient = 0;
   }
@@ -1230,7 +1389,7 @@ class Cell {
   learn(count) {
     if (this.memory) this.memory.learn(this,count);
     this.adjust(this.bias, count, 0);
-    for (const d of this.dendrites) this.adjust(d, count, this.genes.decay);
+    for (const d of this.dendrites) this.adjust(d, count, this.proteins.decay.state);
   }
 }
 
@@ -1345,18 +1504,18 @@ class Tissue {
         cell.age++;
         if (!cell.survives(neighbors.length, protect)) {
           next[site] = null;
-          const cause = neighbors.length <= cell.genes.isolation ? "isolation" : "crowding";
-          events.push({cell, cause, count:neighbors.length, threshold:cell.genes[cause]});
+          const cause = neighbors.length <= cell.proteins.isolation.state ? "isolation" : "crowding";
+          events.push({cell, cause, count:neighbors.length, threshold:cell.proteins[cause].state});
           died++;
         }
       } else if (neighbors.length) {
         const parent = this.chooseParent(neighbors,select);
-        if (neighbors.length !== parent.genes.birth) continue;
+        if (neighbors.length !== parent.proteins.birth.state) continue;
         const partner = this.chooseParent(neighbors,select);
         const child = parent.offspring(site, partner, this.settings, this.life, this.generation+1, inherit);
-        if (child.genes.birth === neighbors.length) {
+        if (child.proteins.birth.state === neighbors.length) {
           next[site] = child;
-          events.push({cell:child, cause:"birth", count:neighbors.length, threshold:child.genes.birth});
+          events.push({cell:child, cause:"birth", count:neighbors.length, threshold:child.proteins.birth.state});
           born++;
         }
       }
@@ -1396,7 +1555,7 @@ class Tissue {
     }
     const removed = this.hidden.filter(c => c.shouldPrune(rules));
     if (rules.percentile > 0) {
-      const eligible = this.hidden.filter(c => c.lessons >= c.genes.immunity);
+      const eligible = this.hidden.filter(c => c.lessons >= c.proteins.immunity.state);
       eligible.sort((a,b) => a.contribution - b.contribution);
       removed.push(...eligible.slice(0,Math.floor(eligible.length * rules.percentile / 100)));
     }
@@ -1544,6 +1703,11 @@ function checkMemoryLearning() {
     const cell = candidates.sort((a,b)=>Math.abs(b.error)-Math.abs(a.error))[0];
     check(cell && cell.error!==0,"No active memory cell");
     const memory = cell.memory;
+    check(Object.keys(cell.genes).length===Object.keys(cell.proteins).length &&
+      Object.keys(cell.genes).every(key=>cell.proteins[key]?.gene===key),"Missing gene product");
+    check(cell.proteins.bindingGene.sites.length===alphabet.length &&
+      cell.proteins.weightGene.sites===cell.dendrites &&
+      cell.proteins.valueGene.sites.every((site,i)=>site===memory.units[i].value),"Disconnected protein state");
     check(Math.abs(memory.reads.reduce((sum,t)=>sum+t.share,0)-1)<1e-10,"Time shares do not sum to one");
     for (const c of network.readers) {
       check(c.dendrites.length+c.memory.lags.length <= c.genes.budget,"Excess time wiring");
@@ -1567,14 +1731,14 @@ function checkMemoryLearning() {
     network.scanSignals();
     check(donorState===JSON.stringify(memory.snapshot()),"Evaluation changed a protein");
     const parentMutation = cell.genes.mutation;
-    cell.genes.mutation = 1;
+    cell.proteins.mutation.state = 1;
     const child = cell.offspring(cell.site,cell,network.settings,network.life,1,true);
-    cell.genes.mutation = parentMutation;
+    cell.proteins.mutation.state = parentMutation;
     child.finishBirth(network);
     check(child.memory.exposures===memory.exposures,"Missing inherited experience");
     const token = alphabet.indexOf("o");
     const copy = child.memory.units[token], parent = memory.units[token];
-    check(child.genes.valueGene!==cell.genes.valueGene && copy.value.allele===parent.value.allele,
+    check(child.genes.valueGene!==cell.genes.valueGene && child.proteins.valueGene.allele===cell.proteins.valueGene.allele,
       "Inherited molecule lost its original allele or gene mutation failed");
     check(copy.bound===parent.bound && copy.value.value===parent.value.value &&
       copy.value.momentum===parent.value.momentum && copy.value.gradient===0,"Protein state mismatch");
@@ -1586,7 +1750,7 @@ function checkMemoryLearning() {
     check(copy.value.value!==parent.value.value && donorState===JSON.stringify(memory.snapshot()),"Shared protein state");
     const fresh = cell.offspring(cell.site,cell,network.settings,network.life,1,false);
     fresh.finishBirth(network);
-    check(fresh.memory.units[token].value.allele===fresh.genes.valueGene,"Fresh protein has the wrong allele");
+    check(fresh.proteins.valueGene.allele===fresh.genes.valueGene,"Fresh protein has the wrong allele");
     check(fresh.memory.exposures===0 && fresh.memory.units.every(u=>!u.bound && !u.value.steps),"Genes-only inheritance failed");
   }
   return "Passed temporal wiring, attention gradients, read-only scoring and protein inheritance.";
@@ -1634,22 +1798,22 @@ async function checkLearning() {
       if (network.grid[d.source.site] === d.source) check(cell.dendrites.includes(d),"Surviving dendrite lost");
     }
   }
-  const planted = new Tissue({...demoSettings,density:0},samples.slice(0,400));
+  const drawn = new Tissue({...demoSettings,density:0},samples.slice(0,400));
   for (const x of [13,14,15]) {
     const site = address(2,x,14);
-    const genes = founderGenes(planted.settings,planted.life);
+    const genes = founderGenes(drawn.settings,drawn.life);
     genes.birth = 3;
-    planted.grid[site] = new Cell(site,genes);
+    drawn.grid[site] = new Cell(site,genes);
   }
-  planted.connect();
-  const first = planted.grow();
-  check(planted.hidden.length===3+first.born-first.died && first.born>0,"Planted row failed to grow");
+  drawn.connect();
+  const first = drawn.grow();
+  check(drawn.hidden.length===3+first.born-first.died && first.born>0,"Drawn row failed to grow");
   const rules = {pruneMethod:"either",chargeDelta:0.5};
-  const either = planted.pruningCandidates(rules);
+  const either = drawn.pruningCandidates(rules);
   rules.pruneMethod = "both";
-  const both = planted.pruningCandidates(rules);
+  const both = drawn.pruningCandidates(rules);
   check(either.every(c=>both.includes(c)),"Signal pruning rules disagree");
-  check(planted.cells.every(c=>!c.lessons && !c.bias.steps && c.dendrites.every(d=>!d.steps)),
+  check(drawn.cells.every(c=>!c.lessons && !c.bias.steps && c.dendrites.every(d=>!d.steps)),
     "Growth or signal scan updated a parameter");
   const examples = builtins.get("Shakespeare").samples.slice(0,32);
   const text = new Tissue(textSettings,examples);
@@ -1668,7 +1832,7 @@ async function checkLearning() {
   text.evaluate(examples);
   check(JSON.stringify(text.outputs.map(cell=>cell.bias))===before,"Inspection trained the outputs");
   check(text.outputs.every(cell=>cell.bias.steps===1),"Missing character update");
-  return "Passed wiring, gradient, immunity, regrowth, planting, signal and character checks.";
+  return "Passed wiring, gradient, immunity, regrowth, drawing, signal and character checks.";
 }
 
 // Both views read the same live cells. Only the projection changes.
@@ -1760,7 +1924,7 @@ function colorCells() {
     return;
   }
   if (editing) {
-    $("legend").textContent = "Drag on empty sites to plant · drag from a living cell to erase";
+    $("legend").textContent = "Drag on empty sites to draw · drag from a neuron to erase";
     return;
   }
   if (!isGuided() && $("paths").value==="new") {
@@ -1811,9 +1975,9 @@ function hiddenBounds() {
 
 function drawPlanes(ctx, width, height) {
   const bounds = hiddenBounds();
-  const enlarged = editing && Number($("plantLayer").value);
+  const enlarged = editing && Number($("drawingLayer").value);
   const planes = enlarged ? [tissue.planes[enlarged]] : isText() ? tissue.planes : tissue.planes.slice(0, -1);
-  const available = width - (isText() ? 8 : 60);
+  const available = width - (enlarged || isText() ? 8 : 60);
   let columns = 1, side = 0;
   for (let n = 1; n <= planes.length; n++) {
     const size = Math.min(available / n - 18, height / Math.ceil(planes.length / n) - 36);
@@ -1832,10 +1996,19 @@ function drawPlanes(ctx, width, height) {
     const unit = side / crop.span;
     tiles.push({x,y,side,layer});
     const zoom = crop.span<SIDE ? "  ×"+(SIDE/crop.span).toFixed(1) : "";
-    label(ctx, votes ? "Next character" : layer ? "L" + layer + " · " + plane.length + zoom : "Input", x, y - 8);
+    label(ctx, enlarged ? `Draw here · L${layer} · ${plane.length} neurons` : votes ? "Next character" : layer ? "L" + layer + " · " + plane.length + zoom : "Input", x, y - 8);
     ctx.fillStyle = "#0c1927";
     ctx.fillRect(x,y,side,side);
-    ctx.strokeStyle = "#25394b";
+    if (enlarged) {
+      ctx.beginPath();
+      for (let i=1;i<SIDE;i++) {
+        ctx.moveTo(x+i*unit,y); ctx.lineTo(x+i*unit,y+side);
+        ctx.moveTo(x,y+i*unit); ctx.lineTo(x+side,y+i*unit);
+      }
+      ctx.strokeStyle = "#20384a";
+      ctx.stroke();
+    }
+    ctx.strokeStyle = enlarged ? "#56dcc8" : "#25394b";
     ctx.strokeRect(x,y,side,side);
     ctx.fillStyle = "#213243";
     for (let row = 0; row < crop.span; row++) for (let col = 0; col < crop.span; col++) {
@@ -2008,7 +2181,7 @@ function drawScene() {
   colorCells();
   if (in3D) drawVolume(ctx,width,height);
   else drawPlanes(ctx,width,height);
-  if ($("paths").value === "all" && !(editing && Number($("plantLayer").value))) drawEveryConnection(ctx);
+  if ($("paths").value === "all" && !(editing && Number($("drawingLayer").value))) drawEveryConnection(ctx);
   for (const cell of points) {
     const {x,y,size} = cell.point;
     if (trace) ctx.globalAlpha = cell.layer === trace.layer ? 1 : 0.22;
@@ -2038,9 +2211,9 @@ function drawScene() {
     }
   }
   ctx.globalAlpha = 1;
-  if (editing && Number($("plantLayer").value)) {
+  if (editing && Number($("drawingLayer").value)) {
     drawStroke(ctx);
-    $("gesture").textContent = "Drag to plant or erase";
+    $("gesture").textContent = "Drag to draw or erase";
     return;
   }
   if (tissue.readers.length) drawMemoryPaths(ctx);
@@ -2097,7 +2270,7 @@ function drawScene() {
   if (!$("lesson").open || !highlightedStep) ctx.stroke();
   $("gesture").textContent = in3D ? "Drag to orbit · scroll to zoom" :
     isGuided() ? "Click any cell for the math" :
-    editing ? "Tap to plant or remove a hidden cell" : "Click a cell for the math";
+    editing ? "Tap to draw or remove a hidden neuron" : "Click a neuron for the math";
 }
 
 function drawLearningCurve() {
@@ -2304,7 +2477,7 @@ function refresh() {
   $("batch").textContent = completed + " / " + training.length + (isText() ? " characters" : " training images") + " · batches of " + tissue.settings.batch;
   showRunState();
   $("population").textContent = "Gen " + tissue.generation + "　 " + tissue.hidden.length.toLocaleString() +
-    " hidden cells　 " + tissue.links.toLocaleString() + " dendrites";
+    " hidden neurons　 " + tissue.links.toLocaleString() + " dendrites";
 
   showActivity();
   drawLearningCurve();
@@ -2328,7 +2501,7 @@ function readRules() {
   rules.percentile = Number($("percentile").value);
   rules.pruneMethod = $("pruneMethod").value;
   rules.chargeDelta = $("chargeDelta").validity.valid ? Number($("chargeDelta").value) : 0.001;
-  rules.plantBirth = Number($("plantBirth").value);
+  rules.drawingBirth = Number($("drawingBirth").value);
   rules.interval = Number($("interval").value);
   rules.cycleBatches = cycleBatches;
   return rules;
@@ -2370,7 +2543,7 @@ function changePopulation(prune, grow) {
       if (tissue.readers.length) summary.push(copied+" inherited trained memory");
     }
   }
-  if (!tissue.hidden.length) summary.push("No hidden cells left. Plant cells in 2D or create a new network.");
+  if (!tissue.hidden.length) summary.push("No hidden neurons left. Draw neurons in 2D or create a new network.");
   else if (!tissue.outputs.some(c => c.dendrites.length)) summary.push("No connected outputs. Increase density or radius.");
   reportPopulation(before,summary.join(" · "),removed);
   message(isGuided() ? summary.join(" · ") : "");
@@ -2428,7 +2601,15 @@ function advanceBatch(rules = {...readRules(),cycleGrow:false,cyclePrune:false})
   }
 }
 
+function needsNeurons() {
+  if (!editing || tissue.hidden.length) return false;
+  updateDrawingHint();
+  $("seedThree").focus();
+  return true;
+}
+
 function setRunning(play) {
+  if (play && needsNeurons()) return;
   stopTrace();
   closeLesson();
   running = play;
@@ -2769,23 +2950,23 @@ function configureTask() {
   $("writing").hidden = true;
   $("sampleNote").textContent = "";
   $("species").value = tissue.settings.species;
+  showDataName();
   $("onlyTime").hidden = !usesTime(tissue.settings.species);
   if ($("onlyTime").hidden && $("paths").value==="time") $("paths").value="focus";
   $("shakespeare").textContent = text ? "Back to images" : populations.has(lastTextSpecies) ?
-    "Back to "+speciesNames[lastTextSpecies] : "Run Tiny Shakespeare";
+    "Back to text" : "Run Tiny Shakespeare";
   $("watchTest").hidden = !text || !dataSets.useTest;
   testIndex = 0;
   $("watch").options[1].text = text ? "Hold validation text" : "Hold validation image";
   $("watch").setAttribute("aria-label","Example on the network");
   $("trace").title = "Replay one example layer by layer";
   $("activeData").title = $("dataButton").title = "Choose examples for this network";
-  $("imageAdvice").hidden = text;
-  $("textAdvice").hidden = !text;
+
   if (text) {
-    $("demoTitle").textContent = "Tiny Shakespeare · " + speciesNames[tissue.settings.species] + " · next character";
+    $("demoTitle").textContent = "Tiny Shakespeare · " + speciesNames[tissue.settings.species] + " neurons";
     $("demoHint").textContent = "Choose Grow, Train or Prune. Training pauses after one pass. Choose All connections to see every dendrite.";
     if (usesTime(tissue.settings.species)) $("demoHint").textContent =
-      "Violet lines read the past. Open Chromosomes to see inherited states. Life rules control protein copying and parent selection.";
+      "Violet lines read the past. Open Genes & proteins to see inherited states. Life rules control protein copying and parent selection.";
     $("trainingLabel").textContent = "Train · first " + Math.min(512,training.length);
   }
   buildVotes();
@@ -2794,7 +2975,12 @@ function configureTask() {
 // Switch tasks without overwriting the other population or its training order.
 const populations = new Map();
 let lastTextSpecies = "letters";
-function switchTask(species) {
+function showDataName() {
+  $("dataName").textContent = isText() ? "Tiny Shakespeare" : dataSets.Train.source.id==="Fashion" ? "Fashion MNIST" : dataSets.Train.source.name;
+}
+
+function switchTask(species, runDemo = false) {
+  if (species===tissue.settings.species) return;
   pauseDemo();
   setRunning(false);
   if (isText()) lastTextSpecies = tissue.settings.species;
@@ -2813,8 +2999,9 @@ function switchTask(species) {
   Object.assign(camera,{angle:1.05,tilt:0.29,zoom:1});
   setView(true);
   showActivity();
-  setRunning(true);
-  $("cycle").scrollIntoView({block:"start"});
+  setRunning(runDemo);
+  if (runDemo) $("cycle").scrollIntoView({block:"start"});
+  else $("demoHint").textContent = "Press Run to grow and train this population, or Draw neurons to start with empty layers.";
 }
 
 function displayContext(sample) {
@@ -2972,12 +3159,73 @@ function imageSource(data,fileName) {
   return {name:fileName,samples,fashion:/fashion/i.test(data.dataset || "")};
 }
 
+// The dialog holds a draft. Browsing species never starts a run or changes cells.
+let draftSpecies;
+const speciesDescription = {
+  image:"10 outputs for digits or clothing",
+  letters:"Read a window of 12 characters",
+  temporal:"Remember a few earlier positions",
+  transformer:"Learn which positions matter"
+};
+function compatibleSpecies(text) {
+  return text ? ["letters","temporal","transformer"] : ["image"];
+}
+function setsFor(species) {
+  return species===tissue.settings.species ? dataSets : populations.get(species)?.sets;
+}
+
+// Preview a founder without advancing any random stream in a living population.
+let previewGenes;
+function previewFounder(species) {
+  const settings = species===tissue.settings.species ? tissue.settings :
+    populations.get(species)?.network.settings ?? (species==="image" ? demoSettings : textSettings);
+  previewGenes = founderGenes({...settings,species},new Random(settings.seed));
+  previewGenes.birth = 3;
+  $("copyPreview").checked = false;
+  $("previewLabel").textContent = "Starter chromosomes · "+speciesNames[species]+" · "+Object.keys(previewGenes).length+" genes";
+  drawChromosomes($("previewBands"),previewGenes);
+  drawProteinMap($("previewMap"),previewGenes,null,gene=>{
+    $("previewBands").querySelector('[data-gene="'+gene+'"]').click();
+    $("previewBands").querySelector(".geneCaption").scrollIntoView({block:"nearest"});
+  });
+}
+
+function chooseData(species,sets) {
+  previewFounder(species);
+  draftSpecies = species;
+  const text = species!=="image";
+  const prior = setsFor(species);
+  draftSets = {...(sets ?? prior ?? (text ? textRanges() : splitImages(builtins.get("MNIST"))))};
+  choices = [...new Set([...builtins.values(),...roles.map(role=>draftSets[role].source)])]
+    .filter(source=>Boolean(source.text)===text);
+  $("dataPanel").classList.toggle("textData",text);
+  $("imageAdvice").hidden = text;
+  $("textAdvice").hidden = !text;
+  $("dataSpecies").replaceChildren();
+  for (const name of compatibleSpecies(text)) {
+    const button = document.createElement("button");
+    button.dataset.species = name;
+    button.setAttribute("aria-pressed",name===species);
+    button.innerHTML = "<b>"+speciesNames[name]+"</b><small>"+speciesDescription[name]+"</small>";
+    button.onclick = () => {
+      if (name!==draftSpecies) chooseData(name,setsFor(name) ?? draftSets);
+    };
+    $("dataSpecies").append(button);
+  }
+  const current = species===tissue.settings.species;
+  $("keepCells").textContent = current ?
+    "Your "+tissue.hidden.length.toLocaleString()+" hidden neurons and "+tissue.links.toLocaleString()+" dendrites stay when you apply data." :
+    (prior ? "Resume the "+speciesNames[species]+" population, paused." : "Open a new "+speciesNames[species]+" population, paused.")+
+    " Your "+speciesNames[tissue.settings.species]+" network stays available under Neuron species.";
+  $("applyData").textContent = current ? "Apply to this network" : prior ? "Resume "+speciesNames[species] : "Open "+speciesNames[species]+" network";
+  $("drawData").title = "Start with empty hidden layers. Return to my network restores the previous population.";
+  showRanges();
+}
+
 function openDataPanel(imported = null) {
   showDialog("dataPanel");
-  choices = [...new Set([...builtins.values(),...roles.map(role=>dataSets[role].source)])]
-    .filter(source=>Boolean(source.text)===isText());
-  draftSets = {...dataSets};
-  $("keepCells").textContent = `Keep ${tissue.hidden.length.toLocaleString()} hidden cells, ${tissue.links.toLocaleString()} dendrites, learned weights and biases. The network stays paused.`;
+  $("rangePanel").open = Boolean(imported);
+  $("genomePreview").open = false;
   $("dataRows").inert = $("presets").inert = false;
   $("dataRows").replaceChildren();
   for (const role of roles) {
@@ -2999,7 +3247,7 @@ function openDataPanel(imported = null) {
       section.querySelector("b").remove();
       $("useTest").onchange = ()=>{
         draftSets.useTest = $("useTest").checked;
-        if (!draftSets.useTest && !isText()) draftSets.Test = range(builtins.get("MNIST-test"));
+        if (!draftSets.useTest && draftSpecies==="image") draftSets.Test = range(builtins.get("MNIST-test"));
         showRanges();
       };
     }
@@ -3016,8 +3264,8 @@ function openDataPanel(imported = null) {
       };
     }
   }
+  chooseData(imported ? "image" : tissue.settings.species);
   if (imported) chooseImported(imported,imported.samples.length===1?"Valid":"Split");
-  else showRanges();
 }
 
 function showRanges() {
@@ -3041,6 +3289,12 @@ function showRanges() {
 }
 
 function previewRanges() {
+  const sourceId = draftSets.Train.source.id;
+  for (const [button,id] of [["digitsSplit","MNIST"],["fashionSplit","Fashion"],["textSplit","Shakespeare"]]) {
+    $(button).setAttribute("aria-pressed",sourceId===id);
+  }
+  $("rangeSummary").textContent = "Edit sets   ·   Train "+draftSets.Train.count.toLocaleString()+
+    "   ·   Validate "+draftSets.Valid.count.toLocaleString() + (draftSets.useTest ? "   ·   Test "+draftSets.Test.count.toLocaleString() : "   ·   Test off");
   for (const role of roles) {
     const {source,first,count} = draftSets[role];
     if (role==="Test" && !draftSets.useTest) continue;
@@ -3065,14 +3319,17 @@ function previewRanges() {
       preview.append(canvas);
     }
   }
-  const changed = !sameRange(dataSets.Train,draftSets.Train);
-  const pending = cursor%tissue.settings.batch;
+  const prior = setsFor(draftSpecies);
+  const same = tissue.settings.species===draftSpecies;
+  const changed = prior && !sameRange(prior.Train,draftSets.Train);
+  const saved = populations.get(draftSpecies)?.network;
+  const pending = same ? cursor%tissue.settings.batch : saved ? saved.cursor%saved.settings.batch : 0;
   const notes = [];
   if (changed) {
     notes.push("Training order and scores restart. Learned values stay.");
     if (pending) notes.push(`This discards pending gradients from ${pending} examples in the unfinished batch.`);
-  } else notes.push("Your training order and progress stay in place.");
-  if (isGuided()) notes.push("Applying opens manual controls with Train selected and growth off.");
+  } else if (prior) notes.push("Your training order and progress stay in place.");
+  notes.push("Choose Draw neurons for an empty grid. Return to my network restores the previous population.");
   if (roles.some(role=>(role!=="Test" || draftSets.useTest) && Boolean(draftSets[role].source.fashion)!==Boolean(draftSets.Train.source.fashion))) {
     notes.push("Digit and clothing labels have different meanings. Check your evaluation sources.");
   }
@@ -3082,7 +3339,7 @@ function previewRanges() {
   try { validateRanges(draftSets); }
   catch (error) { $("dataError").textContent = error.message; }
   $("applyTest").hidden = !draftSets.useTest;
-  $("applyData").disabled = $("applyTest").disabled = Boolean($("dataError").textContent);
+  $("drawData").disabled = $("applyData").disabled = $("applyTest").disabled = Boolean($("dataError").textContent);
 }
 
 function pickImages(role) {
@@ -3109,8 +3366,16 @@ function chooseImported(source,role) {
   showRanges();
 }
 
-function applyDataSets(testNow) {
+function applyDataSets(testNow,draw=false) {
   validateRanges(draftSets);
+  const sets = draftSets;
+  const switching = draftSpecies!==tissue.settings.species;
+  if (switching) switchTask(draftSpecies);
+  if (draw) {
+    $("dataPanel").close();
+    startDrawing(sets,$("copyPreview").checked ? previewGenes : null);
+    return;
+  }
   const changed = !sameRange(dataSets.Train,draftSets.Train);
   const newValidation = !sameRange(dataSets.Valid,draftSets.Valid);
   $("dataPanel").close();
@@ -3149,6 +3414,7 @@ function applyDataSets(testNow) {
     sampleIndex = 0;
   }
   dataSets = draftSets;
+  showDataName();
   testIndex = 0;
   if (isText() && !dataSets.useTest && $("watch").value==="test") $("watch").value = "validation";
   if (isText()) $("trainingLabel").textContent = "Train · first " + Math.min(512,training.length);
@@ -3164,9 +3430,9 @@ function applyDataSets(testNow) {
     $("testReport").textContent = `Read-only test · ${describeSet(dataSets.Test)} · ${Math.round(result.accuracy*samples.length)}/${samples.length} correct · loss ${result.loss.toFixed(3)}`;
   }
   refresh();
-  $("demoTitle").textContent = "Data applied to your network";
-  $("demoHint").textContent = "Train one batch updates your existing cells. Run repeats the checked actions. Data changes the examples again.";
-  message("Kept the cells, dendrites, weights, biases and optimizer state.");
+  $("demoTitle").textContent = $("dataName").textContent+" · "+speciesNames[tissue.settings.species]+" neurons";
+  $("demoHint").textContent = "Run repeats the checked actions. Choose Draw neurons for empty layers or Edit neurons to add to this network.";
+  message(switching ? "Switched populations. Use Neuron species to return." : "Kept cells, dendrites, proteins and learning history.");
 }
 
 function connectData() {
@@ -3176,12 +3442,18 @@ function connectData() {
   };
   $("applyData").onclick = ()=>applyDataSets(false);
   $("applyTest").onclick = ()=>applyDataSets(true);
+  $("drawData").onclick = ()=>applyDataSets(false,true);
   for (const [button,name] of [["digitsSplit","MNIST"],["fashionSplit","Fashion"]]) {
-    $(button).onclick = ()=>{
-      draftSets = splitImages(builtins.get(name));
-      showRanges();
+    $(button).onclick = ()=> {
+      const prior = setsFor("image");
+      chooseData("image",prior?.Train.source.id===name ? prior : splitImages(builtins.get(name)));
     };
   }
+  $("textSplit").onclick = ()=>chooseData(draftSpecies==="image" ? lastTextSpecies : draftSpecies);
+  $("resetRanges").onclick = ()=>{
+    draftSets = draftSpecies==="image" ? splitImages(builtins.get(draftSets.Train.source.fashion ? "Fashion" : "MNIST")) : textRanges();
+    showRanges();
+  };
   $("fileSplit").onclick = ()=>pickImages("Split");
   $("imageFile").onchange = async event=>{
     const file = event.target.files[0];
@@ -3190,7 +3462,7 @@ function connectData() {
     const request = choices, role = uploadRole;
     $("dataRows").inert = $("presets").inert = true;
     $("dataError").textContent = "Reading images…";
-    $("applyData").disabled = $("applyTest").disabled = true;
+    $("drawData").disabled = $("applyData").disabled = $("applyTest").disabled = true;
     try {
       const source = imageSource(JSON.parse(await file.text()),file.name);
       if ($("dataPanel").open && choices===request) chooseImported(source,role);
@@ -3208,6 +3480,7 @@ function connectData() {
 function snapshotNetwork() {
   const cells = tissue.cells.map(cell => ({
     site:cell.site, genes:cell.genes, bias:cell.bias, age:cell.age, lessons:cell.lessons,
+    proteinAlleles:Object.fromEntries(Object.values(cell.proteins).filter(p=>Object.hasOwn(learningProteins,p.gene)).map(p=>[p.gene,p.allele])),
     gradient:cell.gradient, activity:cell.activity, fitness:cell.fitness, lineage:cell.lineage, edits:cell.edits,
     memory:cell.memory?.snapshot(),
     dendrites:cell.dendrites.map(({source,...weight}) => ({source:source.site,...weight}))
@@ -3241,19 +3514,21 @@ function restoreParameter(saved,genes,gene) {
     result[key] = saved[key];
   }
   requireValid(result.variance >= 0 && result.steps >= 0);
-  const allele = saved.allele ?? genes[gene];
-  requireValid(alleles.includes(allele) && (!saved.gene || saved.gene===gene));
+  const allele = saved.allele;
+  requireValid((allele==null || alleles.includes(allele)) && (!saved.gene || saved.gene===gene));
+  if (saved.response!=null) result.response = saved.response;
   return {gene,allele,initial:Number.isFinite(saved.initial) ? saved.initial : null,...result};
 }
 
 function restoreMemory(genes,saved) {
-  const memory = new MemoryProtein(genes,new Random(1));
+  const memory = new TimeMemory(genes,new Random(1));
   requireValid(saved?.units?.length===alphabet.length && saved.atBirth?.length===alphabet.length &&
     Number.isInteger(saved.exposures) && saved.exposures>=0);
   memory.units = saved.units.map((record,i)=>{
     requireValid(Number.isFinite(record.bound) && record.bound>=0 && record.bound<=1);
-    requireValid(record.gene==="bindingGene" && alleles.includes(record.allele));
+    requireValid(record.gene==="bindingGene" && (record.allele==null || alleles.includes(record.allele)));
     const unit = {gene:record.gene,allele:record.allele,bound:record.bound};
+    if (record.response!=null) unit.response = record.response;
     for (const name of memory.names) {
       unit[name] = restoreParameter(record[name],genes,name+"Gene");
       requireValid(Number.isFinite(saved.atBirth[i][name]));
@@ -3284,7 +3559,7 @@ function restoreNetwork(saved, images) {
     const {site,genes} = record;
     requireValid(Number.isInteger(site) && site >= AREA && site < network.grid.length && !network.grid[site]);
     // A legacy weight used a unit response. Preserve that exact behavior.
-    for (const key of codingGenes(network.settings.species)) {
+    for (const key of learningGenes(network.settings.species)) {
       genes[key] ??= 1;
       requireValid(alleles.includes(genes[key]));
     }
@@ -3328,6 +3603,7 @@ function restoreNetwork(saved, images) {
       cell.dendrites.push(edge);
       seen.add(source);
     }
+    cell.restoreProteins(record.proteinAlleles);
   }
   network.generation = saved.generation;
   for (const key of network.streams) {
@@ -3368,17 +3644,18 @@ function importSquareNetwork(saved, images) {
         gradientFloor:g[10] ?? 1e-6,leak:g[11] ?? 0.1, weightFloor:g[12] ?? 0.01,
         contributionFloor:g[13] ?? 1e-5,immunity:g[14] ?? 100});
       requireValid(Object.values(genes).every(Number.isFinite));
-      cell.bias = expressProtein(genes,"biasGene",old.bias);
+      cell.bias = newSite("biasGene",old.bias);
       cell.fresh = false;
       for (let i = 0; i < old.weights.length; i++) {
         const x = col + i % side - radius, y = row + Math.floor(i / side) - radius;
         if (x < 0 || x >= SIDE || y < 0 || y >= SIDE) continue;
         const source = network.grid[address(layer - 1,x,y)];
-        if (source) cell.dendrites.push({source,...expressProtein(genes,"weightGene",old.weights[i])});
+        if (source) cell.dendrites.push({source,...newSite("weightGene",old.weights[i])});
       }
     }
   }
   network.connect();
+  for (const cell of network.cells) cell.linkProteinSites();
   return network;
 }
 
@@ -3429,12 +3706,13 @@ function begin(name, samples, settings, saved = null, guided = false, sets = nul
   recentEvent = wireEvent = trainingEvent = "";
   addedLinks = new WeakSet();
   prunedCells.clear();
-  $("plantTools").hidden = true;
+  $("drawingTools").hidden = true;
   $("fitCells").setAttribute("aria-pressed","false");
   $("fitCells").hidden = in3D;
-  $("edit").textContent = "Edit cells";
+  $("edit").textContent = "Edit neurons";
   setRunning(false);
   editing = false;
+  drawingGenes = null;
   $("edit").classList.remove("active");
   if (guided) return;
   if (!history.length) measure();
@@ -3442,7 +3720,7 @@ function begin(name, samples, settings, saved = null, guided = false, sets = nul
   reverseClass = selected.role === "output" ? tissue.outputs.indexOf(selected) : prediction.guess;
   if ($("mode").value === "reverse") drawScene();
   if (!tissue.hidden.length) {
-    message("No hidden cells yet. Choose Edit cells in 2D to start planting.");
+    message("No hidden neurons yet. Choose Edit neurons in 2D to start drawing.");
     return;
   }
   message(saved?.version === 1 ? "Imported live square-mask weights. Output scoring and learning statistics start fresh." :
@@ -3452,7 +3730,6 @@ function begin(name, samples, settings, saved = null, guided = false, sets = nul
 async function openFile(file) {
   const data = JSON.parse(await file.text());
   if (Array.isArray(data.samples)) {
-    if (isText()) throw Error("Choose Back to images before loading an image set.");
     openDataPanel(imageSource(data,file.name));
     return;
   }
@@ -3467,15 +3744,25 @@ async function openFile(file) {
 }
 
 
-function fillSettings(settings) {
+function fillSettings(settings,name="Current") {
   const fields = $("settings").elements;
   for (const key of Object.keys(defaults)) {
     if (key === "autonomous") fields[key].checked = settings[key];
     else fields[key].value = settings[key];
   }
-  const selector = fields.dataset;
-  if (selector.options.length===2) selector.add(new Option("Keep current data","Current"));
-  selector.value = "Current";
+  fields.dataset.value = name;
+  fillNewSpecies();
+}
+
+function fillNewSpecies() {
+  const fields = $("settings").elements;
+  const name = fields.dataset.value;
+  const text = name==="Current" ? isText() : name==="Shakespeare";
+  const choices = compatibleSpecies(text);
+  const select = $("newSpecies");
+  select.replaceChildren(...choices.map(id=>new Option(speciesNames[id],id)));
+  if (choices.includes(tissue.settings.species)) select.value = tissue.settings.species;
+  select.disabled = choices.length===1;
 }
 
 function showDialog(id) {
@@ -3506,7 +3793,7 @@ function setGuidedView(guided) {
     $("runDemo").textContent = "Run MNIST demo";
     $("demoNumbers").hidden = true;
     $("demoTitle").textContent = "Manual controls";
-    $("demoHint").textContent = "Check Grow, Train or Prune and press Run. Change the switches at any time. Edit cells adds to the current network.";
+    $("demoHint").textContent = "Check Grow, Train or Prune and press Run. Change the switches at any time. Edit neurons adds to the current network.";
     $("demoSeed").disabled = $("randomSeed").disabled = false;
   }
 }
@@ -3711,7 +3998,7 @@ function prepareDemo() {
   begin("MNIST",digitSamples,{...demoSettings,seed},null,true);
   Object.assign(camera,{angle:1.05,tilt:0.29,zoom:1});
   describeDemo("Grow neurons, train them, then test them",
-    "Train on 400 MNIST digits, then test on 100 others. Slide Speed left to follow every layer. Click a cell for the math.");
+    "Train on 400 MNIST digits, then test on 100 others. Slide Speed left to follow every layer. Click a neuron for the math.");
   showPhase("Grow");
   previewGrowth();
   setView($("scene").clientWidth >= 540);
@@ -4099,30 +4386,30 @@ let memoryLink = null;
 const geneKey = {
   weightGene:["Wire","Dendrite","Encodes the responsiveness of each incoming weight to learning."],
   biasGene:["Bias","Bias","Encodes how rapidly this cell changes its resting offset."],
-  bindingGene:["Bind","Binding","Sets how rapidly exposure changes a memory molecule’s bound fraction."],
+  bindingGene:["Bind","Binding","Sets how rapidly exposure changes binding at a character site."],
   valueGene:["Value","Value","Controls how rapidly a letter’s stored signal learns."],
   queryGene:["Query","Query","Controls how rapidly the newest letter learns what to look for."],
   keyGene:["Key","Key","Controls how rapidly a remembered letter learns how to match a query."],
-  birth:["Birth","Neighbor counter","An empty site can produce a child at this exact neighbor count."],
-  isolation:["Isolation","Neighbor counter","At or below this count the cell risks death."],
-  crowding:["Crowding","Neighbor counter","At or above this count the cell risks death."],
-  mutation:["Mutation","Copying","Chance per gene of drawing a fresh value during reproduction. The sampled value can match the original."],
-  radius:["Radius","Dendrite","Maximum distance in x and y to a source."],
-  depth:["Depth","Dendrite","How many earlier planes this cell can reach."],
-  budget:["Budget","Dendrite","Upper limit on ordinary dendrites plus reserved time reads."],
-  rate:["Rate","Learning","How far each weight moves during an update."],
-  leak:["Leak","Signal gate","Fraction of a negative signal allowed through a hidden cell."],
-  decay:["Decay","Learning","Fraction of a weight removed each update. Bias is exempt."],
-  immunity:["Grace","Pruning","Number of training examples before learned pruning can remove this cell."],
-  activityFloor:["Activity","Pruning","Minimum moving average of absolute signal when this rule is on."],
-  gradientFloor:["Error","Pruning","Minimum moving average of absolute error when this rule is on."],
-  weightFloor:["Strength","Pruning","At least one ordinary dendrite must reach this strength when enabled."],
-  contributionFloor:["Role","Pruning","Activity × error threshold for protection and contribution pruning."],
-  recent:["Recency","Dendrite","Fraction of free first-layer slots reserved for the two newest positions."],
-  span:["Span","Memory","Farthest character this cell can read. The newest character is one back."],
-  taps:["Reads","Memory","Number of reserved time positions, limited by span and wiring budget."],
-  retention:["Retention","Memory","How much binding remains on the next exposure. It also controls how quickly older positions fade."],
-  temperature:["Temperature","Attention","Lower values magnify differences between query and key matches."]
+  birth:["Birth","Birth sensor","An empty site can produce a child at this exact neighbor count."],
+  isolation:["Isolation","Isolation sensor","At or below this count the cell risks death."],
+  crowding:["Crowding","Crowding sensor","At or above this count the cell risks death."],
+  mutation:["Mutation","Mutation regulator","Chance per gene of drawing a fresh value during reproduction. The sampled value can match the original."],
+  radius:["Radius","Reach","Maximum distance in x and y to a source."],
+  depth:["Depth","Layer reach","How many earlier planes this cell can reach."],
+  budget:["Budget","Wire limit","Upper limit on ordinary dendrites plus reserved time reads."],
+  rate:["Rate","Learning rate","How far each weight moves during an update."],
+  leak:["Leak","Signal gate","Fraction of a negative signal allowed through a hidden neuron."],
+  decay:["Decay","Weight decay","Fraction of a weight removed each update. Bias is exempt."],
+  immunity:["Grace","Grace timer","Number of training examples before learned pruning can remove this cell."],
+  activityFloor:["Activity","Activity sensor","Minimum moving average of absolute signal when this rule is on."],
+  gradientFloor:["Error","Error sensor","Minimum moving average of absolute error when this rule is on."],
+  weightFloor:["Strength","Strength sensor","At least one ordinary dendrite must reach this strength when enabled."],
+  contributionFloor:["Role","Contribution sensor","Activity × error threshold for protection and contribution pruning."],
+  recent:["Recency","Recent input","Fraction of free first-layer slots reserved for the two newest positions."],
+  span:["Span","Time range","Farthest character this cell can read. The newest character is one back."],
+  taps:["Reads","Read selector","Number of reserved time positions, limited by span and wiring budget."],
+  retention:["Retention","Retention","How much binding remains on the next exposure. It also controls how quickly older positions fade."],
+  temperature:["Temperature","Match sensitivity","Lower values magnify differences between query and key matches."]
 };
 const chromosomes = [
   ["Life","#67ddc7",["birth","isolation","crowding","mutation"]],
@@ -4134,10 +4421,17 @@ const chromosomes = [
   ["Attention","#94e2ff",["queryGene","keyGene"]]
 ];
 
-function drawChromosomes(root,genes,cell=null) {
+function bandValue(key,value) {
+  if (Object.hasOwn(learningProteins,key)) return alleleName(value).split(" ")[0];
+  if (["mutation","leak","recent","retention"].includes(key)) return +(100*value).toFixed(1)+"%";
+  if (value>0 && value<0.001) return value.toExponential(1);
+  return String(Number(value.toPrecision(3)));
+}
+
+function drawChromosomes(root,genes,cell=null,inspectProtein=null) {
   root.replaceChildren();
   const bands = document.createElement("div"), caption = document.createElement("div");
-  root.append(bands,caption);
+  root.append(caption,bands);
   caption.className = "geneCaption";
   for (const [group,color,names] of chromosomes) {
     const keys = names.filter(key=>Object.hasOwn(genes,key));
@@ -4153,7 +4447,8 @@ function drawChromosomes(root,genes,cell=null) {
       const button = document.createElement("button");
       const source = cell?.lineage?.origins?.[key];
       const mutated = source==="mutation" || cell?.edits?.[key]!==undefined;
-      button.textContent = name+(mutated ? " ✦" : "");
+      const value = bandValue(key,genes[key]);
+      button.innerHTML = "<span>"+name+(mutated ? " ✦" : "")+"</span><strong>"+value+"</strong>";
       button.dataset.gene = key;
       button.title = key+" · "+action;
       button.onclick = () => {
@@ -4161,24 +4456,106 @@ function drawChromosomes(root,genes,cell=null) {
         const origin = source==="mutation" ? " · mutation at birth" :
           source==="A" || source==="B" ? " · parent "+source : "";
         const edit = Number.isFinite(cell?.edits?.[key]) ? " · changed during life from "+formatMath(cell.edits[key]) : "";
-        const coding = Object.hasOwn(proteinTypes,key);
+        const coding = Object.hasOwn(learningProteins,key);
         const allele = coding ? alleleName(genes[key]) : formatMath(genes[key]);
-        caption.innerHTML = "<b>"+key+(cell ? " · allele "+allele+origin+edit : coding ? " · Slow / Standard / Fast" : "")+
-          "</b><div>"+product+" → "+action+"</div>";
-        if (cell && (group==="Time" || key==="recent" || (coding && !["biasGene","weightGene"].includes(key))) && cell.layer!==1) {
-          caption.append(" The specialized readers are expressed in layer 1.");
+        caption.innerHTML = `<b>${key} → ${product} protein</b>
+          <div>${action}</div><small>Allele ${allele}${origin}${edit}</small>`;
+        if (cell && !coding) caption.append(" · Setting "+formatMath(cell.proteins[key].state));
+        if (cell && (group==="Time" || key==="recent" || (coding && !["weightGene","biasGene"].includes(key))) && cell.layer!==1)
+          caption.append(" Active in layer 1.");
+        if (coding && inspectProtein) {
+          const inspect = document.createElement("button");
+          inspect.className = "compact";
+          inspect.textContent = "See "+product+" protein →";
+          inspect.onclick = ()=>inspectProtein(key);
+          caption.append(inspect);
         }
       };
       row.append(button);
     }
     bands.append(row);
   }
-  (bands.querySelector('[data-gene="span"]') ?? bands.querySelector("button"))?.click();
+  // List all regulatory products alongside the learning proteins.
+  const rules = Object.keys(genes).filter(gene=>!Object.hasOwn(learningProteins,gene));
+  const table = document.createElement("details");
+  table.className = "regulators";
+  table.innerHTML = "<summary>"+rules.length+" rule genes → their proteins</summary>";
+  for (const gene of rules) {
+    const row = document.createElement("button");
+    const state = cell?.proteins[gene].state ?? genes[gene];
+    row.innerHTML = `<b>${gene}</b> → <span>${geneKey[gene][1]}</span><strong>${bandValue(gene,state)}</strong>`;
+    row.onclick = ()=>{
+      bands.querySelector('[data-gene="'+gene+'"]').click();
+      caption.scrollIntoView({block:"center"});
+    };
+    table.append(row);
+  }
+  root.append(table);
+  bands.querySelector("button")?.click();
+}
+
+// The same coding genes label the starter, guide and live neuron.
+// In a live neuron each molecule carries its own synthesis allele.
+const proteinJobs = {
+  weightGene:"Weights one incoming signal",
+  biasGene:"Adds a resting signal",
+  bindingGene:"Remembers character use",
+  valueGene:"Stores a character’s signal",
+  queryGene:"Asks what to look for",
+  keyGene:"Matches the newest query"
+};
+
+// A single strip shows the independently modifiable sites on this protein.
+function siteStrip(protein,focus=-1) {
+  const values = protein.sites.map(site=>site.bound ?? site.value);
+  if (!values.length) return "";
+  const scale = Math.max(0.001,...values.map(Math.abs));
+  const width = 100/values.length;
+  const marks = values.map((value,i)=>{
+    const color = protein.gene==="bindingGene" ? violet : value<0 ? orange : aqua;
+    const level = 13*Math.abs(value)/scale;
+    return `<rect x="${i*width}" y="1" width="${width*0.87}" height="14" fill="${i===focus ? "#fff" : "#32495e"}"/>
+      <rect x="${i*width}" y="${15-level}" width="${width*0.87}" height="${level}" fill="${color}"/>`;
+  });
+  return `<svg class="sites" viewBox="0 0 100 16" preserveAspectRatio="none" aria-hidden="true">${marks.join("")}</svg>`;
+}
+
+function drawProteinMap(root,genes,cell,select) {
+  root.replaceChildren();
+  for (const gene of Object.keys(learningProteins)) {
+    if (!Object.hasOwn(genes,gene)) continue;
+    const button = document.createElement("button");
+    const product = cell?.proteins[gene];
+    const count = product?.sites.length;
+    const different = product && product.allele!==genes[gene];
+    const time = gene!=="weightGene" && gene!=="biasGene";
+    const color = gene==="weightGene" ? "#87bfff" : gene==="biasGene" ? orange : gene==="bindingGene" ? violet : aqua;
+    const unit = time ? "character sites" : gene==="weightGene" ? "weight sites" : "offset site";
+    const note = !cell ? proteinJobs[gene] : !count && time ? "Inactive · needs layer 1" : count+" "+unit;
+    const variant = different ? `<small class="different">Inherited · ${alleleName(product.allele)}</small>` : "";
+    button.innerHTML = `<span class="coding"><b>${gene}</b><small>${alleleName(genes[gene])}</small></span>
+      <span class="makes">→</span>${moleculeIcon(0.45,color)}
+      <span><b>${learningProteins[gene]}</b><small>${note}</small>${variant}</span>
+      ${product ? siteStrip(product) : ""}`;
+    button.dataset.coding = gene;
+    if (cell) button.dataset.protein = gene;
+    button.onclick = event => {
+      for (const row of root.children) row.setAttribute("aria-pressed",row===button);
+      select(gene,count);
+      if (cell && event.isTrusted) {
+        const top = button.getBoundingClientRect().top - $("lesson").getBoundingClientRect().top;
+        $("lesson").scrollTop += top - 12;
+      }
+    };
+    root.append(button);
+  }
 }
 
 function renderSpeciesChart(root) {
-  root.innerHTML = `<div class="speciesGrid"></div><div class="guideBands"></div>
-    <div id="proteinModels" class="proteinRack"></div><div id="geneProduct"></div>
+  root.innerHTML = `<div class="speciesGrid"></div>
+    <h3>Gene and allele → Learning protein</h3>
+    <div id="proteinModels" class="proteinMap"></div><div id="geneProduct"></div>
+    <h3>All chromosomes</h3><div class="guideBands"></div>
     <div class="transfer"><div>Parent A + B<br><b>Genes</b></div>→<div>Child<br><b>Recipe</b></div></div>
     <div class="transfer"><div>Donor protein<br><b>Current state</b></div>→<div>Child protein<br><b>Independent copy</b></div></div>
     <small>Protein state changes with training. A gene can mutate even when the child inherits a working protein.</small>`;
@@ -4192,27 +4569,21 @@ function renderSpeciesChart(root) {
       for (const other of grid.children) other.setAttribute("aria-pressed",other===button);
       drawChromosomes(root.querySelector(".guideBands"),genes);
       const models = $("proteinModels");
-      models.replaceChildren();
-      for (const gene of codingGenes(species)) {
-        const icon = document.createElement("button");
-        icon.innerHTML = moleculeIcon(0.5,violet)+"<span>"+proteinTypes[gene]+"</span>";
-        icon.onclick = () => root.querySelector('[data-gene="'+gene+'"]').click();
-        models.append(icon);
-      }
+      drawProteinMap(models,genes,null,gene=>root.querySelector('[data-gene="'+gene+'"]').click());
       const describe = gene => {
         const text = {
-          weightGene:"One per ordinary wire. Starts with a weight scaled for the number of inputs. Its weight multiplies the source signal.",
-          biasGene:"One per receiving cell. Its starting offset depends on initialization. It adds to the incoming signals.",
-          bindingGene:"One per character. Starts unbound. Each exposure adjusts its bound level toward the letter’s share. This level amplifies its value.",
-          valueGene:"One per character. Starts with a random signal. Its learned value contributes to the memory read.",
-          queryGene:"One per character. The newest character’s learned query tests the keys at earlier positions.",
-          keyGene:"One per character. Its learned match with the query helps decide how much of the value comes through."
+          weightGene:"One weight site per ordinary wire. Each starts with a weight scaled for the number of inputs. Its weight multiplies the source signal.",
+          biasGene:"One offset site per neuron. Its starting offset depends on initialization. It adds to the incoming signals.",
+          bindingGene:"One site per character. Starts unbound. Each exposure adjusts its bound level toward the letter’s share. This level amplifies its value.",
+          valueGene:"One site per character. Starts with a random signal. Its learned value contributes to the memory read.",
+          queryGene:"One site per character. The newest character’s learned query tests the keys at earlier positions.",
+          keyGene:"One site per character. Its learned match with the query helps decide how much of the value comes through."
         };
-        $("geneProduct").innerHTML = "<b>"+gene+" → "+proteinTypes[gene]+" protein</b><p>"+text[gene]+"</p>"+
-          "<small>Slow ×0.8 · Standard ×1 · Fast ×1.2. These alleles set the rate of binding or learning. The icons here illustrate protein types. Open Chromosomes for live states.</small>";
-        for (const [i,node] of Array.from(models.children).entries()) node.setAttribute("aria-pressed",codingGenes(species)[i]===gene);
+        $("geneProduct").innerHTML = "<b>"+gene+" → "+learningProteins[gene]+" protein</b><p>"+text[gene]+"</p>"+
+          "<small>Slow ×0.8 · Standard ×1 · Fast ×1.2. These alleles set the rate of binding or learning. Each icon represents one protein. Open Genes & proteins for live states.</small>";
+        for (const [i,node] of Array.from(models.children).entries()) node.setAttribute("aria-pressed",learningGenes(species)[i]===gene);
       };
-      for (const gene of codingGenes(species)) root.querySelector('[data-gene="'+gene+'"]').addEventListener("click",()=>describe(gene));
+      for (const gene of learningGenes(species)) root.querySelector('[data-gene="'+gene+'"]').addEventListener("click",()=>describe(gene));
       models.children[usesTime(species) ? 2 : 0].click();
     };
     grid.append(button);
@@ -4230,7 +4601,7 @@ function siteName(site) {
   return "L"+Math.floor(site/AREA)+" ("+site%SIDE+", "+Math.floor(site/SIDE)%SIDE+")";
 }
 
-// A protein icon is a button. Its center fills as binding rises.
+// The icon identifies a gene product. Numerical levels come from its sites.
 function moleculeIcon(bound,color) {
   return `<svg width="54" height="42" viewBox="0 0 64 48" aria-hidden="true">
     <g fill="${color}" fill-opacity=".18" stroke="${color}" stroke-width="1.6">
@@ -4240,56 +4611,104 @@ function moleculeIcon(bound,color) {
     </g></svg>`;
 }
 
+function showTraitTable() {
+  $("coordinates").textContent = titleFor(selected) + " · " + selected.lessons + " training examples";
+  $("genes").replaceChildren();
+  for (const [key,value] of Object.entries(selected.genes)) {
+    const row = document.createElement("div");
+    row.textContent = key.replace(/[A-Z]/g, c => " " + c.toLowerCase()) + "　" + Number(value.toPrecision(4));
+    $("genes").append(row);
+  }
+  $("weights").replaceChildren();
+  for (const d of selected.dendrites) {
+    const row = document.createElement("div");
+    row.className = d.value < 0 ? "gold" : "teal";
+    row.textContent = [titleFor(d.source),signed(atPrediction(d)),signed(atPrediction(d) * d.source.charge),signed(d.change)].join("　");
+    $("weights").append(row);
+  }
+  showDialog("genome");
+}
+
 function genomeLesson(body) {
   const cell = selected;
   const line = cell.lineage;
   const inherited = inheritedReader();
-  body.innerHTML = `<div class="row spread"><strong>${speciesNames[tissue.settings.species]} · ${cell.genes ? Object.keys(cell.genes).length : 0} genes</strong>
-    <button class="compact" id="findChild">Find inherited memory</button></div>
-    <small id="ancestry"></small><div id="liveBands"></div>
-    <small>✦ mutation · choose a protein to see its state</small>
-    <div class="proteinRack"></div><section id="molecule"></section>`;
-  $("findChild").disabled = !inherited;
-  $("findChild").onclick = () => {selectCell(inherited);openLesson(5);};
   if (!cell.genes) {
-    $("ancestry").textContent = "An input site has no genome. Select a hidden cell to see its chromosomes.";
+    body.textContent = "An input has no genome. Choose a hidden neuron to inspect its genes and proteins.";
     return;
   }
-  const parents = line ? "Born in generation "+line.generation+" · A "+siteName(line.parents[0])+" · B "+siteName(line.parents[1]) : "";
-  const copy = line?.donor!=null ? "Protein donor "+siteName(line.donor)+" · bias and "+line.copied+" matched weights copied"+
-    (line.exposures!=null ? " · "+line.exposures+" previous memory exposures" : "") : line ? "Genes only" : "No recorded parents";
-  $("ancestry").textContent = cell.role==="output" ? "Fixed output · life and pruning rules inactive" :
-    [parents,copy,"Fitness "+withSign(cell.fitness)].filter(Boolean).join(" · ");
-  drawChromosomes($("liveBands"),cell.genes,cell);
-  const rack = body.querySelector(".proteinRack"), info = $("molecule");
-  function add(gene,level,color,show) {
-    const name = proteinTypes[gene];
-    const band = body.querySelector('[data-gene="'+gene+'"]');
-    const b = document.createElement("button");
-    b.innerHTML = moleculeIcon(level,color)+"<span>"+name+"</span>";
-    b.dataset.protein = gene;
-    b.onclick = () => band.click();
-    band.addEventListener("click",() => {
-      for (const icon of rack.children) icon.setAttribute("aria-pressed",icon===b);
-      highlightedTap = null;
-      info.replaceChildren();
-      show();
-      drawScene();
-    });
-    rack.append(b);
+  const title = cell.role==="output" ? "Output" : line ? "Born in generation "+line.generation : "Founder";
+  body.innerHTML = `<div class="row spread"><strong>${speciesNames[tissue.settings.species]} · ${title}</strong>
+    <button id="drawGenome" class="compact">Draw with these genes</button></div>
+    <button class="compact" id="findChild">Find inherited memory</button>
+    <div class="genomeTabs"><button id="showProteins">Gene → Protein</button>
+      <button id="showGenes">All ${Object.keys(cell.genes).length} genes</button></div>
+    <section id="genePanel">
+      <p>Tap any gene to see its protein. ✦ marks a mutation or edit.</p>
+      <div id="liveBands"></div>
+    </section>
+    <section id="proteinPanel" hidden>
+      <p>One protein per gene. Bars show relative site strength. Open the full chromosome view for rule proteins.</p>
+      <div class="proteinMap"></div><div id="molecule"></div>
+    </section>
+    <details><summary>Parents, inheritance and fitness</summary><p id="ancestry"></p></details>
+    <div class="row spread">
+      <button id="traitTable" class="compact">All values &amp; weights</button></div>`;
+  $("traitTable").onclick = showTraitTable;
+  $("drawGenome").hidden = cell.role!=="hidden";
+  $("drawGenome").title = "Draw a new network with these alleles and fresh protein states";
+  $("drawGenome").onclick = ()=>startDrawing(dataSets,cell.genes);
+  $("findChild").hidden = !inherited;
+  $("findChild").onclick = () => {selectCell(inherited);openLesson(5);$("showProteins").click();};
+  const parents = line ? "Parent A "+siteName(line.parents[0])+" and B "+siteName(line.parents[1])+"." : "No recorded parents.";
+  const copy = line?.donor!=null ? "Donor "+siteName(line.donor)+" supplied the bias and "+line.copied+" matched weights."+
+    (line.exposures!=null ? " Memory had "+line.exposures+" previous exposures." : "") : line ? "Genes only." : "";
+  $("ancestry").textContent = cell.role==="output" ? "Fixed output. Life and pruning rules are inactive." :
+    [parents,copy,"Fitness "+withSign(cell.fitness)].filter(Boolean).join(" ");
+  const rack = body.querySelector(".proteinMap"), info = $("molecule");
+  let activeProtein;
+  function showPanel(proteins) {
+    $("genePanel").hidden = proteins;
+    $("proteinPanel").hidden = !proteins;
+    $("showGenes").setAttribute("aria-pressed",!proteins);
+    $("showProteins").setAttribute("aria-pressed",proteins);
+    $("lesson").scrollTop = 0;
+    highlightedTap = null;
   }
-  if (cell.memory) {
-    const level = Math.max(...cell.memory.units.map(u=>u.bound));
-    add("bindingGene",level,violet,()=>showMolecule(info,cell,"binding"));
-    for (const name of cell.memory.names) {
-      const peak = Math.max(...cell.memory.units.map(u=>Math.abs(u[name].value)));
-      add(name+"Gene",Math.min(1,peak),aqua,()=>showMolecule(info,cell,name));
-    }
+  function showGene(gene) {
+    showPanel(false);
+    if (gene) $("liveBands").querySelector('[data-gene="'+gene+'"]').click();
+    drawScene();
   }
-  add("weightGene",cell.dendrites.length/cell.genes.budget,"#87bfff",()=>{
-    info.innerHTML = "<p>Each receiving cell stores a separate weight and learning history for every ordinary wire. A newborn copies only matching sources.</p>";
+  function showProtein(gene) {
+    rack.querySelector('[data-protein="'+gene+'"]').click();
+  }
+  $("showGenes").onclick = ()=>showGene(activeProtein);
+  $("showProteins").onclick = ()=>showProtein(activeProtein);
+  drawChromosomes($("liveBands"),cell.genes,cell,showProtein);
+  drawProteinMap(rack,cell.genes,cell,(gene,count)=>{
+    showPanel(true);
+    activeProtein = gene;
+    info.replaceChildren();
+    if (!count && gene!=="weightGene") {
+      info.textContent = "This neuron carries "+gene+". Its "+learningProteins[gene]+" protein only uses character sites in layer 1.";
+      if (tissue.readers.length) {
+        const visit = document.createElement("button");
+        visit.textContent = "Visit a layer 1 neuron";
+        visit.onclick = ()=>{selectCell(tissue.readers[0]);openLesson(5);showProteinInLesson(gene);};
+        info.append(visit);
+      }
+    } else if (gene==="weightGene") showDendrite();
+    else if (gene==="biasGene") showBias();
+    else showMolecule(info,cell,gene.slice(0,-4));
+    drawScene();
+  });
+  showProtein(cell.memory ? "bindingGene" : "biasGene");
+
+  function showDendrite() {
+    info.innerHTML = "<p>One dendrite protein stores a weight at each input wire. Select a wire to see its state. A newborn inherits only matching sites.</p>";
     const list = document.createElement("select"), state = document.createElement("div");
-    list.setAttribute("aria-label","Dendrite molecule");
+    list.setAttribute("aria-label","Weight site by source neuron");
     cell.dendrites.forEach((d,i)=>list.add(new Option(titleFor(d.source)+(d.birthValue!=null ? " · copied" : ""),String(i))));
     info.append(list,state);
     list.onchange = () => {
@@ -4301,19 +4720,17 @@ function genomeLesson(body) {
     };
     list.value = String(Math.max(0,cell.dendrites.findIndex(d=>d.birthValue!=null)));
     list.onchange();
-  });
-  add("biasGene",Math.min(1,Math.abs(cell.bias.value)),orange,()=>{
+  }
+
+  function showBias() {
     info.innerHTML = (Number.isFinite(line?.bias) ? "Copied at birth "+formatMath(line.bias) : "No donor bias")+
       " · "+proteinComparison(cell,cell.bias)+parameterMemory("Bias",cell.bias);
     proteinEditor(info,cell.bias);
-  });
-  rack.firstChild.click();
-  if (!cell.memory && tissue.readers.length) {
-    const visit = document.createElement("button");
-    visit.textContent = "Visit a layer 1 memory cell";
-    visit.onclick = ()=>{selectCell(tissue.readers[0]);openLesson(5);};
-    rack.before(visit);
   }
+}
+
+function showProteinInLesson(gene) {
+  $("lessonBody").querySelector('[data-protein="'+gene+'"]').click();
 }
 
 // The first chart shows the active time wires. The second reads persistent state.
@@ -4321,17 +4738,24 @@ function showMolecule(panel,cell,name) {
   const attention = name==="query" || name==="key";
   const memory = cell.memory, last = memory.last;
   const error = lessonErrors[cell.site];
-  panel.innerHTML = `<h3>${attention ? "Which letters mattered?" : "How this molecule remembers"}</h3>
-    <p>${attention ? "The newest letter asks a question. Each key gives a match. A larger share lets more of that letter’s value through." :
-      "Each character has its own binding level. Teaching changes it. A stronger binding boosts that character’s learned value the next time it appears."}</p>
-    <small>Look back ${cell.genes.span} · positions ${memory.lags.join(", ")} · ${memory.exposures.toLocaleString()} training reads</small>
+  const explanation = {
+    binding:"One binding protein has 65 sites, one for each character. Training adjusts the level toward that character’s share. Stronger binding amplifies its signal.",
+    value:"Each character has a learned value. The neuron multiplies it by the character’s share and boosts it by the binding level.",
+    query:"The newest character asks which earlier characters matter. Its query multiplies each key to score the match.",
+    key:"This character’s key is compared with the newest query. A stronger match gives its value more of the vote."
+  };
+  panel.innerHTML = `<h3></h3><p>${explanation[name]}</p>
+    <div class="proteinInfo"></div>
+    <details><summary>Inspect all 65 sites</summary>
+      <small>${name==="binding" ? "Purple shows binding." : "Teal is positive and orange is negative."} ␣ is a space and ↵ is a line break.</small>
+      <div class="unitGrid"></div>
+    </details>
+    <h3>Which characters matter right now?</h3>
+    <small>Tap a row to inspect its share of the time signal. This neuron reads up to ${cell.genes.span} positions back.</small>
     <div class="tapChart"></div>
-    <small>Time signal ${withSign(memory.signal)} · added to bias and ordinary inputs</small>
-    <div id="tapMath"></div>
-    <h3>Memory molecules · 65 letters and symbols</h3>
-    <div class="unitGrid"></div>
-    <small>More purple means stronger binding. Choose a character.</small>
-    <div id="unitState"></div>`;
+    <small>Time signal ${withSign(memory.signal)} · ${memory.exposures.toLocaleString()} training reads</small>
+    <details><summary>How the signal and error travel</summary><div id="tapMath"></div></details>
+    <details><summary>Learning history for this character</summary><div id="unitState"></div></details>`;
   const taps = panel.querySelector(".tapChart"), grid = panel.querySelector(".unitGrid");
   function inspect(token,tap) {
     highlightedTap = tap;
@@ -4342,15 +4766,18 @@ function showMolecule(panel,cell,name) {
     const state = name==="binding" ? percent(unit.bound) : formatMath(protein.value);
     const atBirth = name==="binding" ? percent(birth.bound) : formatMath(birth[name]);
     const heading = panel.querySelector("h3");
-    heading.textContent = characterName(token)+" · "+proteinTypes[protein.gene]+" protein";
-    let detail = panel.querySelector(".proteinInfo");
-    if (!detail) {
-      detail = document.createElement("div");
-      detail.className = "proteinInfo";
-      heading.after(detail);
+    heading.textContent = learningProteins[protein.gene]+" protein · site “"+characterName(token)+"”";
+    const detail = panel.querySelector(".proteinInfo");
+    const inherited = cell.lineage?.exposures!=null;
+    detail.innerHTML = "<div class='transfer'><div>"+(inherited ? "Copied at birth" : "At birth")+"<br><b>"+atBirth+
+      "</b></div> → <div>Stored now<br><b>"+state+"</b></div></div>"+proteinComparison(cell,protein);
+    const activity = name==="binding" ? "binding level" : "learned "+name;
+    detail.insertAdjacentHTML("afterbegin","<strong>Post-translational state · "+activity+"</strong>"+
+      siteStrip(cell.proteins[protein.gene],token));
+    if (name==="binding") {
+      detail.querySelector(".transfer").insertAdjacentHTML("afterend",
+        `<p>When “${characterName(token)}” is read, this site multiplies its signal by <b>${formatMath(1+unit.bound)}</b>.</p>`);
     }
-    detail.innerHTML = proteinComparison(cell,protein)+"<div class='transfer'><div>At birth<br><b>"+atBirth+
-      "</b></div> → <div>Stored now<br><b>"+state+"</b></div></div>";
     proteinEditor(detail,protein,token);
     const delta = tap ? error*tap.scoreSlope : 0;
     $("tapMath").innerHTML = !tap ? "<p>This character is absent from the current time reads.</p>" :
@@ -4364,13 +4791,8 @@ function showMolecule(panel,cell,name) {
       ${attention ? equation("Score slope = error × share × (payload − time signal)",withSign(delta))+
         equation("Key slope = score slope × query / temperature",withSign(delta*tap.query/cell.genes.temperature))+
         equation("Newest query slope · sum over all remembered positions",withSign(error*memory.reads.reduce((sum,r)=>sum+r.scoreSlope*r.key/cell.genes.temperature,0))) : ""}
-      <p>Repeated letters add their slopes to the same molecule. Binding is held fixed during this calculation.</p></details>`;
-    const copied = cell.lineage?.exposures!=null;
-    $("unitState").innerHTML = `<div class="transfer">
-      <div>${copied ? "Donor at birth" : "At creation"}<br><b>${percent(birth.bound)} bound</b><br>v ${formatMath(birth.value)}</div>
-      → <div>${characterName(token)} now<br><b>${percent(unit.bound)} bound</b><br>v ${formatMath(unit.value.value)}</div></div>
-      <small>bindingGene · protein allele ${alleleName(unit.allele)} · starts unbound at synthesis</small>
-      <p>${copied ? "Copied at birth. The child now changes its own values." : "This protein started with fresh values."}</p>
+      <p>Repeated letters add their slopes to the same site. Binding is held fixed during this calculation.</p></details>`;
+    $("unitState").innerHTML = `<p>${characterName(token)} · ${percent(unit.bound)} bound. ${inherited ? "The neuron inherited this state." : "This neuron made its own proteins."}</p>
       ${last?.token===token ? equation("Last teaching step · kept binding + new share",
         times(last.retention,last.before)+" + "+times(1-last.retention,last.share)+" ≈ "+formatMath(last.after)) :
         "<small>Only teaching changes binding. Retention sets how much of the old level survives each exposure.</small>"}
@@ -4385,16 +4807,23 @@ function showMolecule(panel,cell,name) {
     button.onclick = ()=>inspect(token,tap);
     taps.append(button);
   }
+  const levels = cell.proteins[name+"Gene"].sites.map(site=>site.bound ?? site.value);
+  const maximum = Math.max(0.001,...levels.map(Math.abs));
   for (let token=0;token<alphabet.length;token++) {
     const button = document.createElement("button");
     button.textContent = characterName(token);
-    button.style.setProperty("--bound",100*memory.units[token].bound+"%");
-    button.title = characterName(token)+" · "+percent(memory.units[token].bound)+" bound";
+    const level = levels[token];
+    button.style.setProperty("--bound",100*Math.abs(level)/maximum+"%");
+    button.style.setProperty("--siteColor",name==="binding" ? "#755eb1" : level<0 ? "#9f542a" : "#147565");
+    button.title = characterName(token)+" · "+name+" "+formatMath(level);
     button.onclick = ()=>inspect(token,memory.reads.find(t=>t.source.site%alphabet.length===token));
     grid.append(button);
   }
   if (!memory.reads.length) taps.textContent = "No active character within this cell’s radius.";
-  if (attention && taps.children.length) taps.firstChild.click();
+  if (name==="query" && memory.reads.length) {
+    const newest = alphabet.indexOf(shownExample.context.at(-1));
+    grid.children[newest].click();
+  } else if (attention && taps.children.length) taps.firstChild.click();
   else {
     const token = last?.token ?? memory.reads[0]?.source.site % alphabet.length;
     grid.children[Number.isInteger(token) ? token : 0].click();
@@ -4520,13 +4949,13 @@ function memoryLesson(body) {
   chooseDirection(incoming.length>0 || !outgoing.length);
 }
 
-// Editing a molecule changes one live instance. The chromosome and other copies stay intact.
-function proteinEditor(panel,protein,index) {
+// Editing a molecule changes one live instance. Remaking the protein resets all sites.
+function proteinEditor(panel,site,index) {
   if (isGuided()) return;
   const entry = document.createElement("details");
-  const binding = protein.gene==="bindingGene";
+  const binding = site.gene==="bindingGene";
   const field = binding ? "bound" : "value";
-  entry.innerHTML = '<summary>Modify this protein</summary>';
+  entry.innerHTML = '<summary>Modify a site</summary>';
   panel.append(entry);
   if (inspectingTest() || cursor%tissue.settings.batch) {
     entry.append("Choose Hold validation text or image and finish any pending batch first. Test mode is read-only.");
@@ -4538,39 +4967,34 @@ function proteinEditor(panel,protein,index) {
   input.max = binding ? 1 : 10;
   input.step = "any";
   input.required = true;
-  input.value = protein[field];
+  input.value = site[field];
   input.style.width = "110px";
   input.setAttribute("aria-label","New protein state");
   const apply = document.createElement("button");
-  apply.textContent = "Apply to this copy";
+  apply.textContent = "Apply to this site";
   apply.className = "compact";
   const hint = document.createElement("p");
   hint.textContent = (binding ? "Binding from 0 to 1." : "Value from −10 to 10.")+
-    " This changes the live network. Its allele and learning history stay the same. Validation will be measured again.";
+    " This changes one site. Its allele and learning history stay the same. Validation will be measured again.";
   const replace = document.createElement("button");
   replace.className = "compact";
-  replace.textContent = "Make fresh protein from gene";
-  replace.disabled = !binding && protein.initial==null;
+  replace.textContent = "Remake whole protein";
+  replace.disabled = !binding && selected.proteins[site.gene].sites.some(site=>site.initial==null);
   const note = document.createElement("small");
-  note.textContent = "A fresh copy uses this cell’s allele and resets this molecule to its starting state, including its learning history.";
+  note.textContent = "Remaking this protein uses the current gene allele and resets every site on it, including its learning history.";
   entry.append(hint,input,apply,note,replace);
   apply.onclick = () => change(false);
   replace.onclick = () => change(true);
   function change(fresh) {
-    if (!fresh && (!input.reportValidity() || input.valueAsNumber===protein[field])) return;
+    if (!fresh && (!input.reportValidity() || input.valueAsNumber===site[field])) return;
     const cell = selected;
     setRunning(false);
-    if (!fresh) protein[field] = input.valueAsNumber;
-    else if (binding) {
-      protein.bound = 0;
-      protein.allele = cell.genes.bindingGene;
-    } else {
-      Object.assign(protein,expressProtein(cell.genes,protein.gene,protein.initial));
-    }
-    if (binding && cell.memory.last?.token===index) cell.memory.last = null;
+    if (!fresh) site[field] = input.valueAsNumber;
+    else cell.proteins[site.gene].reset(cell.genes[site.gene]);
+    if (binding && (fresh || cell.memory.last?.token===index)) cell.memory.last = null;
     clearPrunePreview();
     lastBatchExample = null;
-    trainingEvent = proteinTypes[protein.gene]+" state changed in "+titleFor(cell);
+    trainingEvent = learningProteins[site.gene]+" state changed in "+titleFor(cell);
     $("testReport").textContent = "";
     $("writing").hidden = true;
     $("sampleNote").textContent = "";
@@ -4579,11 +5003,10 @@ function proteinEditor(panel,protein,index) {
     refresh();
     selectCell(cell);
     openLesson(5);
-    const buttons = $("lessonBody").querySelectorAll("[data-protein]");
-    for (const button of buttons) if (button.dataset.protein===protein.gene) button.click();
-    if (binding || ["queryGene","keyGene","valueGene"].includes(protein.gene)) {
+    showProteinInLesson(site.gene);
+    if (binding || ["queryGene","keyGene","valueGene"].includes(site.gene)) {
       $("molecule").querySelector(".unitGrid").children[index].click();
-    } else if (protein.gene==="weightGene") {
+    } else if (site.gene==="weightGene") {
       const wire = $("molecule").querySelector("select");
       wire.value = String(index);
       wire.onchange();
@@ -4592,10 +5015,14 @@ function proteinEditor(panel,protein,index) {
   }
 }
 
-function proteinComparison(cell,p) {
-  const recipe = cell.genes[p.gene];
-  return "Gene allele <b>"+alleleName(recipe)+"</b> · protein made with <b>"+alleleName(p.allele)+"</b>"+
-    (recipe===p.allele ? "" : "<p>The copied molecule still responds like its donor. A new molecule would use this cell’s own allele.</p>");
+function proteinComparison(cell,site) {
+  const protein = cell.proteins[site.gene];
+  const recipe = cell.genes[site.gene];
+  const variant = recipe===protein.allele ? "" :
+    "<p class='different'>The inherited protein still uses "+alleleName(protein.allele)+". Remaking it would use "+alleleName(recipe)+".</p>";
+  const response = site.response==null ? "" : "<p>This saved site has a response of "+site.response+".</p>";
+  return `<div class="copyOrigin"><b>${site.gene}</b> → <b>${learningProteins[site.gene]} protein</b>
+    <div>Gene allele ${alleleName(recipe)} · Protein response ${alleleName(protein.allele)}</div></div>`+variant+response;
 }
 
 function parameterMemory(name,p) {
@@ -4606,7 +5033,7 @@ function parameterMemory(name,p) {
       <div>At prediction<br><b>${formatMath(prior)}</b></div>
       <div>Stored now<br><b class="teal">${formatMath(p.value)}</b></div>
     </div>
-    <small>${p.gene} · protein allele ${alleleName(p.allele)} · synthesis ${p.initial==null ? "unknown" : formatMath(p.initial)}</small>
+    <small>${p.gene} · starting state ${p.initial==null ? "unknown" : formatMath(p.initial)}</small>
     <p>Last change ${withSign(p.change)} · ${p.steps} updates</p>
     <details><summary>How it remembers past training</summary>
       <p>Adam tracks which way to move and how big recent slopes were. These numbers stay with this ${name.toLowerCase()}.</p>
@@ -4620,7 +5047,7 @@ function parameterMemory(name,p) {
 function lifeLesson(body) {
   const cell = selected.role === "hidden" ? selected : tissue.hidden[0];
   if (!cell) {
-    body.innerHTML = "<p>No growing cells yet. In manual mode, plant a few hidden cells with Edit cells.</p>";
+    body.innerHTML = "<p>No growing cells yet. In manual mode, draw a few hidden neurons with Edit neurons.</p>";
     return;
   }
   const genes = cell.genes;
@@ -4690,7 +5117,7 @@ function pixelLesson(body) {
   body.innerHTML = `<h3>Start with a pixel</h3>
     <p>This pixel supplies brightness ${formatMath(selected.charge)} on a scale from 0 to 1. A pixel has no incoming weight. Each receiving cell stores its own weight for this pixel.</p>
     ${diagram([["Pixel",formatMath(selected.charge),"brightness"],["Dendrites",receivers.length,"receivers"],["Output",className(prediction.guess),"winning class"]])}
-    <p>${receivers.length ? "Choose a receiver to follow this pixel into the math." : "There is no path from this pixel yet. Try another pixel or a hidden cell."}</p>`;
+    <p>${receivers.length ? "Choose a receiver to follow this pixel into the math." : "There is no path from this pixel yet. Try another pixel or a hidden neuron."}</p>`;
   if (isText()) {
     body.innerHTML = "<h3>One character at one position</h3><p>" + titleFor(selected) +
       " has signal " + selected.charge + ". A matching character gives 1. Other choices give 0. The last four input sites are unused.</p><p>" +
@@ -4969,7 +5396,7 @@ function weightLesson(body) {
       <p>During training the cell averages up to ${tissue.settings.batch} gradients, clips the average to [−1, 1] and uses Adam. Its recent gradients and their squares influence the next step. One image can disagree with the batch.</p>
       ${equation(batch?"Batch that just finished":"Training history",update)}
       <p>After ${edge.steps} updates, moving averages m = ${formatMath(edge.momentum)}, v = ${formatMath(edge.variance)}. Divide by 1 − 0.9ᵗ and 1 − 0.999ᵗ respectively to correct for starting at zero, where t is the update count.</p>
-      ${equation("Adam step with corrected averages and decay",`Δw = −${formatMath(selected.genes.rate*edge.allele)} × m̂ / (√v̂ + 10⁻⁸) − ${formatMath(selected.genes.decay)} × w`)}
+      ${equation("Adam step with corrected averages and decay",`Δw = −${formatMath(selected.genes.rate*(edge.response ?? selected.proteins.weightGene.allele))} × m̂ / (√v̂ + 10⁻⁸) − ${formatMath(selected.genes.decay)} × w`)}
     </details>`;
   const slider = $("weightTrial");
   const losses = Array.from({length:41},(_,i)=>trialLoss(edge,weight+(i-20)/20));
@@ -5045,38 +5472,57 @@ function currentExperiment() {
   };
 }
 
-function startPlanting() {
+let drawingGenes = null;
+function startDrawing(sets=dataSets,genes=null) {
   pauseDemo();
   setRunning(false);
   const rules = readRules();
   if (!isGuided() || !previousExperiment) rememberExperiment();
-  begin(dataset,null,{...tissue.settings,density:0},null,false,dataSets);
-  restoreRules({...rules,cycleTrain:false,cycleGrow:true,cyclePrune:false,plantBirth:3,
-    interval:1,cycleBatches:0,autoGrow:false,autoPrune:false});
+  begin(sets.Train.source.id,null,{...tissue.settings,density:0},null,false,sets);
+  prepareDrawing(rules,genes);
+}
+
+function prepareDrawing(rules=readRules(),genes=null) {
+  drawingGenes = genes ? {...genes} : null;
+  restoreRules({...rules,cycleTrain:true,cycleGrow:true,cyclePrune:false,drawingBirth:genes ? 0 : 3,
+    interval:isText() ? 20 : 1,cycleBatches:0,autoGrow:false,autoPrune:false});
   showRunState();
   $("mode").value = "charge";
-  $("paths").value = "new";
+  $("paths").value = "all";
   $("fitCells").setAttribute("aria-pressed","true");
-  $("pace").value = "5";
+  $("pace").value = isText() ? "8" : "5";
   changeSpeed();
-  $("demoTitle").textContent = "Draw your own network";
-  $("demoHint").textContent = "Draw three cells in a line or plant a row. Press Grow + train now, or check any combination and press Run. Change the switches while running.";
+  $("demoTitle").textContent = $("dataName").textContent+" · Draw "+speciesNames[tissue.settings.species]+" neurons";
+  $("demoHint").textContent = "Drag on the grid or draw a row. Press Run to grow and learn. Uncheck Train for growth alone, or turn on Prune to remove weak cells.";
   setView(false);
   editCells(true);
+  $("drawingLayer").value = String(isText() ? 1 : Math.ceil(tissue.settings.layers/2));
+  $("drawingBirth").options[0].text = genes ? "From gene ("+genes.birth+")" : "Inherited range";
+  drawScene();
   showActivity();
+  if ($("scene").getBoundingClientRect().bottom>innerHeight)
+    $("cycle").scrollIntoView({block:"start"});
 }
 
 function editCells(on) {
   closeLesson();
   editing = on;
   $("edit").classList.toggle("active",on);
-  $("edit").textContent = on ? "Done planting" : "Edit cells";
+  $("edit").textContent = on ? "Done drawing" : "Edit neurons";
   $("fitCells").hidden = on || in3D;
   if (on) clearPrunePreview();
-  if (on) $("plantHint").textContent = "Drag to plant. Start on a cell to erase. Press Run when ready.";
-  $("plantTools").hidden = !on;
+  if (on) updateDrawingHint();
+  else {
+    drawingGenes = null;
+    if (tissue.settings.density===0) {
+      $("demoTitle").textContent = $("dataName").textContent+" · "+speciesNames[tissue.settings.species]+" neurons";
+      $("demoHint").textContent = "Follow births by layer and watch training updates below. Click a neuron to explore its genes, proteins and signals.";
+    }
+  }
+  $("drawingTools").hidden = !on;
   if (on) {
-    const layer = $("plantLayer");
+    const layer = $("drawingLayer");
+    if (!drawingGenes) $("drawingBirth").options[0].text = "Inherited range";
     layer.replaceChildren(new Option("All layers","0"));
     for (let i=1;i<=tissue.settings.layers;i++) layer.add(new Option("Enlarge L"+i,i));
     if ($("scene").clientWidth < 550) layer.value = String(Math.ceil(tissue.settings.layers/2));
@@ -5084,9 +5530,17 @@ function editCells(on) {
   drawScene();
 }
 
+function updateDrawingHint() {
+  const count = tissue.hidden.length;
+  const template = drawingGenes ? "Copied genes · birth "+($("drawingBirth").value==="0" ? drawingGenes.birth : $("drawingBirth").value)+". " : "";
+  const hint = count ? count+(count===1 ? " neuron." : " neurons.")+" Drag from a neuron to erase. Press Run when ready." :
+    "Drag across empty squares. Try three side by side with Birth 3.";
+  $("drawingHint").textContent = template+hint;
+}
+
 function newFounder(site) {
-  const genes = founderGenes(tissue.settings,tissue.life);
-  const birth = Number($("plantBirth").value);
+  const genes = drawingGenes ? {...drawingGenes} : founderGenes(tissue.settings,tissue.life);
+  const birth = Number($("drawingBirth").value);
   if (birth) genes.birth = birth;
   return new Cell(site,genes);
 }
@@ -5139,20 +5593,20 @@ function applyStroke(sites,erase) {
   }
   if (!changed) return;
   tissue.connect();
-  reportPopulation(before,`${changed} ${erase?"erased":"planted"}`);
+  updateDrawingHint();
+  reportPopulation(before,`${changed} ${erase?"erased":"drawn"}`);
   measure();
   refresh();
 }
 
-function plantRow() {
-  const layer = Number($("plantLayer").value) || Math.ceil(tissue.settings.layers/2);
+function drawNeuronRow() {
+  const layer = Number($("drawingLayer").value) || Math.ceil(tissue.settings.layers/2);
   const row = [13,14,15].map(x=>address(layer,x,14));
   if (row.some(site=>tissue.grid[site])) {
-    $("plantHint").textContent = "The center row is occupied. Draw in an empty area or choose another layer.";
+    $("drawingHint").textContent = "The center row is occupied. Draw in an empty area or choose another layer.";
     return;
   }
   applyStroke(row,false);
-  $("plantHint").textContent = `Row planted in L${layer}. Try Grow + train now.`;
 }
 
 // Topology changes are counted by object identity. A replacement at the same address is a new cell.
@@ -5194,7 +5648,7 @@ function showActivity() {
   $("wiringCount").textContent = `${tissue.links.toLocaleString()} dendrites`;
   $("events").textContent = [recentEvent,wireEvent].filter(Boolean).join("  ·  ") ||
     "Green rings show births, pink crosses show deaths and purple crosses show pruning.";
-  const hint = !tissue.hidden.length ? "Empty layers · plant a row or draw cells in 2D." :
+  const hint = !tissue.hidden.length ? "Empty layers · draw neurons on the grid." :
     !tissue.outputs.some(c=>c.dendrites.length) ? "No output wires yet. Grow nearer the output layer." :
     $("paths").value==="new" ? "New wiring shows the strongest new dendrite per receiver." : "";
   $("activeData").textContent = "Train · " + describeSet(dataSets.Train) + "   /   Validate · " + describeSet(dataSets.Valid);
@@ -5220,8 +5674,9 @@ function showRunOptions() {
 }
 
 function restoreRules(rules) {
+  if (rules.drawingBirth==null && rules.plantBirth!=null) rules = {...rules,drawingBirth:rules.plantBirth};
   for (const key of ruleNames) $(key).checked = Boolean(rules[key] ?? $(key).defaultChecked);
-  for (const [key,fallback] of Object.entries({percentile:0,interval:1,pruneMethod:"learned",plantBirth:0})) {
+  for (const [key,fallback] of Object.entries({percentile:0,interval:1,pruneMethod:"learned",drawingBirth:0})) {
     const field = $(key);
     field.value = String(rules[key] ?? fallback);
     if (field.selectedIndex<0) field.value = String(fallback);
@@ -5234,6 +5689,7 @@ function restoreRules(rules) {
 // Every manual action runs on the same clock. Read the switches again on every step.
 let cycleBatches = 0;
 function stepSelection() {
+  if (needsNeurons()) return;
   if (editing) editCells(false);
   const rules = readRules();
   const train = rules.cycleTrain;
@@ -5291,20 +5747,20 @@ function changeSelection() {
 }
 
 function connectGarden() {
-  $("plant").onclick = startPlanting;
+  $("drawNeurons").onclick = () => startDrawing();
   $("fitCells").onclick = () => {
     if (editing) editCells(false);
     const button = $("fitCells");
     button.setAttribute("aria-pressed",button.getAttribute("aria-pressed")!=="true");
     drawScene();
   };
-  $("seedThree").onclick = plantRow;
-  $("plantLayer").onchange = drawScene;
+  $("seedThree").onclick = drawNeuronRow;
+  $("drawingLayer").onchange = drawScene;
+  $("drawingBirth").onchange = updateDrawingHint;
   $("cycleStep").onclick = () => { setRunning(false); stepSelection(); };
   $("animate").onclick = () => setRunning(!running);
   $("train").onclick = () => {
     $("cycleTrain").checked = $("cycleGrow").checked = true;
-    $("interval").value = "1";
     changeSelection();
     setRunning(true);
   };
@@ -5355,7 +5811,7 @@ function connectControls() {
   $("explore").onclick = showManualControls;
   $("returnNetwork").onclick = () => restoreExperiment();
   $("species").onchange = () => switchTask($("species").value);
-  $("shakespeare").onclick = () => switchTask(isText() ? "image" : lastTextSpecies);
+  $("shakespeare").onclick = () => switchTask(isText() ? "image" : lastTextSpecies,true);
   $("generate").onclick = writeCharacters;
   $("testText").onclick = testCharacters;
   $("pace").oninput = changeSpeed;
@@ -5413,33 +5869,35 @@ function connectControls() {
       " outputs · radius up to "+s.radius+" · depth up to "+s.depth+" · up to "+s.budget+
       " dendrites · batch "+s.batch+" · base rate "+s.rate+
       (s.autonomous ? " · individual wiring and learning genes" : " · uniform wiring limits and rate")+
-      (isText() ? ". First-layer wiring depends on the species. Open Chromosomes for its genes." : "");
+      (isText() ? ". First-layer wiring depends on the species. Open Genes & proteins for its genes." : "");
     showDialog("rules");
   };
   $("help").onclick = () => {
     renderSpeciesChart($("speciesChart"));
     showDialog("guide");
   };
-  $("inspect").onclick = () => {
-    $("coordinates").textContent = titleFor(selected) + " · " + selected.lessons + " training examples";
-    $("genes").replaceChildren();
-    for (const [key,value] of Object.entries(selected.genes)) {
-      const row = document.createElement("div");
-      row.textContent = key.replace(/[A-Z]/g, c => " " + c.toLowerCase()) + "　" + Number(value.toPrecision(4));
-      $("genes").append(row);
-    }
-    $("weights").replaceChildren();
-    for (const d of selected.dendrites) {
-      const row = document.createElement("div");
-      row.className = d.value < 0 ? "gold" : "teal";
-      row.textContent = [titleFor(d.source),signed(atPrediction(d)),signed(atPrediction(d) * d.source.charge),signed(d.change)].join("　");
-      $("weights").append(row);
-    }
-    showDialog("genome");
-  };
+  $("inspect").onclick = () => openLesson(5);
   document.querySelectorAll("[data-close]").forEach(button => button.onclick = () => button.closest("dialog").close());
   $("new").onclick = () => { fillSettings(isGuided() ? defaults : tissue.settings); showDialog("setup"); };
-  $("default").onclick = () => fillSettings(defaults);
+  $("default").onclick = () => {
+    const species = $("newSpecies").value;
+    fillSettings(species==="image" ? defaults : textSettings,$("settings").elements.dataset.value);
+    $("newSpecies").value = species;
+  };
+  $("settings").elements.dataset.onchange = () => {
+    const wasText = $("newSpecies").value!=="image";
+    fillNewSpecies();
+    const text = $("newSpecies").value!=="image";
+    if (wasText!==text) {
+      // Switch only untouched defaults. Keep the user's explicit choices.
+      const fields = $("settings").elements;
+      const before = wasText ? textSettings : defaults;
+      const after = text ? textSettings : defaults;
+      for (const key of ["layers","radius","rate","batch","density"]) {
+        if (+fields[key].value===before[key]) fields[key].value = after[key];
+      }
+    }
+  };
   $("settings").onsubmit = async event => {
     event.preventDefault();
     const fields = event.target.elements;
@@ -5449,9 +5907,18 @@ function connectControls() {
     }
     settings.autonomous = fields.autonomous.checked;
     const name = fields.dataset.value;
+    settings.species = $("newSpecies").value;
+    if (settings.species!==tissue.settings.species) populations.set(tissue.settings.species,currentExperiment());
     $("setup").close();
-    if (name==="Current") begin(dataset,null,{...settings,species:tissue.settings.species},null,false,dataSets);
+    if (name==="Current") begin(dataset,null,settings,null,false,dataSets);
+    else if (name==="Shakespeare") begin(name,null,settings,null,false,textRanges());
     else begin(name,builtins.get(name).samples,settings);
+    if (!settings.density) prepareDrawing();
+    else {
+      restoreRules({...readRules(),cycleGrow:true,cycleTrain:true,interval:isText() ? 256 : 1});
+      showRunState();
+      showActivity();
+    }
   };
   $("save").onclick = saveNetwork;
   $("load").onclick = () => { pauseDemo(); setRunning(false); $("file").click(); };

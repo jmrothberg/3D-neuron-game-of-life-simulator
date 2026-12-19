@@ -4,22 +4,41 @@
 
 **Press Run MNIST demo.** The browser creates a population with random dendrite weights, teaches it handwritten digits and then runs a separate test. Every prediction, birth, death and score comes from the current simulation.
 
-**To grow a network that remembers letters, choose Species → Transformer.** It starts in 3D. Let it reach generation 2. Press **Chromosomes → Find inherited memory**. Try the **Query** and **Binding** icons. To inspect a particular cell, click it and choose **Genome**.
+**Grow your own neurons on Tiny Shakespeare**
 
-## Four species
+1. Open **Data → Tiny Shakespeare**. Choose **Transformer** to let each first-layer neuron learn which earlier characters matter. Selecting a species leaves the network paused.
+2. Expand **Starter chromosomes**. Click a gene to see its protein. Check **Use these exact genes for every neuron I draw** to give all your starting neurons that chromosome set. Leave it off to vary the founders.
+3. Choose **Draw neurons**. Drag across three neighboring squares, or click **Draw 3 in a row**. The grid is a slice of the 3D network. Use the layer menu to draw on another plane.
+4. Press **Run**. The first step grows and wires neurons before they learn their first batch. Watch the layer counts, dendrites, training updates and validation score. Choose **3D** to orbit the network.
+5. Click a neuron and choose **Genome**. In **Gene → Protein**, click **Binding**. Inspect a character site and compare its state at birth with its state now. After growth, **Find inherited memory** locates a child with a donor when available.
 
-| Species | Genes | Protein types | What it learns |
+Use **Open Transformer network** to start with a populated network. Use **Apply to this network** to change the examples a population sees while keeping its neurons.
+
+## Four neuron species
+
+| Species | Genes and their proteins | Learning proteins | What it learns |
 |---|---:|---:|---|
 | Image | 17 | 2 | Ten image classes, including MNIST and Fashion MNIST |
-| Shakespeare | 18 | 2 | The next character from a fixed window with a heritable preference for recent positions |
+| Letter | 18 | 2 | The next character from a fixed window with a heritable preference for recent positions |
 | Temporal | 22 | 4 | The next character using sparse time reads, fading with age |
 | Transformer | 25 | 6 | The next character using sparse causal attention and a direct path from the newest character |
 
-Each species has its own population. Change **Species** to switch. Returning to a population restores it paused in manual mode. **Back to images** and the Shakespeare shortcut also switch tasks. Save each network you want to keep before closing the tab. **Guide** contains interactive chromosome charts and protein models for all four species.
+Each species has its own population. Change **Neuron species** to switch. Returning to a population restores it paused in manual mode. **Back to images** and the Shakespeare shortcut also switch tasks. Save each network you want to keep before closing the tab. **Guide** contains interactive chromosome charts and protein models for all four species.
 
 ## Follow a gene to a molecule
 
-A **gene** specifies a trait or encodes a type of simulated protein. Its **allele** is the version the cell carries. A coding allele sets how fast the protein can change. **Slow** multiplies the response by 0.8, **Standard** by 1 and **Fast** by 1.2. A cell can express a gene many times. Each protein copy has its own state. The diagrams model software behavior.
+Each gene produces **one simulated protein per neuron**. The allele sets a starting property. Rule proteins control local decisions such as birth, wiring and survival. Learning proteins have sites that change through training. Those changes model **post-translational modification**. A gene mutation changes the instructions for making a protein. Modifying a site changes what the current protein does.
+
+For example, one Binding protein has 65 sites. When the A site goes from 0% to 25% bound, it multiplies A’s learned signal by 1.25. The B site can stay unchanged. Both sites belong to the same protein, and the allele stays the same.
+
+```mermaid
+flowchart LR
+  G["bindingGene<br/>allele sets response speed"] --> P["One Binding protein"]
+  P --> A["A site · 25% bound"]
+  P --> B["B site · 0% bound"]
+  A --> V["A signal × 1.25"]
+  B --> W["B signal × 1.00"]
+```
 
 ```mermaid
 flowchart LR
@@ -37,25 +56,27 @@ flowchart LR
 | Chromosome | Genes and roles |
 |---|---|
 | Life | Birth, isolation, crowding and mutation probability |
-| Wiring | Radius, depth, budget and the Shakespeare species’ recent-input preference |
+| Wiring | Radius, depth, budget and the Letter species’ recent-input preference |
 | Signal | Learning rate, leak and weight decay |
 | Survival | Grace period and minimum activity, error, strength and contribution |
 | Time | Span, read count and retention for both time species, plus attention temperature for Transformer |
 | Proteins | Weight and bias in every species, plus binding and value in the time species |
 | Attention | Query and key in Transformer |
 
-| Coding gene | Copies and state |
-|---|---|
-| `weightGene` | One per ordinary incoming dendrite. Stores a weight and its learning history. |
-| `biasGene` | One per receiving cell. Stores its offset and learning history. |
-| `bindingGene` | One per character in a time reader. Starts unbound. Exposure changes the bound fraction. |
-| `valueGene` | One per character in a time reader. Stores a learned signal. |
-| `queryGene` | One per character in an attention cell. The newest character supplies the query. |
-| `keyGene` | One per character in an attention cell. Each read supplies the key matched to the query. |
+| Gene | Protein | What a site remembers |
+|---|---|---|
+| `weightGene` | Dendrite | One site for each incoming wire stores its weight and learning history in the receiving neuron. |
+| `biasGene` | Bias | A single site stores the resting offset and its learning history. |
+| `bindingGene` | Binding | Each character site stores a bound fraction. Exposure adjusts it toward that character’s share. |
+| `valueGene` | Value | A learned signal for each character. |
+| `queryGene` | Query | The newest character’s site supplies the query. |
+| `keyGene` | Key | Each remembered character’s site supplies the key that matches the query. |
 
-**Inspect the state.** Pick a protein icon, then a character or wire. Purple fill shows how strongly a character is bound. Compare the donor state at birth with the state now. A child can inherit a Fast gene and a protein made with a Slow allele. The protein retains its own responsiveness. In manual mode, choose **Hold validation text** or **Hold validation image** and open **Modify this protein**. **Apply to this copy** changes one state. **Make fresh protein from gene** uses the cell’s own allele and the original starting value, resetting that copy’s learning history. Neither action rewrites the chromosome.
+**Inspect the state.** Each row links a gene and its allele to one learning protein. Bars show relative site magnitudes within that protein. Purple shows binding. Teal and orange show positive and negative values. Click the row to see the numbers. **All genes** shows the chromosomes and a list of rule genes with their protein products. A child can inherit a Fast gene and a protein made with a Slow allele. The protein keeps its original responsiveness.
 
-**Inheritance.** Under **Pruning & life rules**, enable **Copy proteins and their states at birth**. A child can receive a copied bias, dendrites connected to the very same surviving source objects, and a compatible layer 1 memory bank. The first parent donates unless a layer 1 child needs the second parent’s memory. New connections and missing molecules start fresh. Learning averages on copied proteins transfer. Pending gradients, age, activity, fitness and the displayed example stay separate. Disable copying to compare with genes alone. Copying defaults on for Temporal and Transformer.
+**Try a change.** In manual mode, **Modify a site** changes one selected state. **Remake whole protein** uses the current allele and resets all sites on that protein, including their optimizer history. **Draw with these genes** starts a new drawing with the selected neuron’s alleles and fresh proteins. Keep Birth at the inherited value to use the exact genes.
+
+**Inheritance.** Under **Pruning & life rules**, enable **Copy proteins and their states at birth**. A child can receive a copied bias, dendrites connected to the very same surviving source objects, and a compatible layer 1 memory bank. The first parent donates unless a layer 1 child needs the second parent’s memory. New connections start with fresh weight sites. Each rule protein takes its setting from the child’s allele. Learning averages on copied proteins transfer. Pending gradients, age, activity, fitness and the displayed example stay separate. Disable copying to compare with genes alone. Copying defaults on for Temporal and Transformer.
 
 **Selection.** Transformer also starts with **Favor helpful parents in local contests**. For each parent, draw two neighboring cells and favor the one with the higher moving estimate of the cost of silencing it, computed from minus its signal times the incoming loss derivative. This local estimate can be wrong. The birth count, inheritance, mutation and survival rules still apply. Comparisons between species do not isolate the benefit of attention unless you match these switches.
 
@@ -72,7 +93,7 @@ The rolling input contains the last 12 characters. The molecular state stores le
 
 ## See every cell and connection
 
-1. Choose **3D**, then **All connections** in the menu beside the cell color. The legend counts the actual sites and wires drawn. Drag to orbit, scroll to zoom and use **Fit view** to return. In a crowded network, **2D** separates the layers. Exit single-layer planting to see the entire network.
+1. Choose **3D**, then **All connections** in the menu beside the cell color. The legend counts the actual sites and wires drawn. Drag to orbit, scroll to zoom and use **Fit view** to return. In a crowded network, **2D** separates the layers. Click **Done drawing** to see the entire network.
 2. Open **Wiring & memory** to pause. Choose a plane and a cell by address, including a cell hidden behind another. You can also click a cell in the network and choose **Memory**. The coordinates are horizontal position x, vertical position y and plane z.
 3. **Inputs** lists every incoming dendrite. **Receivers** lists every cell that reads this one. Choose a wire to light up both ends. Compare the signal going forward with the error coming back. **Visit** moves to the other cell. **Explain this weight** follows the math using that specific connection.
 4. Compare **At prediction** and **Stored now**. The first is the weight used in the displayed calculation. The second includes any completed batch update. Expand **How it remembers past training** for the moving averages and pending gradient. Each dendrite and bias owns its own learning history. An input has no learned parameters.
@@ -99,35 +120,33 @@ flowchart LR
       12 active             with layer skips         one answer
 ```
 
-- **Context.** The most recent character occupies the first 65 sites. Each earlier position gets another 65. Four input sites stay quiet. The answer is withheld until scoring. The rolling text window supplies short-term context. The cells retain weights, biases and training statistics across examples. The Shakespeare species uses a feedforward predictor. Temporal and Transformer add the memory mechanisms above.
-- **Wiring.** In the Shakespeare species, the first hidden layer initially tries to spend half of each cell's free slots on the two most recent characters, within that cell's radius. The default maximum is 48 dendrites per receiving cell, with reach up to 27 sites and two earlier planes. **Pruning & life rules** shows the settings. **Memory** shows the individual genes.
-- **Run.** One pass teaches 32,768 shuffled examples in batches of 32. The default life interval is 256 batches, giving four growth steps per pass. Switch **Grow**, **Train** and **Prune** independently. Slide **Speed** left for layer-by-layer playback. **Clean slate · Draw** keeps the task and lets you plant the first cells yourself.
+- **Context.** The most recent character occupies the first 65 sites. Each earlier position gets another 65. Four input sites stay quiet. The answer is withheld until scoring. The rolling text window supplies short-term context. The cells retain weights, biases and training statistics across examples. The Letter species uses a feedforward predictor. Temporal and Transformer add the memory mechanisms above.
+- **Wiring.** In the Letter species, the first hidden layer initially tries to spend half of each cell's free slots on the two most recent characters, within that cell's radius. The default maximum is 48 dendrites per receiving cell, with reach up to 27 sites and two earlier planes. **Pruning & life rules** shows the settings. **Memory** shows the individual genes.
+- **Run.** One pass teaches 32,768 shuffled examples in batches of 32. The populated text demo’s life interval is 256 batches, giving four growth steps per pass. Switch **Grow**, **Train** and **Prune** independently. Slide **Speed** left for layer-by-layer playback. **Draw neurons** keeps the task and lets you draw the first neurons yourself.
 - **Check learning.** The curve samples the first 512 training examples and the chosen validation range at regular updates. The default validation set has 512 examples. A separate frozen test scores 2,048 examples at the end of a run. Use the arrows to inspect test predictions. Backprop in a test lesson is hypothetical. **Run** teaches another pass. **Data** changes the ranges on the current network. Leave at least 12 unused examples between ranges so their contexts stay separate.
 - **Write 100 characters.** Enter a prompt below the network. The simulator samples a character from the learned probabilities, appends it and repeats using the latest 12 characters. Short prompts use leading spaces. The sample uses its own repeatable random sequence and leaves training unchanged. Expect fragments and spelling patterns.
 
 The single HTML file includes excerpts from [Andrej Karpathy’s Tiny Shakespeare corpus](https://github.com/karpathy/char-rnn/blob/master/data/tinyshakespeare/input.txt). The first 100,012 characters provide up to 100,000 training examples. The final 2,584 characters supply the default validation and test passages with their contexts.
 
-## Change images on the network you have
+## Change data on the network you have
 
-**Choose Data in the top bar.** If your network is open in a tab without Data, use **Save** there first. Open the updated simulator in another tab, click **Open** and select your saved network JSON.
-
-1. Pick **MNIST 400 / 100** or **Fashion 400 / 100**, or choose the training and validation sources separately. **Load JSON** in a row loads images just for that row. **Split one JSON 80 / 20** fills both rows.
+1. Open **Data** and keep the same neuron species. Pick **MNIST**, **Fashion MNIST** or **Tiny Shakespeare**, then expand **Edit sets**. For images, **Load JSON** imports a single row and **Split one JSON 80 / 20** fills training and validation. For text, choose separate character ranges with at least 12 unused examples between them.
 2. Set **Start** and **Count**. Image numbers begin at 1. Example training range 1–350 uses Start 1 and Count 350. Validation 351–500 uses Start 351 and Count 150. Check the thumbnails.
 3. Choose **Apply to this network**. The simulator pauses and keeps your living cells, wiring, genes, biases, learned weights and Adam memory. **Train one batch** teaches those same cells. **Run** repeats the checked actions. Applying from the guided demo opens manual mode with only Train checked. Existing manual switches stay as you set them.
 4. To test without learning, check **Include test set**, choose a separate source or range and press **Apply & test**. Look under **Learning** for the score. Keep test data out of training. The panel checks overlapping rows in the same source. Different files can contain duplicates, and the simulator cannot tell which images a network saw in earlier experiments.
 
 Changing validation alone keeps your current training order, epoch and unfinished batch. Changing training restarts the image order and epoch count. If a batch is unfinished, the panel shows how many images have pending gradients that will be cleared. Completed updates stay. Changing either set starts a fresh score chart so measurements from different sets stay separate. The total images trained and update counts follow the network.
 
-**New network**, **Clean slate · Draw** and **Run MNIST demo** start new populations. Use **Data** to keep the current one.
+**New network**, **Draw neurons** and **Run MNIST demo** start new populations. Use **Data** to keep the current one.
 
 ## Grow and train at the same time
 
-1. Click **Clean slate · Draw**. Drag across three adjacent sites in a straight line, or press **Plant 3 in a row**. Start a drag on a living cell to erase. The row button plants in the middle hidden layer or the layer you enlarged. Try birth gene 3 first.
-2. Press **Grow + train now**. The network grows one generation, learns one batch and repeats. Watch **Gen**, **images trained** and **updates** rise together. At the default batch size the first three rounds teach 60 images.
+1. Click **Draw neurons**. Drag across three adjacent sites in a straight line, or press **Draw 3 in a row**. Start a drag on a neuron to erase it. The row goes on the enlarged hidden layer. Try birth gene 3 first.
+2. Press **Run**. Grow and Train start checked, with Prune off. A drawing starts with one growth step per batch for images and one every 20 batches for text. The first growth step precedes the first batch in either case. Watch **Gen**, **images trained** or **characters trained**, and **updates**.
 3. Change the **Grow**, **Train** and **Prune** checkboxes as it runs. Turn off Train for growth alone. Turn off Grow and leave Train on to keep teaching the same population. Prune is independent. Each round reads the switches again.
 4. **Pause** stops the run. **Step** does one round. **Run** repeats the checked actions. **Life every** sets the spacing between life steps. At five batches the first life step is before batch 1, the next before batch 6.
 
-**Clean slate · Draw** starts empty hidden layers, a fresh training record and new output cells. It keeps the current images and architecture. **Edit cells** draws on your existing network. **Return to my network** restores the previous experiment in manual mode. Save a JSON copy before leaving the tab.
+**Draw neurons** starts empty hidden layers, a fresh training record and new output cells. It uses the chosen data and architecture. **Edit neurons** draws on your existing network. **Return to my network** restores the previous experiment in manual mode. Save a JSON copy before leaving the tab.
 
 ```mermaid
 flowchart LR
@@ -142,7 +161,7 @@ flowchart LR
 
 With training off, each round runs the selected life actions. With training on, newborns can learn in the very same round. Surviving cells keep their dendrites to surviving sources. **Follow training** shows the final example in the last batch with the weights that produced the prediction. **Hold validation image** keeps an independent digit visible so you can compare it across updates. The strip under the network shows the real training images and guesses. Growth alone can change predictions by changing the wiring.
 
-In 2D, **Fit cells** zooms the hidden planes together. **New wiring** shows the strongest new dendrite per receiving cell, up to 350. Lime rings show births and pink crosses show deaths. For every incoming weight on a selected cell, open **Genes**.
+In 2D, **Fit neurons** zooms the hidden planes together. **New wiring** shows the strongest new dendrite per receiving cell, up to 350. Lime rings show births and pink crosses show deaths. For every incoming weight on a selected cell, open **Genes & proteins → All values & weights**.
 
 ### Choose how to prune
 
@@ -204,7 +223,7 @@ Test scoring stays forward only. During testing, the lesson calculates hypotheti
 
 ### Explore the run
 
-- **Genes** opens every incoming weight. **All rules & settings** shows the population’s gene ranges and learning settings. **Weight change** shows the most recent training update.
+- **Genes & proteins → All values & weights** opens every incoming weight. **All rules & settings** shows the population’s gene ranges and learning settings. **Weight change** shows the most recent training update.
 - **New seed** changes the starting cells, wiring, weights and shuffle. **Replay demo** reruns the same seed. **Explore network** keeps the cells and opens manual controls. **Return to my network** restores an experiment you interrupted in the same tab. Save a JSON copy before closing the tab.
 
 ### What counts as a test?
@@ -217,7 +236,7 @@ By default, manual mode uses records 401–500 of the training file for **valida
 
 ## Run your own experiment
 
-Choose **Manual controls** on the opening screen. **Data** changes the images for the current network. **New network** creates a new population and lets you choose its starting density and how far dendrites can reach. The demo starts at 8% density to make growth visible. The standard configuration uses 22% density. **The receiving cell owns every incoming weight.** Its genes govern which cells it can reach, how it learns, when it reproduces and how it responds to pruning.
+Choose **Manual controls** on the opening screen. **Data** selects the dataset, neuron species and example ranges. **New network** creates a new population and lets you choose its starting density and how far dendrites can reach. The demo starts at 8% density to make growth visible. The standard configuration uses 22% density. **The receiving cell owns every incoming weight.** Its genes govern which cells it can reach, how it learns, when it reproduces and how it responds to pruning.
 
 For offline use, download [the HTML file](https://raw.githubusercontent.com/jmrothberg/3D-neuron-game-of-life-simulator/main/neurosim_web.html) and open it in a current browser. It contains the JavaScript, the 2D and 3D renderer, the guide, both 500-image collections and the 100-image test subset. No installation, server or build step is needed.
 
@@ -225,7 +244,7 @@ For offline use, download [the HTML file](https://raw.githubusercontent.com/jmro
 
 1. **Select the correct digit** under Prediction. The white ring marks its output cell. Teal lines are positive weights, orange lines negative. Close the cell lesson to see the inspector. Select an input there to go one cell farther back.
 2. **Click Trace signal** to replay the forward signals and returning errors for that image. The animation shows one strongest contribution per receiving cell in each direction. It leaves the weights untouched.
-3. **Press Train one batch**, then check **Train** and press **Run**. Choose **Hold validation image**. Watch the same validation image as learning proceeds. Choose **Weight change** to see where the last update was largest. Select **Genes** for individual weights, weighted inputs and changes.
+3. **Press Train one batch**, then check **Train** and press **Run**. Choose **Hold validation image**. Watch the same validation image as learning proceeds. Choose **Weight change** to see where the last update was largest. Select **Genes & proteins → All values & weights** for individual weights, weighted inputs and changes.
 4. **Switch to 3D** and drag to orbit. Choose **Layer skips** to highlight longer dendrites. Use **Grow once** for one generation or **Run** with only Grow checked to watch the genetic rules alone. Lime rings mark births and pink crosses mark deaths.
 
 ```mermaid
@@ -287,7 +306,7 @@ flowchart LR
 | Reverse signal | Start with one vote at the selected output and sum weighted paths backward. This shows connectivity. Backprop error includes the target and activation derivatives. |
 | All connections / Selected cell | Draw every connection or focus on the selected cell's incoming wires. Selecting an input shows its receivers. |
 | Strongest paths / Layer skips | Highlight one strongest eligible path per receiver, up to 350 lines. The display limit never changes the math. |
-| Edit cells | In 2D, click a hidden site to plant or remove a cell. A starting density of zero gives a blank canvas. |
+| Edit neurons | In 2D, click a hidden site to draw or erase a neuron. A starting density of zero gives a blank canvas. |
 | Grow once · A / Prune once · P | Pause learning and apply one population change. Run with only Grow checked repeats without training. |
 | New network | Set seed, density, layers, radius, depth, budget, learning rate, batch and initialization. Turn off individual traits for uniform network settings. |
 | Save · S / Open · L | Download or open a network JSON. Save before replacing the experiment. |
@@ -345,7 +364,7 @@ flowchart TD
   Connect --> Draw
 ```
 
-In the browser console, `checkMemoryLearning()` checks sparse reads, projection gradients, frozen evaluation and independent inheritance. `await checkLearning()` checks wiring limits, numerical gradients across a skip, pruning immunity, surviving synapses, growth from three planted cells and signal checks. `await studyMNIST()` runs the 55 trials behind the table in separate networks. Timing varies with hardware and browser load.
+In the browser console, `checkMemoryLearning()` checks sparse reads, projection gradients, frozen evaluation and independent inheritance. `await checkLearning()` checks wiring limits, numerical gradients across a skip, pruning immunity, surviving synapses, growth from three drawn neurons and signal checks. `await studyMNIST()` runs the 55 trials behind the table in separate networks. Timing varies with hardware and browser load.
 
 ### Images and saved states
 
