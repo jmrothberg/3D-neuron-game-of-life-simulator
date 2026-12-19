@@ -1,4 +1,4 @@
-# NeuroSim · Neural Game of Life
+# NeuroSim · JMR’s Neural Game of Life
 
 **[Open the simulator](https://jmrothberg.github.io/3D-neuron-game-of-life-simulator/neurosim_web.html)** · [Read the single source file](neurosim_web.html)
 
@@ -16,9 +16,39 @@ There are **five layers**. The first holds the 784 pixels of a 28 × 28 image. T
 
 The six bars show **training accuracy during each pass**, measured as the network learns. The purple test score comes from one frozen network. Numbers below the handwritten digits are guesses. Orange indicates errors. After testing, click **Show mistakes only** or select any test digit to inspect its prediction.
 
-- **Every image** draws a forward pass per frame. **Slow** makes individual decisions easier to follow. **By batch** shows the final input from each batch on the network, with all 20 real guesses underneath.
-- **Pause demo** and **Step** let you advance one generation, image or phase transition. Choose **Backprop error** or **Weight change** during training. The latter shows the most recent training update. Testing produces no new updates.
-- **Click a neuron** to pause and see its neighbor count, inherited limits, current charge, error and incoming weights. **Genes** opens every dendrite. **All rules & settings** shows the current population’s gene ranges and learning settings.
+## Watch one image learn
+
+1. **Run MNIST demo** and wait for the first training image. At the default speed it plays one layer at a time. Teal dots carry signals toward the ten votes. Orange dots carry error back toward the pixels. Each receiving cell highlights its strongest contribution in the current direction. Learning uses all connected dendrites.
+2. **Move Speed left** to keep following every image layer by layer. The three leftmost positions give 3, 1.5 or 1 second per layer. Move right for individual images or all the way right for **By batch**. Batch view draws the final image on the network and shows all 20 guesses underneath. Speed changes the presentation only.
+3. **Pause trace** and use **‹ / ›** to move between layers. **End trace** returns to the ordinary view. **Trace signal** replays an image without applying another update. During the frozen test it only moves forward. Outside a trace, **Pause demo** and **Step** advance one generation, image or phase transition at a time.
+4. **Click a cell** in 2D or 3D, a vote under the digit or **Cell lesson**. This pauses the simulation. Start with a hidden cell to explore all four tabs. Close the lesson and use **Resume demo** to continue the guided run.
+
+### Follow the math inside a cell
+
+| Tab | Try it |
+|---|---|
+| **1 · Life** | Toggle a neighbor on a different plane. Conway’s count stays the same. JMR’s count changes. Compare the trial count to the cell’s inherited limits and look for protection from learning. Reset restores its real neighborhood. |
+| **2 · Forward** | Choose an incoming dendrite. Its source sends charge `x`. The receiving cell owns weight `w`. It adds `x × w` to the other inputs and the bias. A hidden cell scales a negative sum by its leak gene. The output scores become ten probabilities. |
+| **3 · Backprop** | Loss is `−ln(probability of the correct digit)`. Each output starts with `δ = probability − target`. The target is 1 for the correct digit and 0 elsewhere. A hidden cell adds the returning signals and multiplies by its activation slope to get its own δ. Expand **Why multiply?** for the chain rule. |
+| **4 · Weight** | Drag one weight and watch the browser recompute the loss on this image. The slope of the dashed line is the gradient at the original weight. Try a small step downhill. Expand the batch details to compare this experiment to the dendrite’s actual training history. |
+
+```mermaid
+flowchart LR
+  X["Source charge x"] -->|"x × w"| Z["Receiving cell · weighted sum z"]
+  Z -->|"activation"| N["Later cells and votes"]
+  N -->|"returning signals"| E["Local error δ = ∂loss / ∂z"]
+  E -->|"w × δ"| X
+  E -->|"x × δ"| W["Dendrite gradient"]
+  E -->|"δ"| B["Bias gradient"]
+```
+
+The two products answer different questions. **Weight × error** tells the source how much it contributed to the error. **Input × error** tells this dendrite how sensitive the loss is to its weight. A positive gradient suggests reducing that weight by a small amount. A negative gradient suggests increasing it.
+
+The lesson uses the weights that produced the displayed prediction, including on the last image before a batch update. The trial graph changes only temporary values. During testing, the Backprop tab can calculate hypothetical gradients for inspection. These never enter the training state or test score.
+
+### Explore the run
+
+- **Genes** opens every incoming weight. **All rules & settings** shows the population’s gene ranges and learning settings. **Weight change** shows the most recent training update.
 - **New seed** changes the starting cells, wiring, weights and shuffle. **Replay demo** reruns the same seed. **Explore network** keeps the cells and opens manual controls. **Return to my network** restores an experiment you interrupted in the same tab. Save a JSON copy before closing the tab.
 
 ### What counts as a test?
@@ -37,8 +67,8 @@ For offline use, download [the HTML file](https://raw.githubusercontent.com/jmro
 
 ### Follow one prediction by hand
 
-1. **Select the correct digit** under Prediction. The white ring marks its output cell. Teal lines are positive weights, orange lines negative. Select an input in the inspector to go one cell farther back.
-2. **Click Trace** to replay the forward signals and returning errors for that image. The animation shows one strongest contribution per receiving cell in each direction. It leaves the weights untouched.
+1. **Select the correct digit** under Prediction. The white ring marks its output cell. Teal lines are positive weights, orange lines negative. Close the cell lesson to see the inspector. Select an input there to go one cell farther back.
+2. **Click Trace signal** to replay the forward signals and returning errors for that image. The animation shows one strongest contribution per receiving cell in each direction. It leaves the weights untouched.
 3. **Press Step** for one batch, then **Train**. Watch the same validation image as learning proceeds. Choose **Weight change** to see where the last update was largest. Select **Genes** for individual weights, weighted inputs and changes.
 4. **Switch to 3D** and drag to orbit. Choose **Layer skips** to highlight longer dendrites. Use **Grow** for one generation or **Run growth** to watch the genetic rules alone. Lime rings mark births and pink crosses mark deaths.
 
