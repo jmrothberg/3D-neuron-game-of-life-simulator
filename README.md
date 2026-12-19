@@ -4,6 +4,19 @@
 
 **Press Run MNIST demo.** The browser creates a population with random dendrite weights, teaches it handwritten digits and then runs a separate test. Every prediction, birth, death and score comes from the current simulation.
 
+## Change images on the network you have
+
+**Choose Data in the top bar.** If your network is open in a tab without Data, use **Save** there first. Open the updated simulator in another tab, click **Open** and select your saved network JSON.
+
+1. Pick **MNIST 400 / 100** or **Fashion 400 / 100**, or choose the training and validation sources separately. **Load JSON** in a row loads images just for that row. **Split one JSON 80 / 20** fills both rows.
+2. Set **Start** and **Count**. Image numbers begin at 1. Example training range 1–350 uses Start 1 and Count 350. Validation 351–500 uses Start 351 and Count 150. Check the thumbnails.
+3. Choose **Apply to this network**. The simulator pauses and keeps your living cells, wiring, genes, biases, learned weights and Adam memory. **Train one batch** teaches those same cells. **Run** repeats the checked actions. Applying from the guided demo opens manual mode with only Train checked. Existing manual switches stay as you set them.
+4. To test without learning, check **Include test set**, choose a separate source or range and press **Apply & test**. Look under **Learning** for the score. Keep test data out of training. The panel checks overlapping rows in the same source. Different files can contain duplicates, and the simulator cannot tell which images a network saw in earlier experiments.
+
+Changing validation alone keeps your current training order, epoch and unfinished batch. Changing training restarts the image order and epoch count. If a batch is unfinished, the panel shows how many images have pending gradients that will be cleared. Completed updates stay. Changing either set starts a fresh score chart so measurements from different sets stay separate. The total images trained and update counts follow the network.
+
+**New network**, **Clean slate · Draw** and **Run MNIST demo** start new populations. Use **Data** to keep the current one.
+
 ## Grow and train at the same time
 
 1. Click **Clean slate · Draw**. Drag across three adjacent sites in a straight line, or press **Plant 3 in a row**. Start a drag on a living cell to erase. The row button plants in the middle hidden layer or the layer you enlarged. Try birth gene 3 first.
@@ -97,11 +110,11 @@ The guided run uses records 1–400 of the MNIST training file for learning. Onl
 
 The simulator compares the serialized cells immediately before and after the test, including source addresses, genes, weights, biases, optimizer state and learning statistics. Temporary activations can change while the network is frozen. A mismatch invalidates the displayed result. The demo uses 100 of the 10,000 test images. Repeated experiments reuse the same subset.
 
-Manual mode uses records 401–500 of the training file for **validation**. Those are the examples used in the configuration studies below. Their scores are separate from the guided test.
+By default, manual mode uses records 401–500 of the training file for **validation**. Those are the examples used in the configuration studies below. Their scores are separate from the guided test.
 
 ## Run your own experiment
 
-Choose **Manual controls** on the opening screen. **New network** lets you change the images, the size of the starting population and how far dendrites can reach. The demo starts at 8% density to make growth visible. The standard configuration uses 22% density. **The receiving cell owns every incoming weight.** Its genes govern which cells it can reach, how it learns, when it reproduces and how it responds to pruning.
+Choose **Manual controls** on the opening screen. **Data** changes the images for the current network. **New network** creates a new population and lets you choose its starting density and how far dendrites can reach. The demo starts at 8% density to make growth visible. The standard configuration uses 22% density. **The receiving cell owns every incoming weight.** Its genes govern which cells it can reach, how it learns, when it reproduces and how it responds to pruning.
 
 For offline use, download [the HTML file](https://raw.githubusercontent.com/jmrothberg/3D-neuron-game-of-life-simulator/main/neurosim_web.html) and open it in a current browser. It contains the JavaScript, the 2D and 3D renderer, the guide, both 500-image collections and the 100-image test subset. No installation, server or build step is needed.
 
@@ -232,9 +245,9 @@ In the browser console, `await checkLearning()` checks wiring limits, numerical 
 
 ### Images and saved states
 
-- **Open** accepts compact JSON with a `samples` array. Each sample has `c` with 784 row-major intensities in [0, 1] and `l` with a class from 0 through 9. The first 80% train and the remainder validate. Arrange the file so both splits represent all classes.
-- For a larger slice, the optional data helper supports `python3 mnist_to_neurosim_web_json.py --count 1500 -o mnist_training_web.json`. Opening the file uses the standard 80/20 split. To reproduce the extra check, open that file and run `studyReach()` in the console. It trains separate networks on samples 0–399, evaluates samples 500–1499, and can occupy the tab for several seconds.
-- **Save** stores cell genes, exact source addresses, weights, biases, optimizer moments, pruning statistics, selection rules, batch order, random streams and learning curves. Custom images are included. Large datasets produce larger saves.
+- **Open** accepts compact JSON with a `samples` array. Each sample has `c` with 784 row-major intensities in [0, 1] and `l` with a class from 0 through 9. Opening an image file brings up Data with an editable 80/20 split, or a validation preview for a single image. Load training, validation and optional test JSON separately using the buttons in Data.
+- For a larger slice, the optional data helper supports `python3 mnist_to_neurosim_web_json.py --count 1500 -o mnist_training_web.json`. Opening the file proposes the standard 80/20 split. To reproduce the extra check, open that file and run `studyReach()` in the console. It trains separate networks on samples 0–399, evaluates samples 500–1499, and can occupy the tab for several seconds.
+- **Save** stores cell genes, exact source addresses, weights, biases, optimizer moments, pruning statistics, selection rules, batch order, random streams and learning curves. The selected sources and ranges are saved. Built-in data is referenced by name. Imported files include all their images so you can adjust the ranges later. Large datasets produce larger saves.
 - Browser version 1 JSON imports live square-mask connections up to 11 × 11 and the ten class sites. Missing class cells are seeded. Inactive mask slots and extra final-plane cells are omitted. Output scoring uses softmax and learning statistics restart. Keep the original save for exact comparisons.
 - The [Python desktop simulator](neurosim_python/README.md) uses a separate pickle format. The browser opens JSON only.
 

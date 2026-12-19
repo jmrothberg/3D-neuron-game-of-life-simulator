@@ -321,6 +321,33 @@ aside {min-width:0}
 #pictureExample {border-top:1px solid var(--line);padding-top:8px}
 #lesson footer {border-top:1px solid var(--line)}
 #lesson select {width:100%}
+#dataButton {color:var(--aqua);border-color:#42796f}
+#dataPanel {width:736px;max-width:96vw;max-height:94vh;overflow:auto}
+#dataPanel p {margin:9px 0}
+#keepCells,#testReport {color:var(--aqua)}
+#activeData {display:block;width:100%;font-size:12px;text-align:left;padding:6px 8px;color:#b9dfe1;overflow-wrap:anywhere;margin:6px 0}
+body.guided #activeData {display:none}
+#presets {gap:6px;margin:12px 0}
+#dataRows section {margin:9px 0;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:#0a1622}
+#dataRows b {color:var(--ink)}
+#dataRows section:nth-child(2) b {color:#c5affd}
+#sampleTrain,#sampleValid,#sampleTest {display:flex;align-items:center;gap:5px}
+#dataRows canvas {width:30px;height:30px;image-rendering:pixelated}
+.dataFields {display:grid;grid-template-columns:minmax(110px,1fr) auto 86px 86px;align-items:end;gap:9px;margin-top:6px}
+.dataFields label {font-size:12px;color:var(--quiet);min-width:0}
+.dataFields input,.dataFields select {display:block;margin-top:3px;width:100%;min-width:0;padding:5px 8px}
+#dataRows small {margin-top:5px}
+#dataError {color:var(--gold)}
+#dataPanel footer {position:sticky;bottom:-24px;padding:10px 0;background:#122131;flex-wrap:wrap}
+@media(max-width:600px) {
+ #dataPanel {padding:12px}
+ #dataPanel footer {bottom:-12px}
+ .dataFields {grid-template-columns:minmax(0,1fr) 98px;gap:5px}
+ #dataRows section {padding:8px}
+ #dataRows canvas {width:24px;height:24px}
+ #dataPanel button {font-size:12px}
+ header nav {gap:3px}
+}
 </style>
 </head>
 <body class="guided">
@@ -334,7 +361,7 @@ aside {min-width:0}
       </svg>
       <h1>NeuroSim</h1><small>JMR’s Neural Game of Life</small>
     </div>
-    <nav><button class="flat" id="help">Guide</button><button class="flat" id="load">Open</button><button class="flat" id="save">Save</button>
+    <nav><button id="dataButton" title="Choose images for this network">Data</button><button class="flat" id="help">Guide</button><button class="flat" id="load">Open</button><button class="flat" id="save">Save</button>
       <button id="new">New network</button></nav>
     <input hidden type="file" accept=".json" id="file">
   </header>
@@ -481,6 +508,8 @@ aside {min-width:0}
           <div><small id="validationLabel">Validation</small><b class="violet" id="validation"></b></div>
           <div><small>Val. loss</small><b id="loss"></b></div>
         </div>
+        <button class="manualOnly" id="activeData" title="Change images without replacing cells"></button>
+        <small class="manualOnly" id="testReport"></small>
         <canvas id="curve" aria-label="Training and validation accuracy, from 0 to 100 percent"></canvas>
         <div id="progress"><div></div></div><small id="batch"></small>
       </section>
@@ -506,6 +535,22 @@ aside {min-width:0}
   </div>
   <div role="status" id="message"></div>
 </main>
+<dialog id="dataPanel" aria-labelledby="dataHeading">
+  <div class="row spread"><h2 id="dataHeading">Data for this network</h2><button data-close>Cancel</button></div>
+  <p id="keepCells"></p>
+  <div class="row" id="presets">
+    <small>Train / validate</small>
+    <button class="compact" id="digitsSplit">MNIST 400 / 100</button>
+    <button class="compact" id="fashionSplit">Fashion 400 / 100</button>
+    <button class="compact" id="fileSplit">Split one JSON 80 / 20</button>
+  </div>
+  <input hidden type="file" accept=".json,application/json" id="imageFile">
+  <div id="dataRows"></div>
+  <small>Start at image 1 or later. Use separate ranges from the same source. JSON images must be 28 × 28 with labels 0–9. Scores on previously trained images are not independent.</small>
+  <p id="dataNotice" role="status"></p>
+  <p id="dataError" role="alert"></p>
+  <footer><button id="applyTest">Apply &amp; test</button><button class="primary" id="applyData">Apply to this network</button></footer>
+</dialog>
 <dialog id="setup">
   <form id="settings">
     <h2>New network</h2>
@@ -582,6 +627,9 @@ aside {min-width:0}
   <p>The first training image plays layer by layer. Move <b>Speed</b> left to follow every image this way, or right to finish in batches. <b>Trace signal</b> replays the displayed image. Teal dots carry inputs forward. Orange dots send error back. Pause and use ‹ or › to step through the layers. The test runs forward only.</p>
   <p><b>Click any cell</b> in 2D or 3D to pause. Try Life to change its neighbors, Forward to see how it votes, Backprop to follow the math and Weight to explore the loss curve. These experiments leave the cells unchanged. Close and press Resume demo to continue.</p>
   <p>Genes lists every incoming weight. Choose Weight change for the last real update. Explore network opens the manual controls.</p>
+  <h3>Use new data with your current network</h3>
+  <p>Press <b>Data</b>. Pick a preset or choose sources and ranges separately for training and validation. Load your own image JSON in either row. Use <b>Apply to this network</b>, then <b>Train one batch</b> or <b>Run</b>. Cells, wiring and learned values stay in place. Applying during the guided run opens manual mode.</p>
+  <p>Changing validation alone keeps the training order and progress. Changing training starts a new image order and clears any unfinished batch. To score the current cells without teaching, include a separate test set and choose <b>Apply &amp; test</b>. Keep test images out of training.</p>
   <h3>Draw, grow and train</h3>
   <p>Choose <b>Clean slate · Draw</b>. Draw three cells in a straight line or press <b>Plant 3 in a row</b>. Start on a living cell to erase. <b>Edit cells</b> adds to the current network. <b>Fit cells</b> enlarges sparse layers together.</p>
   <p>Press <b>Grow + train now</b>. Watch the generation, image and update counts rise together. Or choose Grow, Train and Prune in any combination and press <b>Run</b>. You can change them while running. <b>Step</b> runs one round. The one-action buttons pause the run and do only that action.</p>
@@ -826,8 +874,7 @@ class Cell {
 class Tissue {
   constructor(settings, trainingImages, populate = true) {
     this.settings = {...settings};
-    this.trainingImages = trainingImages;
-    this.examples = trainingImages.slice(0, 48);
+    this.setTrainingImages(trainingImages);
     this.generation = 0;
     this.streams = ["life", "wiring", "weights", "biases", "order"];
     this.streams.forEach((key, i) => this[key] = new Random(settings.seed + i * 100003));
@@ -847,6 +894,11 @@ class Tissue {
       this.grid[site] = new Cell(site, genes, "output");
     }
     this.connect();
+  }
+
+  setTrainingImages(images) {
+    this.trainingImages = images;
+    this.examples = images.slice(0,48);
   }
 
   connect() {
@@ -1595,7 +1647,10 @@ function drawPopulationChanges(ctx) {
 
 
 const fashionLabels = ["T-shirt", "Trouser", "Pullover", "Dress", "Coat", "Sandal", "Shirt", "Sneaker", "Bag", "Ankle boot"];
-const className = digit => dataset === "Fashion" ? fashionLabels[digit] : digit;
+function className(digit) {
+  const source = !isGuided() && !shownUpdate ? dataSets.Valid.source : dataSets.Train.source;
+  return source.fashion ? fashionLabels[digit] : digit;
+}
 function message(text, error = false) {
   $("message").textContent = text;
   $("message").classList.toggle("error",error);
@@ -1779,6 +1834,7 @@ function learnNextImage() {
 
 function advanceBatch(rules = {...readRules(),cycleGrow:false,cyclePrune:false}) {
   clearPrunePreview();
+  $("testReport").textContent = "";
   let image, correct = 0, count = 0, loss = 0;
   $("digits").replaceChildren();
   $("stream").classList.add("batchVisible");
@@ -2109,13 +2165,319 @@ async function demo(name) {
   return samples;
 }
 
-function validateImages(samples) {
-  if (!Array.isArray(samples) || samples.length < 2 || samples.some(s =>
-    !Number.isInteger(s.label) || s.label < 0 || s.label > 9 ||
+function validateImages(samples,minimum = 2) {
+  if (!Array.isArray(samples) || samples.length < minimum || samples.some(s =>
+    !s || !Number.isInteger(s.label) || s.label < 0 || s.label > 9 ||
     !Array.isArray(s.pixels) || s.pixels.length !== AREA ||
     !s.pixels.every(v => Number.isFinite(v) && v >= 0 && v <= 1))) {
-    throw Error("Expected at least two labeled 28 × 28 images, each with values in [0, 1].");
+    throw Error("Expected labeled 28 × 28 images with values in [0, 1].");
   }
+}
+
+// A source contains the original images. A range selects rows without copying pixels.
+const builtins = new Map();
+const roles = ["Train","Valid","Test"];
+let dataSets, draftSets, choices, uploadRole;
+function range(source,first=1,count=source.samples.length) {
+  return {source,first,count};
+}
+function splitImages(source,test = range(builtins.get("MNIST-test"))) {
+  const split = Math.floor(source.samples.length*0.8);
+  return {
+    Train:range(source,1,split),
+    Valid:range(source,split+1,source.samples.length-split),
+    Test:test, useTest:!source.fashion
+  };
+}
+function sourceFor(name,images) {
+  return builtins.get(name) ?? {name:"Custom images",samples:images};
+}
+function imagesIn({source,first,count}) {
+  return source.samples.slice(first-1,first-1+count);
+}
+function describeSet({source,first,count}) {
+  return `${source.name} ${first}–${first+count-1}`;
+}
+function sameRange(a,b) {
+  return a.source===b.source && a.first===b.first && a.count===b.count;
+}
+function validateRanges(sets) {
+  for (const role of roles) {
+    const {source,first,count} = sets[role];
+    if (!source || !Number.isSafeInteger(first) || !Number.isSafeInteger(count) ||
+        first<1 || count<1 || first+count-1>source.samples.length) {
+      throw Error(`${role} needs a whole-number start and count within the available images.`);
+    }
+  }
+  for (const [left,right] of [["Train","Valid"],["Train","Test"],["Valid","Test"]]) {
+    if (right==="Test" && !sets.useTest) continue;
+    const a=sets[left], b=sets[right];
+    if (a.source===b.source && a.first<b.first+b.count && b.first<a.first+a.count) {
+      throw Error(`${left} and ${right} overlap. Choose separate ranges or different sources.`);
+    }
+  }
+}
+
+// Saves reference the built-ins by name, and include each imported file once.
+function saveDataSets(sets) {
+  const sources = [...new Set(roles.map(role=>sets[role].source))];
+  const saved = {useTest:sets.useTest,sources:sources.map(s=>s.id ?? {name:s.name,fashion:s.fashion,samples:s.samples})};
+  for (const role of roles) {
+    const {source,first,count} = sets[role];
+    saved[role] = {source:sources.indexOf(source),first,count};
+  }
+  return saved;
+}
+function readDataSets(saved) {
+  const sources = saved.sources.map(item=>{
+    if (typeof item==="string") {
+      requireValid(builtins.has(item));
+      return builtins.get(item);
+    }
+    validateImages(item.samples,1);
+    return {name:String(item.name),samples:item.samples,fashion:item.fashion===true};
+  });
+  const sets = {useTest:saved.useTest!==false};
+  for (const role of roles) {
+    const {source,first,count} = saved[role];
+    requireValid(Number.isInteger(source) && source>=0 && source<sources.length);
+    sets[role] = range(sources[source],first,count);
+  }
+  validateRanges(sets);
+  return sets;
+}
+
+function imageSource(data,fileName) {
+  if (!Array.isArray(data.samples)) throw Error("Select an image JSON. Use Open for a saved network.");
+  const samples = data.samples.map(s=>{
+    if (s.c) return {label:s.l,pixels:s.c};
+    if (s.pixels) return {label:s.label,pixels:s.pixels};
+    if (!Array.isArray(s.layerLast) || !Array.isArray(s.layer0)) throw Error("Missing image or label.");
+    const label = s.layerLast.slice(9,19).findIndex(row=>row[14]?.charge===1);
+    return {label,pixels:s.layer0.flat().map(pixel=>pixel.charge)};
+  });
+  validateImages(samples,1);
+  return {name:fileName,samples,fashion:/fashion/i.test(data.dataset || "")};
+}
+
+function openDataPanel(imported = null) {
+  showDialog("dataPanel");
+  choices = [...new Set([...builtins.values(),...roles.map(role=>dataSets[role].source)])];
+  draftSets = {...dataSets};
+  $("keepCells").textContent = `Keep ${tissue.hidden.length.toLocaleString()} hidden cells, ${tissue.links.toLocaleString()} dendrites, learned weights and biases. The network stays paused.`;
+  $("dataRows").inert = $("presets").inert = false;
+  $("dataRows").replaceChildren();
+  for (const role of roles) {
+    const title = {Train:"Training",Valid:"Validation",Test:"Test · read only"}[role];
+    const section = document.createElement("section");
+    section.innerHTML = `<div class="row spread"><b>${title}</b><div id="sample${role}"></div></div>
+      <div class="dataFields">
+        <label>Source<select id="source${role}" aria-label="${title} source"></select></label>
+        <button id="load${role}" aria-label="Import ${title} JSON">Load JSON</button>
+        <label>Start<input id="first${role}" type="number" min="1" step="1" required aria-label="${title} start"></label>
+        <label>Count<input id="count${role}" type="number" min="1" step="1" required aria-label="${title} count"></label>
+      </div><small id="range${role}"></small>`;
+    $("dataRows").append(section);
+    if (role==="Test") {
+      const label = document.createElement("label");
+      label.className = "check";
+      label.innerHTML = '<input id="useTest" type="checkbox"> Include test set';
+      section.firstElementChild.prepend(label);
+      section.querySelector("b").remove();
+      $("useTest").onchange = ()=>{
+        draftSets.useTest = $("useTest").checked;
+        if (!draftSets.useTest) draftSets.Test = range(builtins.get("MNIST-test"));
+        showRanges();
+      };
+    }
+    $("load"+role).onclick = ()=>pickImages(role);
+    $("source"+role).onchange = ()=>{
+      const source = choices[Number($("source"+role).value)];
+      draftSets[role] = range(source);
+      showRanges();
+    };
+    for (const field of ["first","count"]) {
+      $(field+role).oninput = event=>{
+        draftSets[role] = {...draftSets[role],[field]:event.target.valueAsNumber};
+        previewRanges();
+      };
+    }
+  }
+  if (imported) chooseImported(imported,imported.samples.length===1?"Valid":"Split");
+  else showRanges();
+}
+
+function showRanges() {
+  for (const role of roles) {
+    const {source,first,count} = draftSets[role];
+    const selector = $("source"+role);
+    if (role==="Test") {
+      $("useTest").checked = draftSets.useTest;
+      selector.closest(".dataFields").hidden = !draftSets.useTest;
+      $("sampleTest").hidden = $("rangeTest").hidden = !draftSets.useTest;
+    }
+    selector.replaceChildren();
+    choices.forEach((candidate,i)=>{
+      selector.add(new Option(candidate.name,String(i)));
+    });
+    selector.value = String(choices.indexOf(source));
+    $("first"+role).value = Number.isFinite(first) ? first : "";
+    $("count"+role).value = Number.isFinite(count) ? count : "";
+  }
+  previewRanges();
+}
+
+function previewRanges() {
+  for (const role of roles) {
+    const {source,first,count} = draftSets[role];
+    if (role==="Test" && !draftSets.useTest) continue;
+    const available = source.samples.length;
+    $("first"+role).max = $("count"+role).max = available;
+    const preview = $("sample"+role);
+    preview.replaceChildren();
+    const valid = Number.isInteger(first) && Number.isInteger(count) && first>=1 && count>=1 && first+count-1<=available;
+    $("range"+role).textContent = `${available.toLocaleString()} available` + (valid ? ` · using ${first}–${first+count-1}` : " · check range");
+    if (!valid) continue;
+    for (let i=0;i<Math.min(count,5);i++) {
+      const image = source.samples[first-1+i];
+      const canvas = document.createElement("canvas");
+      canvas.width = canvas.height = SIDE;
+      canvas.title = `Image ${first+i} · label ${image.label}`;
+      drawDigit(canvas,image);
+      preview.append(canvas);
+    }
+  }
+  const changed = !sameRange(dataSets.Train,draftSets.Train);
+  const pending = cursor%tissue.settings.batch;
+  const notes = [];
+  if (changed) {
+    notes.push("Training order and scores restart. Learned values stay.");
+    if (pending) notes.push(`This discards pending gradients from ${pending} images in the unfinished batch.`);
+  } else notes.push("Your training order and progress stay in place.");
+  if (isGuided()) notes.push("Applying opens manual controls with Train selected and growth off.");
+  if (roles.some(role=>(role!=="Test" || draftSets.useTest) && Boolean(draftSets[role].source.fashion)!==Boolean(draftSets.Train.source.fashion))) {
+    notes.push("Digit and clothing labels have different meanings. Check your evaluation sources.");
+  }
+  if (draftSets.Train.source.id==="MNIST-test") notes.push("These test images will become training examples.");
+  $("dataNotice").textContent = notes.join(" ");
+  $("dataError").textContent = "";
+  try { validateRanges(draftSets); }
+  catch (error) { $("dataError").textContent = error.message; }
+  $("applyTest").hidden = !draftSets.useTest;
+  $("applyData").disabled = $("applyTest").disabled = Boolean($("dataError").textContent);
+}
+
+function pickImages(role) {
+  uploadRole = role;
+  $("imageFile").click();
+}
+
+function chooseImported(source,role) {
+  const existing = choices.find(s=>s.samples.length===source.samples.length &&
+    s.samples.every((sample,i)=>sample.label===source.samples[i].label &&
+      sample.pixels.every((p,j)=>p===source.samples[i].pixels[j])));
+  if (!existing) {
+    const base = source.name;
+    let serial = 2;
+    while (choices.some(s=>s.name===source.name)) source.name = base + " (" + (serial++) + ")";
+    choices.push(source);
+  }
+  source = existing ?? source;
+  if (role==="Split") {
+    if (source.samples.length<2) throw Error("Splitting needs at least two images. Load a single image under Validation or Test.");
+    const useTest = draftSets.useTest && !source.fashion;
+    draftSets = {...splitImages(source,draftSets.Test),useTest};
+  } else draftSets[role] = range(source);
+  showRanges();
+}
+
+function applyDataSets(testNow) {
+  validateRanges(draftSets);
+  const changed = !sameRange(dataSets.Train,draftSets.Train);
+  const newValidation = !sameRange(dataSets.Valid,draftSets.Valid);
+  $("dataPanel").close();
+  if (editing) editCells(false);
+  if (isGuided()) {
+    setGuidedView(false);
+    $("cycleTrain").checked = true;
+    $("cycleGrow").checked = $("cyclePrune").checked = false;
+    showRunOptions();
+    changeSpeed();
+  }
+  if (changed) {
+    // Start a new image order. Never apply old, unfinished gradients to the new set.
+    if (cursor%tissue.settings.batch) {
+      for (const cell of tissue.cells) {
+        cell.bias.gradient = 0;
+        for (const d of cell.dendrites) d.gradient = 0;
+      }
+    }
+    training = imagesIn(draftSets.Train);
+    tissue.setTrainingImages(training);
+    dataset = draftSets.Train.source.id ?? "Custom";
+    cursor = epoch = cycleBatches = 0;
+    sequence = [];
+    lastBatchImage = null;
+    trainingEvent = "";
+    $("digits").replaceChildren();
+    $("stream").classList.remove("batchVisible");
+    clearPrunePreview();
+  }
+  if (newValidation) {
+    validation = imagesIn(draftSets.Valid);
+    sampleIndex = 0;
+  }
+  dataSets = draftSets;
+  if (changed || newValidation) history = [];
+  if (!history.length) measure();
+  if (changed) $("watch").value = "train";
+  else if (newValidation) $("watch").value = "validation";
+  $("testReport").textContent = "";
+  if (testNow && dataSets.useTest) {
+    const samples = imagesIn(dataSets.Test);
+    const result = tissue.evaluate(samples);
+    $("testReport").textContent = `Read-only test · ${describeSet(dataSets.Test)} · ${Math.round(result.accuracy*samples.length)}/${samples.length} correct · loss ${result.loss.toFixed(3)}`;
+  }
+  refresh();
+  $("demoTitle").textContent = "Data applied to your network";
+  $("demoHint").textContent = "Train one batch updates your existing cells. Run repeats the checked actions. Data changes the images again.";
+  message("Kept the cells, dendrites, weights, biases and optimizer state.");
+}
+
+function connectData() {
+  $("dataButton").onclick = $("activeData").onclick = ()=>openDataPanel();
+  $("dataPanel").onclose = ()=>{
+    if (!$("dataPanel").open) choices = draftSets = null;
+  };
+  $("applyData").onclick = ()=>applyDataSets(false);
+  $("applyTest").onclick = ()=>applyDataSets(true);
+  for (const [button,name] of [["digitsSplit","MNIST"],["fashionSplit","Fashion"]]) {
+    $(button).onclick = ()=>{
+      draftSets = splitImages(builtins.get(name));
+      showRanges();
+    };
+  }
+  $("fileSplit").onclick = ()=>pickImages("Split");
+  $("imageFile").onchange = async event=>{
+    const file = event.target.files[0];
+    event.target.value = "";
+    if (!file) return;
+    const request = choices, role = uploadRole;
+    $("dataRows").inert = $("presets").inert = true;
+    $("dataError").textContent = "Reading images…";
+    $("applyData").disabled = $("applyTest").disabled = true;
+    try {
+      const source = imageSource(JSON.parse(await file.text()),file.name);
+      if ($("dataPanel").open && choices===request) chooseImported(source,role);
+    } catch (error) {
+      if (choices===request) {
+        previewRanges();
+        $("dataError").textContent = "Could not load images. "+error.message;
+      }
+    } finally {
+      if (choices===request) $("dataRows").inert = $("presets").inert = false;
+    }
+  };
 }
 
 function snapshotNetwork() {
@@ -2127,7 +2489,7 @@ function snapshotNetwork() {
   const streams = Object.fromEntries(tissue.streams.map(key => [key,tissue[key].state]));
   const save = {version:2, settings:tissue.settings, generation:tissue.generation, streams, cells,
     dataset, sampleIndex, sequence, cursor, epoch, history, rules:readRules(), selected:selected.site};
-  if (dataset === "Custom") save.images = training.concat(validation);
+  save.dataSets = saveDataSets(dataSets);
   return save;
 }
 
@@ -2245,14 +2607,18 @@ function importSquareNetwork(saved, images) {
   return network;
 }
 
-function begin(name, samples, settings, saved = null, guided = false) {
-  validateImages(samples);
-  const split = Math.floor(samples.length * 0.8);
-  const lessons = samples.slice(0,split);
+function begin(name, samples, settings, saved = null, guided = false, sets = null) {
+  if (!sets) {
+    validateImages(samples);
+    sets = splitImages(sourceFor(name,samples));
+  }
+  validateRanges(sets);
+  const lessons = imagesIn(sets.Train);
+  const split = lessons.length;
   let network;
   if (saved?.version === 2) {
     requireValid(Number.isInteger(saved.cursor) && saved.cursor >= 0 && saved.cursor < split &&
-      Number.isInteger(saved.sampleIndex) && saved.sampleIndex >= 0 && saved.sampleIndex < samples.length - split &&
+      Number.isInteger(saved.sampleIndex) && saved.sampleIndex >= 0 && saved.sampleIndex < sets.Valid.count &&
       Number.isInteger(saved.epoch) && saved.epoch >= 0 && Array.isArray(saved.history) &&
       saved.history.every(row => [row.train,row.trainLoss,row.validation,row.loss,row.epoch].every(Number.isFinite)));
     if (saved.cursor) requireValid(saved.sequence.length === split && new Set(saved.sequence).size === split &&
@@ -2265,9 +2631,11 @@ function begin(name, samples, settings, saved = null, guided = false) {
   deaths = [];
   if (tissue) setRunning(false);
   if (!guided) setGuidedView(false);
-  dataset = name;
+  dataSets = sets;
+  dataset = sets.Train.source.id ?? "Custom";
   training = lessons;
-  validation = samples.slice(split);
+  validation = imagesIn(sets.Valid);
+  $("testReport").textContent = "";
   tissue = network;
   epoch = cursor = sampleIndex = 0;
   sequence = [];
@@ -2306,12 +2674,11 @@ function begin(name, samples, settings, saved = null, guided = false) {
 async function openFile(file) {
   const data = JSON.parse(await file.text());
   if (Array.isArray(data.samples)) {
-    const samples = data.samples.map(s => {
-      if (s.c) return {label:s.l,pixels:s.c};
-      const label = s.layerLast.slice(9,19).findIndex(row => row[14]?.charge === 1);
-      return {label, pixels:s.layer0.flat().map(pixel => pixel.charge)};
-    });
-    begin("Custom",samples,tissue.settings);
+    openDataPanel(imageSource(data,file.name));
+    return;
+  }
+  if (data.version===2 && data.dataSets) {
+    begin(data.dataset,null,data.settings,data,false,readDataSets(data.dataSets));
     return;
   }
   requireValid(data.version === 1 || data.version === 2);
@@ -2328,9 +2695,8 @@ function fillSettings(settings) {
     else fields[key].value = settings[key];
   }
   const selector = fields.dataset;
-  if (dataset === "Custom" && selector.options.length === 2) selector.add(new Option("Custom"));
-  if (dataset !== "Custom" && selector.options.length === 3) selector.remove(2);
-  selector.value = dataset;
+  if (selector.options.length===2) selector.add(new Option("Keep current data","Current"));
+  selector.value = "Current";
 }
 
 function showDialog(id) {
@@ -2376,10 +2742,10 @@ function showManualControls() {
 }
 
 function restoreExperiment() {
-  const {network,images,volume,mode,paths,metric,cameraPosition,pace,fit} = previousExperiment;
+  const {network,sets,volume,mode,paths,metric,cameraPosition,pace,fit} = previousExperiment;
   previousExperiment = null;
   $("returnNetwork").hidden = true;
-  begin(network.dataset,images,network.settings,network);
+  begin(network.dataset,null,network.settings,network,false,sets);
   $("mode").value = mode;
   $("paths").value = paths;
   $("metric").textContent = metric;
@@ -3344,7 +3710,7 @@ function plotLoss(losses,gradient,weight,change,loss) {
 // Keep a manual drawing available when switching to another experiment.
 function rememberExperiment() {
   previousExperiment = {
-    network:snapshotNetwork(), images:training.concat(validation), volume:in3D,
+    network:snapshotNetwork(), sets:dataSets, volume:in3D,
     mode:$("mode").value, paths:$("paths").value, metric:$("metric").textContent,
     cameraPosition:{...camera},pace:$("pace").value,fit:$("fitCells").getAttribute("aria-pressed")
   };
@@ -3356,7 +3722,7 @@ function startPlanting() {
   setRunning(false);
   const rules = readRules();
   if (!isGuided() || !previousExperiment) rememberExperiment();
-  begin(dataset,training.concat(validation),{...tissue.settings,density:0});
+  begin(dataset,null,{...tissue.settings,density:0},null,false,dataSets);
   restoreRules({...rules,cycleTrain:false,cycleGrow:true,cyclePrune:false,plantBirth:3,
     interval:1,cycleBatches:0,autoGrow:false,autoPrune:false});
   showRunState();
@@ -3477,6 +3843,7 @@ function capturePopulation() {
 }
 
 function reportPopulation(before,description,removed = []) {
+  $("testReport").textContent = "";
   lastBatchImage = null;
   prunedCells = new Set(removed);
   clearPrunePreview();
@@ -3501,8 +3868,9 @@ function showActivity() {
   const hint = !tissue.hidden.length ? "Empty layers · plant a row or draw cells in 2D." :
     !tissue.outputs.some(c=>c.dendrites.length) ? "No output wires yet. Grow nearer the output layer." :
     $("paths").value==="new" ? "New wiring shows the strongest new dendrite per receiver." : "";
+  $("activeData").textContent = "Train · " + describeSet(dataSets.Train) + "   /   Validate · " + describeSet(dataSets.Valid);
   const updates = tissue.outputs[0].bias.steps;
-  const seen = epoch*training.length + cursor;
+  const seen = tissue.outputs[0].lessons;
   $("stepTotals").textContent = `Gen ${tissue.generation}  ·  ${seen.toLocaleString()} images trained  ·  ${updates.toLocaleString()} updates`;
   const untilLife = Number($("interval").value)-cycleBatches;
   const remaining = $("cycleTrain").checked && ($("cycleGrow").checked || $("cyclePrune").checked)
@@ -3733,8 +4101,8 @@ function connectControls() {
     settings.autonomous = fields.autonomous.checked;
     const name = fields.dataset.value;
     $("setup").close();
-    const samples = name === "Custom" ? training.concat(validation) : await demo(name);
-    begin(name,samples,settings);
+    if (name==="Current") begin(dataset,null,settings,null,false,dataSets);
+    else begin(name,builtins.get(name).samples,settings);
   };
   $("save").onclick = saveNetwork;
   $("load").onclick = () => { pauseDemo(); setRunning(false); $("file").click(); };
@@ -3780,7 +4148,11 @@ async function main() {
   digitSamples = await demo("MNIST");
   testImages = await demo("MNIST-test");
   validateImages(testImages);
+  builtins.set("MNIST",{id:"MNIST",name:"MNIST",samples:digitSamples});
+  builtins.set("Fashion",{id:"Fashion",name:"Fashion",fashion:true,samples:await demo("Fashion")});
+  builtins.set("MNIST-test",{id:"MNIST-test",name:"MNIST test",samples:testImages});
   connectControls();
+  connectData();
   prepareDemo();
   $("runDemo").disabled = false;
   connectCamera();
