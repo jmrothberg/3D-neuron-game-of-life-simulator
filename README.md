@@ -2,25 +2,38 @@
 
 **[Open the simulator](https://jmrothberg.github.io/3D-neuron-game-of-life-simulator/neurosim_web.html)** · [Read the single source file](neurosim_web.html)
 
-**First time here? Press Run MNIST demo.** It grows and trains a small network in about 25 seconds. No setup is needed. MNIST is a collection of handwritten digits.
+**Press Run MNIST demo.** The browser creates a population with random dendrite weights, teaches it handwritten digits and then runs a separate test. Every prediction, birth, death and score comes from the current simulation.
 
-## Watch the demo
+## What am I looking at?
 
-| What happens | What to watch |
+There are **five layers**. The first holds the 784 pixels of a 28 × 28 image. The next three contain growing neurons. The last has ten output cells, one per digit. The numbers beside L1, L2 and L3 count the living cells on each plane. The white ring follows the winning output until you select a cell.
+
+| Stage | What happens on screen |
 |---|---|
-| **1 · Grow** | Find the handwritten 2. The network starts with 194 hidden neurons. Green rings show births and pink crosses show deaths. |
-| **2 · Learn while growing** | Follow the guess for that same 2. The network trains on 400 other images, growing again after each of its first three passes. |
-| **3 · Improve the predictions** | For three more passes, the cells adjust their own weights while the population stays fixed. The purple validation score counts correct guesses on 100 digits held out of training. |
+| **1 · Grow** | Three generations run before training. Green rings show births and pink crosses show deaths. The log gives counts and examples of the neighbor rules that fired. The preview digit stays fixed during growth. |
+| **2 · Train** | Each pass shuffles the same 400 training images. The diagram shows the actual input, activations and prediction. Each guess is scored before learning from that image. After every 20 images the cells update their own dendrites and biases. Growth runs again after passes 1, 2 and 3. |
+| **3 · Test** | After six passes and 120 batch updates the network freezes. It classifies 100 images from the separate MNIST test file, one at a time. The test percentage starts blank and uses only the examples scored so far. |
 
-**Pause demo** freezes the run. **Resume demo** continues from the same place. The demo stops automatically and compares the first guess and score with the final ones. In the reference run the guess changed from 7 to 2, the population reached 739 hidden neurons and the score rose from 14 to 86 correct out of 100. The simulator calculates those numbers live.
+The six bars show **training accuracy during each pass**, measured as the network learns. The purple test score comes from one frozen network. Numbers below the handwritten digits are guesses. Orange indicates errors. After testing, click **Show mistakes only** or select any test digit to inspect its prediction.
 
-**Explore network** keeps the cells you just watched. Click a digit below Prediction and then **Trace** to see which cells contributed. **Replay demo** starts from the same seed. If you launched the demo while working on a network, **Return to my network** restores that experiment within the current tab. Use **Save** to keep a copy after closing the tab.
+- **Every image** draws a forward pass per frame. **Slow** makes individual decisions easier to follow. **By batch** shows the final input from each batch on the network, with all 20 real guesses underneath.
+- **Pause demo** and **Step** let you advance one generation, image or phase transition. Choose **Backprop error** or **Weight change** during training. The latter shows the most recent training update. Testing produces no new updates.
+- **Click a neuron** to pause and see its neighbor count, inherited limits, current charge, error and incoming weights. **Genes** opens every dendrite. **All rules & settings** shows the current population’s gene ranges and learning settings.
+- **New seed** changes the starting cells, wiring, weights and shuffle. **Replay demo** reruns the same seed. **Explore network** keeps the cells and opens manual controls. **Return to my network** restores an experiment you interrupted in the same tab. Save a JSON copy before closing the tab.
+
+### What counts as a test?
+
+The guided run uses records 1–400 of the MNIST training file for learning. Only after all updates does it classify records 1–100 of the separate MNIST test file. The test images and labels are embedded from the [MNIST test image archive](https://storage.googleapis.com/cvdf-datasets/mnist/t10k-images-idx3-ubyte.gz) and [label archive](https://storage.googleapis.com/cvdf-datasets/mnist/t10k-labels-idx1-ubyte.gz). The test label is used to score the prediction after calculating the ten votes.
+
+The simulator compares the serialized cells immediately before and after the test, including source addresses, genes, weights, biases, optimizer state and learning statistics. Temporary activations can change while the network is frozen. A mismatch invalidates the displayed result. The demo uses 100 of the 10,000 test images. Repeated experiments reuse the same subset.
+
+Manual mode uses records 401–500 of the training file for **validation**. Those are the examples used in the configuration studies below. Their scores are separate from the guided test.
 
 ## Run your own experiment
 
 Choose **Manual controls** on the opening screen. **New network** lets you change the images, the size of the starting population and how far dendrites can reach. The demo starts at 8% density to make growth visible. The standard configuration uses 22% density. **The receiving cell owns every incoming weight.** Its genes govern which cells it can reach, how it learns, when it reproduces and how it responds to pruning.
 
-For offline use, download [the HTML file](https://raw.githubusercontent.com/jmrothberg/3D-neuron-game-of-life-simulator/main/neurosim_web.html) and open it in a current browser. It contains the JavaScript, the 2D and 3D renderer, the guide and both 500-image demos. No installation, server or build step is needed.
+For offline use, download [the HTML file](https://raw.githubusercontent.com/jmrothberg/3D-neuron-game-of-life-simulator/main/neurosim_web.html) and open it in a current browser. It contains the JavaScript, the 2D and 3D renderer, the guide, both 500-image collections and the 100-image test subset. No installation, server or build step is needed.
 
 ### Follow one prediction by hand
 
@@ -121,19 +134,24 @@ With **growth every epoch**, validation averaged 84.0% and the final networks av
 
 ## Read and check the program
 
-Open `neurosim_web.html` in a text editor. Start at `prepareDemo` for the initial settings and `advanceDemo` for the three stages. Search for these names to follow the main operations. The two compressed data blocks are at the very end.
+Open `neurosim_web.html` in a text editor. Start at `prepareDemo` for the initial settings and `advanceDemo` for the three stages. Search for these names to follow the main operations. The three compressed data blocks are at the very end.
 
 ```mermaid
 flowchart TD
   Start["main → begin"] --> Frame["frame"]
-  Frame --> Batch["advanceBatch → Tissue.trainBatch"]
+  Frame --> Demo["advanceDemo"]
+  Demo --> Batch["trainOnScreen → learnNextImage"]
+  Frame --> Manual["Manual · advanceBatch → learnNextImage"]
+  Manual --> Predict
+  Demo --> Test["testOneImage → predict only"]
+  Test --> Draw
   Batch --> Predict["predict → Cell.fire"]
   Predict --> Error["propagateError → Cell.sendError"]
   Error --> Update["Cell.learn → Cell.adjust"]
   Frame --> Life["changePopulation"]
   Life --> Grow["Tissue.prune / Tissue.grow"]
   Grow --> Connect["Tissue.connect → Cell.growDendrites"]
-  Update --> Draw["refresh → drawScene"]
+  Update --> Draw["displayImage or refresh → drawScene"]
   Connect --> Draw
 ```
 
