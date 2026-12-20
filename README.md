@@ -23,23 +23,29 @@ The demos start with random weights. Both check that testing left the learned st
 
 ## Explore while the network runs
 
-- **Prediction** shows the answer, the guess and the votes. Teal marks the answer. Orange marks a wrong guess.
-- **Protein** follows the gold ring. Tap a neuron and pick a protein, then tap a bead to follow one site. Compare its state before and after a learning update. Choose **Explain this neuron** to follow its error.
-- **Births** shows a child, both parents and the donor of copied proteins. Pick a gene to see where its allele came from. A star marks a mutation draw or an edit.
-- **2D** separates the layers. **3D** lets you drag to orbit. Choose **All connections** to draw every wire. Use **Wiring** to find any cell by layer and address, including a cell behind another one.
-- **Speed** slows the run. The three leftmost settings show signals layer by layer. **Trace signal** pauses for one replay. Use the arrows to move one layer at a time.
+The controls above the network set **Speed** or **Trace signal**. The three slowest speeds show one layer at a time. **Trace signal** pauses for one replay.
 
-Open **Guide**, **Data**, **New network**, the rules or a lesson without stopping the run. The panel sits beside the network, or underneath it on a phone. Use **Close** or Escape to go back. Applying changes, starting a new experiment and pausing to preview a pruning decision are separate actions.
+The side panel stays beside the network, or below it on a phone. Pick a view at the top whenever you want to switch.
+
+| View | What you can do |
+|---|---|
+| **Prediction** | Compare the answer with the network’s prediction. Choose **How does the error travel back?** to follow one mistake. |
+| **Neuron** | Tap a hidden neuron. A gold ring follows it. Choose **Live protein** to watch a site change, **Genes** to see which gene makes each protein, or **Wires** to trace its connections. |
+| **Births** | Pick a child and see which parent gave it each gene and which protein states it copied. A star marks a mutation or an edit. |
+
+**2D** separates the layers. **3D** lets you drag to rotate them. Choose **All connections** to draw every wire. To find a neuron behind another one, use **Neuron → Wires** and select its layer and address.
+
+**Guide**, **Data**, **New network** and the rules use the same space. Choose **Prediction**, **Neuron** or **Births** to switch back. Looking around keeps training running. Applying a new dataset, starting a network and previewing a prune are separate actions.
+
+To try the growth rules, choose **Growth & pruning → Try changing the neighbors**. In the MNIST demo, open **Demo rules** instead. Change the neighbors in the picture and see whether the neuron would survive. The experiment leaves the real network alone.
 
 ## Follow one mistake
 
-Press **Follow the error**, or tap a neuron in the Prediction view. The lesson keeps one real example still while the network continues. The lesson and the live scene can show different guesses. Tap another neuron to take a new snapshot.
+Choose **Prediction → How does the error travel back?** or tap a hidden neuron and choose **How it learns**. The panel holds one real example still while the network continues. Choose **Prediction** to see the live result again.
 
-1. **Growth** lets you change a pretend neighborhood and see which counts allow survival.
-2. **Signal** shows one incoming signal multiplied by the weight on the receiving neuron’s dendrite. The neuron adds the other signals and its bias.
-3. **Error** starts at a vote. If the right answer gets 60%, the error for that output is `0.60 − 1 = −0.40`. The negative sign says raising this score a little will help. Follow the orange wire back to the selected neuron.
-4. **Slope** shows how a small weight change affects loss, the penalty for a bad guess. Open the apple picture and switch between boxes of apples and the actual neuron.
-5. **Weight** lets you slide one weight and measure the loss again without editing the network. **Wires** follows a different connection. **Genes** shows what the neuron inherited.
+1. **Signal** shows one incoming signal multiplied by the weight on the receiving neuron’s dendrite. The neuron adds the other signals and its bias.
+2. **Error** starts at a vote. If the right answer gets 60%, the error for that output is `0.60 − 1 = −0.40`. The negative sign says raising this score a little will help. Follow the orange wire back. **Slope** shows how much a small weight change could affect the loss, the cost of a mistake. Try the chain rule picture with apples.
+3. **Weight** lets you move one weight and measure the loss again without editing the network.
 
 ```mermaid
 flowchart LR
@@ -82,7 +88,7 @@ Choose **Growth & pruning → Pause & preview**. Purple squares mark exactly whi
 
 ## Genes and proteins
 
-Use **Guide → Genes, proteins and memory** to compare chromosomes. On a neuron choose **Genes → All genes** for its actual chromosome, or **Gene → Protein** to inspect changing sites. The biological terms describe a computer model.
+Use **Guide → Genes, proteins and memory** to compare chromosomes. Choose **Neuron → Genes → All genes** for its actual chromosome, or **Gene → Protein** to inspect changing sites. Pick one row, then choose **Live protein** to watch that same protein learn. The biological terms describe a computer model.
 
 Each gene produces **one simulated protein per neuron**. The allele sets a starting property. Rule proteins control local decisions such as birth, wiring and survival. Learning proteins have sites that change through training. Those changes model **post-translational modification**. A gene mutation changes the instructions for making a protein. Modifying a site changes what the current protein does.
 
@@ -90,7 +96,7 @@ For example, one Binding protein has 65 sites. When the A site goes from 0% to 2
 
 ```mermaid
 flowchart LR
-  G["bindingGene<br/>allele sets response speed"] --> P["One Binding protein"]
+  G["Binding gene<br/>allele sets response speed"] --> P["One Binding protein"]
   P --> A["A site · 25% bound"]
   P --> B["B site · 0% bound"]
   A --> V["A signal × 1.25"]
@@ -122,12 +128,12 @@ flowchart LR
 
 | Gene | Protein | What a site remembers |
 |---|---|---|
-| `weightGene` | Dendrite | One site for each incoming wire stores its weight and learning history in the receiving neuron. |
-| `biasGene` | Bias | A single site stores the resting offset and its learning history. |
-| `bindingGene` | Binding | Each character site stores a bound fraction. Exposure adjusts it toward that character’s share. |
-| `valueGene` | Value | A learned signal for each character. |
-| `queryGene` | Query | The newest character’s site supplies the query. |
-| `keyGene` | Key | Each remembered character’s site supplies the key that matches the query. |
+| Weight gene | Dendrite | One site for each incoming wire stores its weight and learning history in the receiving neuron. |
+| Bias gene | Bias | A single site stores the resting offset and its learning history. |
+| Binding gene | Binding | Each character site stores a bound fraction. Exposure adjusts it toward that character’s share. |
+| Value gene | Value | A learned signal for each character. |
+| Query gene | Query | The newest character’s site supplies the query. |
+| Key gene | Key | Each remembered character’s site supplies the key that matches the query. |
 
 **Inspect the state.** Each row links a gene and its allele to one learning protein. Bars show relative site magnitudes within that protein. Purple shows binding. Teal and orange show positive and negative values. Click the row to see the numbers. **All genes** shows the chromosomes and a list of rule genes with their protein products. A child can inherit a Fast gene and a protein made with a Slow allele. The protein keeps its original responsiveness.
 

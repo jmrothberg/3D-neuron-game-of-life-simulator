@@ -82,18 +82,18 @@ aside section {padding:16px 18px}
 #progress {height:3px; background:#253749; margin-top:10px}
 #progress div {height:100%; background:var(--aqua)}
 #message {margin:12px 2px 0; font-size:13px; color:#acc2d3}
-dialog { border:1px solid #3c5268; border-radius:16px; background:#122131; color:var(--ink)}
+.sideView { border:1px solid #3c5268; border-radius:16px; background:#122131; color:var(--ink)}
 
-dialog h2 {font-size:21px}
-dialog p,dialog h3 {margin:14px 0 6px}
-dialog p {color:#c1d2e0}
-dialog h3 {font-size:15px; color:var(--aqua)}
+.sideView h2 {font-size:21px}
+.sideView p,.sideView h3 {margin:14px 0 6px}
+.sideView p {color:#c1d2e0}
+.sideView h3 {font-size:15px; color:var(--aqua)}
 form .fields {display:grid; grid-template-columns:1fr 1fr; gap:12px; margin:16px 0}
 .fields input,.fields select {display:block; width:100%; margin-top:4px}
 label {color:#cee0ec; font-size:13px}
 input[type=checkbox] {min-height:0; accent-color:var(--aqua)}
 .check {display:block; margin:10px 0}
-dialog footer {display:flex; justify-content:end; margin-top:18px; gap:10px}
+.sideView footer {display:flex; justify-content:end; margin-top:18px; gap:10px}
 #traitTable table {width:100%;border-collapse:collapse;font-size:12px;text-align:left}
 #traitTable td,#traitTable th {padding:6px 3px;border-bottom:1px solid var(--line)}
 #traitTable th {color:var(--aqua)}
@@ -448,7 +448,7 @@ body:has(#drawingTools:not([hidden])) .viewport {min-height:clamp(325px,100vh - 
 .proteinMap button {display:grid;grid-template-columns:minmax(94px,1fr) 23px 39px minmax(125px,1.45fr);text-align:left;align-items:center;gap:4px;padding:5px 9px;line-height:1.25}
 .proteinMap b {font-size:14px}
 .proteinMap small {font-size:12px;display:block;color:#c4d8e7;font-weight:400}
-.proteinMap .coding b {color:var(--aqua);font:600 13px ui-monospace,monospace}
+.proteinMap .coding b {color:var(--aqua);font:600 13px system-ui}
 .proteinMap svg {width:37px;height:32px}
 .proteinMap .makes {color:#c4a6ff;font-size:20px}
 .proteinMap .different,.different {color:var(--gold)}
@@ -463,7 +463,8 @@ body:has(#drawingTools:not([hidden])) :is(#learningEvent,#events,#runReadout) {d
  .proteinMap b {font-size:13px}
  .proteinMap .coding b {font-size:12px}
 }
-.proteinMap button:has(.sites) {grid-template-columns:minmax(90px,1fr) 20px 35px minmax(98px,1.3fr) 19%}
+.proteinMap button:has(.sites) {grid-template-columns:minmax(0,1fr) 15px 28px minmax(0,1.15fr) 14%;padding:5px;gap:2px}
+.proteinMap button:has(.sites) svg:not(.sites) {width:26px}
 .proteinMap .sites,.proteinInfo .sites {display:block;width:100%;height:26px;margin:2px 0}
 #findChild {margin:4px 0}
 @media(max-width:1100px) {
@@ -479,13 +480,11 @@ body:has(#drawingTools:not([hidden])) :is(#learningEvent,#events,#runReadout) {d
 #cycle {flex-wrap:wrap}
 
 #neuronWatch {min-width:0;padding:12px;line-height:1.35}
-#neuronWatch nav,.watchChoices,.parents {display:grid;grid-template-columns:1fr 1fr;gap:6px}
-#neuronWatch nav {margin-bottom:10px}
+.watchChoices,.parents {display:grid;grid-template-columns:1fr 1fr;gap:6px}
 #neuronWatch button,#neuronWatch select {font-size:13px;min-height:31px;padding:4px 7px;min-width:0}
 #neuronWatch select {width:100%;margin:6px 0}
-#neuronWatch nav button {font-weight:600}
-#neuronWatch #birthTab[aria-pressed=true] {color:#d4c7ff;background:#372b51;border-color:#bba3fc}
-#neuronWatch #birthTab.fresh {border-color:#a6ef73;color:#baff96}
+#viewTabs #birthTab[aria-pressed=true] {color:#d4c7ff;background:#372b51;border-color:#bba3fc}
+#viewTabs #birthTab.fresh {border-color:#a6ef73;color:#baff96}
 #neuronWatch small {font-size:12px;line-height:1.35;color:#b2c7da}
 #neuronWatch #liveRecipe {color:#ccbcff}
 #neuronWatch #liveName {color:var(--gold)}
@@ -518,7 +517,6 @@ body:has(#drawingTools:not([hidden])) :is(#learningEvent,#events,#runReadout) {d
 #family .readout {background:#0a1622;padding:7px;border-radius:6px;margin-top:6px;font-size:13px}
 #watchChild {width:100%;margin-top:9px}
 #neuronWatch:has(#birthPanel:not([hidden])) {max-height:80vh;overflow:auto}
-body:has(#drawingTools:not([hidden])) #neuronWatch {display:none}
 @media(max-width:850px) {
  #neuronWatch:has(#birthPanel:not([hidden])) {max-height:none}
 }
@@ -584,31 +582,42 @@ body.transformerDemo #runDemo,body:has(#drawingTools:not([hidden])) :is(#shakesp
 }
 
 /* The stage and its companion panel always occupy separate space. */
-#sidebar:has(dialog[open]) > :not(dialog) {display:none}
-#sidebar dialog[open] {
+#panelNav {position:sticky;top:4px;z-index:6;flex:none;padding:4px;background:#102030;border:1px solid #30485c;border-radius:12px}
+#panelNav nav {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
+#panelNav button {min-width:0;min-height:34px;padding:5px 2px;font-size:13px;font-weight:600;border:1px solid transparent;background:transparent;color:#b8cbdb}
+#panelNav button:hover {background:#23394d;color:white}
+#panelNav button[aria-pressed=true] {background:#194043;border-color:#3b7777;color:#96f4e4}
+#panelNav #neuronViews {margin-top:4px;padding-top:4px;border-top:1px solid var(--line)}
+#neuronViews button {font-size:12px;min-height:28px}
+#neuronViews button[aria-pressed=true] {background:#30294e;border-color:#66588a;color:#e2d9ff}
+#sidebar .why {display:block;width:100%;padding:7px 5px;margin-top:10px;color:var(--aqua);border-color:#365e65;background:#112c35;font-size:13px}
+#sidebar .why:hover {background:#1b4349}
+#sidebar .neuronPrompt {display:block;margin-top:4px}
+#sidebar:has(.sideView:not([hidden])) > :not(.sideView,#panelNav) {display:none}
+#sidebar .sideView:not([hidden]) {
   position:static;inset:auto;width:100%;min-width:0;max-width:100%;margin:0;
   max-height:min(82dvh,920px);padding:0 14px 14px;overflow:auto;overflow-wrap:anywhere;
   background:#111f2e;font-size:14px;line-height:1.5;scroll-padding:58px 0 72px;
   border-color:#38536a
 }
-#sidebar dialog .panelHead {
+#sidebar .sideView .panelHead {
   position:sticky;top:0;display:flex;align-items:center;justify-content:space-between;gap:8px;
   background:#111f2e;padding:11px 0;margin-bottom:10px;z-index:4;border-bottom:1px solid #2d4559
 }
 #sidebar .panelHead h2 {font-size:18px}
 .panelHead button {font-size:13px;padding:5px 11px;min-height:32px}
-#sidebar dialog footer {position:sticky;bottom:-14px;margin-top:12px;gap:6px;
+#sidebar .sideView footer {position:sticky;bottom:-14px;margin-top:12px;gap:6px;
   padding:9px 0;background:#111f2e;border-top:1px solid #2d4559;z-index:3}
-#sidebar dialog footer button {padding:6px 9px;min-height:36px;font-size:13px}
-#sidebar dialog select,#sidebar dialog input {max-width:100%;min-width:0}
-#sidebar dialog label {min-width:0}
-#sidebar dialog details {margin:10px 0;border-top:1px solid var(--line);padding:9px 0 0}
+#sidebar .sideView footer button {padding:6px 9px;min-height:36px;font-size:13px}
+#sidebar .sideView select,#sidebar .sideView input {max-width:100%;min-width:0}
+#sidebar .sideView label {min-width:0}
+#sidebar .sideView details {margin:10px 0;border-top:1px solid var(--line);padding:9px 0 0}
 #sidebar summary {color:#8de8d6;font-weight:600;cursor:pointer;padding:3px 0}
-#sidebar dialog small {line-height:1.45}
-#sidebar dialog p {margin:9px 0}
-#sidebar dialog .fields {grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
-#sidebar dialog .fields label {display:flex;flex-direction:column;justify-content:end}
-#sidebar dialog .fields input,#sidebar dialog .fields select {padding:6px}
+#sidebar .sideView small {line-height:1.45}
+#sidebar .sideView p {margin:9px 0}
+#sidebar .sideView .fields {grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+#sidebar .sideView .fields label {display:flex;flex-direction:column;justify-content:end}
+#sidebar .sideView .fields input,#sidebar .sideView .fields select {padding:6px}
 #plannedType {display:block;padding:10px 0;color:var(--aqua)}
 #sidebar #dataPanel .dataFields {grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:6px}
 #sidebar #dataPanel.textData .dataFields label:first-child {grid-column:1/-1}
@@ -622,10 +631,9 @@ body.transformerDemo #runDemo,body:has(#drawingTools:not([hidden])) :is(#shakesp
 #rules .check {display:flex;align-items:baseline;gap:7px}
 #rules .check input {flex:none}
 #rules #pruneMethod {width:100%}
-#sidebar #inspector {padding:11px 14px;min-height:0;flex:none}
+#sidebar #inspector {padding-top:9px;margin-top:9px;border-top:1px solid var(--line)}
 #inspector summary {color:var(--quiet)}
 #inspector[open] summary {margin-bottom:10px}
-#neuronWatch nav {grid-template-columns:1fr 1fr 1fr}
 #neuronWatch #predictionPanel {padding:2px}
 #sidebar #scores button {min-height:0;padding:0;border:0;background:none;font-size:12px}
 #scores button:hover {color:white}
@@ -635,9 +643,6 @@ body.transformerDemo #runDemo,body:has(#drawingTools:not([hidden])) :is(#shakesp
 #lesson #lessonBody > .row:first-child {gap:4px}
 #lesson .math {font-size:13px}
 #lesson .bars {grid-template-columns:repeat(10,minmax(0,1fr))}
-#chromosomes {color:#ddccff;border-color:#776598}
-.lessonLinks {display:flex;gap:6px;margin-left:auto;flex-wrap:wrap;align-items:center}
-#playback .lessonLinks button {margin:0}
 #playback {gap:7px}
 #demoStep:disabled {display:none}
 #demoControls {padding:7px 2px 0}
@@ -649,26 +654,23 @@ header {min-height:62px}
 header nav {gap:5px}
 #tourActions {gap:7px}
 @media(min-width:851px) {
-  .layout:has(dialog[open]) {grid-template-columns:minmax(0,1fr) clamp(364px,33vw,480px)}
-  .layout:has(dialog[open]) .stage {position:sticky;top:6px}
-  .layout:has(dialog[open]) .viewport {min-height:clamp(285px,40dvh,570px)}
+  .layout:has(.sideView:not([hidden])) .stage {position:sticky;top:6px}
+  .layout:has(.sideView:not([hidden])) .viewport {min-height:clamp(285px,40dvh,570px)}
 }
 @media(max-width:850px) {
-  .layout:has(dialog[open]) {grid-template-columns:minmax(0,1fr);grid-template-rows:39dvh minmax(0,1fr);height:calc(100dvh - 10px);gap:8px}
-  .layout:has(dialog[open]) .stage {height:100%;min-height:0;overflow:hidden}
-  .layout:has(dialog[open]) .stage > :not(.viewport,#textLab,.stagebar) {display:none!important}
-  .layout:has(dialog[open]) .stagebar {display:flex;padding:3px 7px;gap:5px;flex-wrap:nowrap}
-  .layout:has(dialog[open]) .stagebar > :not(.switch,#panelStatus) {display:none!important}
-  .layout:has(dialog[open]) .switch button {min-height:24px;padding:2px 9px}
-  .layout:has(dialog[open]) .stagebar #panelStatus {display:block;font-size:12px;margin-left:auto}
-  .layout:has(dialog[open]) .stage #textLab {padding:3px 5px}
-  .layout:has(dialog[open]) .stage #textLab .row:first-child,.layout:has(dialog[open]) #readNote {display:none}
-  .layout:has(dialog[open]) .stage .viewport {min-height:0;height:auto;flex:1}
-  #sidebar:has(dialog[open]) {display:block;min-height:0}
-  #sidebar dialog[open] {height:100%;max-height:100%;padding:0 11px 14px}
+  .layout:has(.sideView:not([hidden])) {grid-template-columns:minmax(0,1fr);grid-template-rows:39dvh minmax(0,1fr);height:calc(100dvh - 10px);gap:8px}
+  .layout:has(.sideView:not([hidden])) .stage {height:100%;min-height:0;overflow:hidden}
+  .layout:has(.sideView:not([hidden])) .stage > :not(.viewport,#textLab,.stagebar) {display:none!important}
+  .layout:has(.sideView:not([hidden])) .stagebar {display:flex;padding:3px 7px;gap:5px;flex-wrap:nowrap}
+  .layout:has(.sideView:not([hidden])) .stagebar > :not(.switch,#panelStatus) {display:none!important}
+  .layout:has(.sideView:not([hidden])) .switch button {min-height:24px;padding:2px 9px}
+  .layout:has(.sideView:not([hidden])) .stagebar #panelStatus {display:block;font-size:12px;margin-left:auto}
+  .layout:has(.sideView:not([hidden])) .stage #textLab {padding:3px 5px}
+  .layout:has(.sideView:not([hidden])) .stage #textLab .row:first-child,.layout:has(.sideView:not([hidden])) #readNote {display:none}
+  .layout:has(.sideView:not([hidden])) .stage .viewport {min-height:0;height:auto;flex:1}
+  #sidebar:has(.sideView:not([hidden])) {display:flex;gap:5px;min-height:0}
+  #sidebar .sideView:not([hidden]) {flex:1;min-height:0;max-height:none;padding:0 11px 14px}
   #sidebar #dataPanel #presets button {padding:6px 8px;font-size:13px}
-  .lessonLinks {margin:0;gap:4px}
-  #playback .lessonLinks button {padding:5px 7px;font-size:12px}
   #playback {justify-content:space-between}
   #tourActions button {min-height:35px}
 }
@@ -685,12 +687,11 @@ header nav {gap:5px}
   #liveRules #layerSummary {font-size:12px}
   #dataPanel #presets button {gap:3px}
   #demoControls button {font-size:12px;padding:4px 6px}
-  .lessonLinks {width:100%;justify-content:space-between}
 }
 
 #panelStatus {display:none;color:var(--aqua);order:9}
 @media(max-height:820px) and (min-width:851px) {
-  #sidebar dialog[open] {max-height:calc(100dvh - 34px)}
+  #sidebar .sideView:not([hidden]) {max-height:calc(100dvh - 112px)}
   body:not(.guided) .stagebar {gap:5px}
   body:not(.guided) .stagebar select {flex:1 1 100px;min-width:0;max-width:180px;font-size:12px;padding:5px 6px;min-height:30px}
   body:not(.guided) .stagebar button {padding:5px 8px}
@@ -702,24 +703,22 @@ header nav {gap:5px}
   body.guided #tour,#tour {padding:8px 12px;gap:9px}
   #liveRules,body.guided .stagebar,.stagebar,#playback {padding:5px 10px}
   #playback {column-gap:6px;row-gap:4px}
-  .lessonLinks {gap:4px}
-  #playback .lessonLinks button {padding:4px 6px}
   #pace {width:80px;min-width:72px;max-width:190px}
   #paceName {min-width:60px}
   #sidebar .panelHead h2 {font-size:16px}
-  #sidebar dialog .panelHead {padding:7px 0}
+  #sidebar .sideView .panelHead {padding:7px 0}
   #sidebar #lesson {font-size:13px}
-  .layout:has(dialog[open]) .stage .viewport {min-height:clamp(258px,44vh,360px)}
-  body.textMode .layout:has(dialog[open]) .stage .viewport {min-height:clamp(250px,calc(100dvh - 410px),360px)}
+  .layout:has(.sideView:not([hidden])) .stage .viewport {min-height:clamp(258px,42vh,360px)}
+  body.textMode .layout:has(.sideView:not([hidden])) .stage .viewport {min-height:clamp(250px,calc(100dvh - 410px),360px)}
   #cycle {padding:6px 8px;gap:7px}
   header {min-height:48px;padding:6px 0}
   #textLab .row {gap:5px}
   #readNote {font-size:11px}
 }
 @media(max-height:500px) and (max-width:850px) and (orientation:landscape) {
-  .layout:has(dialog[open]) {grid-template-columns:minmax(0,1fr) minmax(280px,46%);grid-template-rows:100%}
-  .layout:has(dialog[open]) #panelStatus {font-size:11px}
-  #sidebar dialog[open] {font-size:13px}
+  .layout:has(.sideView:not([hidden])) {grid-template-columns:minmax(0,1fr) minmax(280px,46%);grid-template-rows:100%}
+  .layout:has(.sideView:not([hidden])) #panelStatus {font-size:11px}
+  #sidebar .sideView:not([hidden]) {font-size:13px}
 }
 </style>
 </head>
@@ -836,12 +835,6 @@ header nav {gap:5px}
         <label for="pace">Speed</label>
         <input type="range" id="pace" min="1" max="9" step="1" value="8" aria-label="Simulation and trace speed">
         <output id="paceName" for="pace"></output>
-        <div class="lessonLinks">
-          <button id="teach" class="compact">Growth lesson</button>
-          <button id="explainError" class="compact">Follow the error</button>
-          <button id="memory" class="compact">Wiring</button>
-          <button id="chromosomes" class="compact">Genes &amp; proteins</button>
-        </div>
       </div>
       <div id="signalGuide" hidden>
         <div id="signalLayers"></div>
@@ -870,25 +863,32 @@ header nav {gap:5px}
       <div class="foot"><span id="population"></span><span id="gesture"></span></div>
     </section>
     <aside id="sidebar" aria-label="Explore the network">
-<dialog id="lesson" aria-labelledby="lessonTitle">
-  <div class="panelHead">
-    <h2 id="lessonTitle">Explore a cell</h2>
-    <button class="compact" data-close>Close</button>
-  </div>
-  <small id="lessonSample"></small>
-  <small id="snapshotInfo"></small>
-  <nav id="chapters" aria-label="Cell lesson">
-    <button>Growth</button><button>Signal</button><button>Error</button><button>Weight</button><button>Wires</button><button>Genes</button>
-  </nav>
-  <div id="lessonBody"></div>
-  <footer>
-    <button id="prevChapter">Back</button>
-    <button class="primary" id="nextChapter">Next</button>
-  </footer>
-</dialog>
-
+      <div id="panelNav">
+        <nav id="viewTabs" aria-label="Explore">
+          <button id="predictionTab" aria-pressed="true">Prediction</button>
+          <button id="liveTab" aria-pressed="false">Neuron</button>
+          <button id="birthTab" aria-pressed="false">Births</button>
+        </nav>
+        <nav id="neuronViews" aria-label="Inside this neuron" hidden>
+          <button id="liveProtein">Live protein</button>
+          <button id="seeGenes">Genes</button>
+          <button id="seeWires">Wires</button>
+        </nav>
+      </div>
+      <section class="sideView" id="lesson" aria-labelledby="lessonTitle" hidden>
+        <div class="panelHead"><h2 id="lessonTitle">Explore a neuron</h2></div>
+        <small id="lessonSample"></small>
+        <small id="snapshotInfo"></small>
+        <nav id="chapters" aria-label="How learning works">
+          <button>1 · Signal</button><button>2 · Error</button><button>3 · Weight</button>
+        </nav>
+        <div id="lessonBody"></div>
+        <footer id="mathSteps">
+          <button id="prevChapter">Back</button>
+          <button class="primary" id="nextChapter">Next</button>
+        </footer>
+      </section>
       <section class="panel" id="neuronWatch" aria-label="Neuron activity">
-        <nav><button id="predictionTab" aria-pressed="true">Prediction</button><button id="liveTab" aria-pressed="false">Protein</button><button id="birthTab" aria-pressed="false">Births</button></nav>
         <div id="predictionPanel">
         <div class="row spread"><h2 id="predTitle">Prediction</h2><div class="row" id="browse">
           <button id="prev" class="compact" aria-label="Previous example">‹</button>
@@ -899,9 +899,11 @@ header nav {gap:5px}
           <div><small id="actual"></small><h2 id="guess"></h2><small id="confidence"></small></div>
         </div>
         <div id="scores"></div>
+        <button class="why" id="explainError">How does the error travel back?</button>
       </div>
         <div id="livePanel" hidden>
           <div class="row spread"><b id="liveName"></b><small id="liveCount"></small></div>
+          <small class="neuronPrompt">Tap a neuron in the network to follow it here.</small>
           <div class="watchChoices">
             <select id="liveProduct" aria-label="Protein to watch"></select>
             <select id="liveSite" aria-label="Site to follow"></select>
@@ -917,7 +919,14 @@ header nav {gap:5px}
           <canvas id="liveTrend" aria-label="Selected site over recent training updates"></canvas>
           <small id="liveEffect"></small>
           <small id="liveHint"></small>
-          <div class="row spread"><button class="compact" id="watchLesson">Explain this neuron</button><button class="compact" id="ownBirth">Its birth</button></div>
+          <div class="row spread"><button class="compact" id="watchLesson">How it learns</button><button class="compact" id="ownBirth">Its parents</button></div>
+      <details id="inspector"><summary>Live values and strongest wires</summary>
+        <h2 id="selected"></h2>
+        <div class="details" id="details"></div>
+        <small id="connections"></small>
+        <div id="liveGenes"></div>
+        <div id="synapses"></div>
+      </details>
         </div>
         <div id="birthPanel" hidden>
           <div class="row spread"><b id="birthHeading"></b><label><input type="checkbox" id="followBirth" checked> Follow births</label></div>
@@ -939,19 +948,13 @@ header nav {gap:5px}
         <canvas id="curve" aria-label="Training and validation accuracy, from 0 to 100 percent"></canvas>
         <div id="progress"><div></div></div><small id="batch"></small>
       </section>
-      <details class="panel" id="inspector"><summary>Selected neuron</summary>
-        <div class="row spread"><h2 id="selected"></h2><button id="inspect" class="compact">Inspect genes</button></div>
-        <div class="details" id="details"></div>
-        <small id="connections"></small>
-        <div id="liveGenes"></div>
-        <div id="synapses"></div>
-      </details>
+
     </aside>
   </div>
   <div role="status" id="message"></div>
 </main>
-<dialog id="dataPanel" aria-labelledby="dataHeading">
-  <div class="panelHead"><h2 id="dataHeading">Choose data</h2><button data-close>Cancel</button></div>
+<section class="sideView" hidden id="dataPanel" aria-labelledby="dataHeading">
+  <div class="panelHead"><h2 id="dataHeading">Choose data</h2></div>
   <h3>What should the neurons learn?</h3>
   <div id="presets" class="choiceGrid">
     <button id="digitsSplit"><b>MNIST</b><small>Digits · Image neurons</small></button>
@@ -981,10 +984,10 @@ header nav {gap:5px}
   <p id="dataNotice" role="status"></p>
   <p id="dataError" role="alert"></p>
   <footer><button id="drawData">Draw neurons</button><button id="applyTest">Apply &amp; test</button><button class="primary" id="applyData">Apply to this network</button></footer>
-</dialog>
-<dialog id="setup">
+</section>
+<section class="sideView" hidden id="setup">
   <form id="settings">
-    <div class="panelHead"><h2>New network</h2><button type="button" data-close>Close</button></div>
+    <div class="panelHead"><h2>New network</h2></div>
     <p>Start empty to draw your own neurons, or fill some of the hidden layers at random.</p>
     <div class="fields">
       <label>Data<select name="dataset"><option value="Current">Keep current data</option><option>MNIST</option><option value="Fashion">Fashion MNIST</option><option value="Shakespeare">Tiny Shakespeare</option></select></label>
@@ -1008,10 +1011,11 @@ header nav {gap:5px}
     <small>Creating replaces the current network. Save first to keep it.</small>
     <footer><button type="button" id="default">Defaults</button><button class="primary">Create network</button></footer>
   </form>
-</dialog>
-<dialog id="rules">
-  <div class="panelHead"><h2>Growth &amp; pruning</h2><button data-close>Close</button></div>
-  <p>Grow counts neighbors to decide where neurons are born or die. Prune removes neurons using the rules below.</p>
+</section>
+<section class="sideView" hidden id="rules">
+  <div class="panelHead"><h2>Growth &amp; pruning</h2></div>
+  <p>Each neuron counts its neighbors. Too few or too many can make it die. Empty spots can grow new neurons.</p>
+  <button class="why" data-neighbors>Try changing the neighbors</button>
   <details><summary>Growth and inheritance</summary>
   <p>Each generation, neurons count their neighbors. A new neuron can inherit a gene from either parent.</p>
   <label class="check"><input type="checkbox" id="inherit"> Copy proteins and their states at birth</label>
@@ -1045,10 +1049,10 @@ header nav {gap:5px}
   </div>
   <button id="previewPrune">Pause &amp; preview</button>
   <p>Purple squares show exactly which cells would be removed. You can then prune them or cancel.</p>
-  <footer><button id="pruneNow">Prune now</button><button data-close class="primary">Done</button></footer>
-</dialog>
-<dialog id="ruleBook">
-  <div class="panelHead"><h2>Inside the MNIST demo</h2><button data-close>Close</button></div>
+  <footer><button id="pruneNow">Prune now</button></footer>
+</section>
+<section class="sideView" hidden id="ruleBook">
+  <div class="panelHead"><h2>Inside the MNIST demo</h2></div>
   <details><summary>Change the starting pattern</summary>
     <p>A seed is a number that picks the starting neurons. Changing it resets the demo.</p>
     <label>Seed <input type="number" id="demoSeed" min="0" max="4294967295" value="7" required></label>
@@ -1057,24 +1061,26 @@ header nav {gap:5px}
   <h3>1 · Grow a network</h3>
   <p>Each empty spot checks up to 26 neighbors across three layers. A new neuron can grow when the count matches the birth rules of both a parent and the child.</p>
   <p>Too few or too many neighbors can kill a neuron. A useful neuron gets protection. This demo leaves pruning off.</p>
+  <button class="why" data-neighbors>Try changing the neighbors</button>
   <details><summary>Layer sizes and survival rules</summary>
     <p id="runSettings"></p><p id="structure"></p><p id="survival"></p><p id="geneRanges"></p>
   </details>
   <h3>2 · Learn from 400 digits</h3>
   <p>Each input pixel sends its brightness. Ten outputs vote for a digit. After each guess, the answer tells each output how far its vote was off. The error travels back along the same wires.</p>
-  <p>Each receiving neuron adjusts the weights on its own dendrites. Tap a neuron to try the math.</p>
+  <p>Each receiving neuron adjusts the weights on its own dendrites. Tap a neuron and choose How it learns to try the math.</p>
   <details><summary>Weights and learning rates</summary><p id="learningSettings"></p></details>
   <h3>3 · Test on 100 other digits</h3>
   <p>Learning switches off. Each guess is recorded before the answer is used to score it. The simulator checks that learned values stayed the same.</p>
-</dialog>
-<dialog id="guide">
-  <div class="panelHead"><h2>Try it yourself</h2><button data-close>Close</button></div>
+</section>
+<section class="sideView" hidden id="guide">
+  <div class="panelHead"><h2>Try it yourself</h2></div>
   <p>Start with <b>Run MNIST demo</b>. Watch the network grow, guess a digit, and try again. Slow it down with <b>Speed</b>.</p>
-  <details open><summary>How does a guess get better?</summary>
+  <p><b>Prediction</b> shows the answer. <b>Neuron</b> shows a neuron’s proteins, genes and wires. <b>Births</b> shows what its parents passed on. You can switch views while the network runs.</p>
+  <details open><summary>How does a prediction get better?</summary>
     <p>Slide <b>Speed</b> all the way left to see signals travel layer by layer. <b>Trace signal</b> pauses for one replay.</p>
     <p><b>Signal →</b> A bright pixel sends a bigger number. Each neuron multiplies incoming numbers by its own weights, adds them up with its bias, then passes a signal on.</p>
     <p><b>← Error</b> Say the correct digit gets 60% of the vote. It needs 100%, so its error is 0.6 − 1 = −0.4. Each wire carries part of this message back. This is backpropagation.</p>
-    <p>Tap a neuron and follow <b>Error → Weight</b>. Try moving one weight. Did the loss (the cost of the mistake) go down?</p>
+    <p>Tap a neuron, choose <b>How it learns</b> and follow <b>Error → Weight</b>. Try moving one weight. Did the loss (the cost of the mistake) go down?</p>
     <button id="learnNow">Follow one real guess</button>
   </details>
   <details><summary>Grow your own 3D network</summary>
@@ -1087,7 +1093,7 @@ header nav {gap:5px}
     <p>Choose <b>Run Transformer demo</b>. The network reads 12 characters from Tiny Shakespeare and guesses the next one. Spaces and new lines count too.</p>
     <p>The text is one line. The wiring grid shows the switches under it. Each place has 65 choices. One switch turns on per place. Tap any character to see who reads it.</p>
     <p>The newest character asks a question (query). Earlier characters offer clues (keys). Better matches get more attention and send more of their signal (value). Brighter purple lines mean more attention.</p>
-    <p>Follow a first-layer neuron in <b>Protein</b>. Watch a memory site change. Then open <b>Births</b> to see what a child inherited.</p>
+    <p>Tap a first-layer neuron. In <b>Live protein</b>, watch a memory site change. Then open <b>Births</b> to see what a child inherited.</p>
   </details>
   <details><summary>Genes, proteins and memory</summary>
     <p>A chromosome is a group of genes. Each gene makes one protein in this model. Its starting version is called an allele. A protein can change as a neuron learns while the gene stays the same.</p>
@@ -1099,7 +1105,7 @@ header nav {gap:5px}
     <p>Choose <b>Apply to this network</b> to keep your neurons. Text and images use different networks. Use Data to switch between them.</p>
     <p>For continuous practice, use <b>Manual controls</b>, check <b>Train</b>, choose <b>Run until I pause</b> and press <b>Run</b>. <b>Save</b> stores the network on your device.</p>
   </details>
-</dialog>
+</section>
 <script>
 "use strict";
 
@@ -2402,8 +2408,8 @@ function drawMemoryPaths(ctx) {
   ctx.strokeStyle = violet;
   for (const cell of tissue.readers) {
     for (const tap of cell.memory.reads) {
-      const chosen = $("lesson").open && chapter===5 && cell===liveNeuron(lessonFrame.selected) && tap.lag===highlightedTap?.lag && tap.source.site===highlightedTap.source.site;
-      const focus = (cell===selected || tap.source===selected) && (mode==="focus" || chapter===5 && $("lesson").open);
+      const chosen = !$("lesson").hidden && chapter===5 && cell===liveNeuron(lessonFrame.selected) && tap.lag===highlightedTap?.lag && tap.source.site===highlightedTap.source.site;
+      const focus = (cell===selected || tap.source===selected) && (mode==="focus" || chapter===5 && !$("lesson").hidden);
       if (!chosen && !focus && mode!=="all" && mode!=="time") continue;
       const a = tap.source.point, b = cell.point;
       ctx.globalAlpha = chosen ? 1 : focus ? 0.5+tap.share/2 : 0.06+tap.share*0.26;
@@ -2502,14 +2508,14 @@ function updateCount(count) {
 }
 
 function showPanelStatus() {
-  const stage = isGuided() ? $("phase").dataset.state : "Growth rounds "+tissue.generation;
+  const stage = isGuided() ? $("phase").dataset.state : "Growth round "+tissue.generation;
   const progress = isGuided() && $("phase").dataset.state==="Test" ?
     $("predTitle").textContent : updateCount(tissue.updates);
   $("panelStatus").textContent = stage+" · "+progress;
 }
 
 function drawScene() {
-  if (innerWidth<=850 && document.querySelector("dialog[open]")) showPanelStatus();
+  if (innerWidth<=850 && activePanel()) showPanelStatus();
   const canvas = $("scene"), ctx = canvasContext(canvas);
   const width = canvas.clientWidth, height = canvas.clientHeight;
   points = [];
@@ -2557,7 +2563,7 @@ function drawScene() {
   if (trace) drawSignal(ctx);
   else drawLinks(ctx);
   const focus = watchedNeuron();
-  if (focus?.point && tissue.grid[focus.site]===focus && !$("lesson").open) {
+  if (focus?.point && tissue.grid[focus.site]===focus && $("lesson").hidden) {
     const {x,y,size} = focus.point;
     ctx.save();
     ctx.strokeStyle = "#ffcc7a";
@@ -2567,7 +2573,7 @@ function drawScene() {
     ctx.stroke();
     ctx.restore();
   }
-  if ($("lesson").open && chapter!==0) drawLessonPath(ctx);
+  if (!$("lesson").hidden && chapter!==0) drawLessonPath(ctx);
   if (prunePreview) {
     ctx.strokeStyle = "#cf9dff";
     ctx.lineWidth = 2;
@@ -2586,10 +2592,10 @@ function drawScene() {
   ctx.arc(x,y,Math.max(7, size * 0.72),0,2*Math.PI);
   ctx.strokeStyle = "white";
   ctx.lineWidth = 2;
-  if (!selected.point.hidden && (!$("lesson").open || !highlightedStep)) ctx.stroke();
-  $("gesture").textContent = running ? "Tap a neuron for a snapshot · Protein follows it live" : in3D ? "Drag to orbit · scroll to zoom" :
-    isGuided() ? "Click any cell for the math" :
-    editing ? "Tap to draw or remove a hidden neuron" : "Click a neuron for the math";
+  if (!selected.point.hidden && ($("lesson").hidden || !highlightedStep)) ctx.stroke();
+  $("gesture").textContent = running ? "Tap a neuron to see its proteins, genes and wires" : in3D ? "Drag to orbit · scroll to zoom" :
+    isGuided() ? "Tap a neuron to see how it learns" :
+    editing ? "Tap to draw or remove a hidden neuron" : "Tap a neuron to see how it learns";
 }
 
 function drawLearningCurve() {
@@ -2850,7 +2856,7 @@ function showNeuronWatch() {
   const format = x=>bound ? (100*x).toFixed(2)+"%" : formatMath(x);
   $("liveName").textContent = titleFor(watched);
   $("liveCount").textContent = "Update "+tissue.updates.toLocaleString();
-  $("liveRecipe").textContent = geneKey[watchedGene][0]+" gene → "+learningProteins[watchedGene]+" protein · "+alleleName(protein.allele);
+  $("liveRecipe").textContent = geneName(watchedGene)+" → "+learningProteins[watchedGene]+" protein · "+alleleName(protein.allele);
   $("liveKey").textContent = (bound ? "Purple fill = binding" : "Teal + / orange − · relative size")+" · Bright edge = changed";
   $("liveBefore").textContent = log ? format(log.before) : "—";
   $("liveNow").textContent = format(value);
@@ -2934,7 +2940,7 @@ function showBirth() {
     const side = mutation ? line.mutationSources?.[key] : origin;
     button.className = mutation ? "mutant" : side==="A" ? "sideA" : "sideB";
     button.textContent = geneKey[key][0];
-    button.title = key;
+    button.title = geneName(key);
     const marker = document.createElement("strong");
     marker.textContent = mutation ? "✦" : side;
     button.append(marker);
@@ -2944,7 +2950,7 @@ function showBirth() {
       const pair = line.parentGenes;
       const parents = pair ? "A "+bandValue(key,pair[0][key])+" · B "+bandValue(key,pair[1][key])+" → " : "";
       const childState = line.birthGenes ? bandValue(key,genes[key]) : "birth value unavailable";
-      $("geneDetail").textContent = key+" · "+(mutation ? "mutation draw" : "inherited")+
+      $("geneDetail").textContent = geneName(key)+" · "+(mutation ? "mutation draw" : "inherited")+
         (side ? " from "+side : "")+" · "+parents+childState;
     };
     bands.append(button);
@@ -2972,7 +2978,7 @@ function showBirth() {
       for (const item of rows.children) item.setAttribute("aria-pressed",item===button);
       const detail = $("productDetail");
       const allele = alleleName(info.allele);
-      detail.textContent = gene+" → "+learningProteins[gene]+" · "+allele+". "+
+      detail.textContent = geneName(gene)+" → "+learningProteins[gene]+" · "+allele+". "+
         (inherited ? info.matched+" of "+info.total+" site states from "+donor+". "+info.changed+
           " differed from their starting values." : "Made using the child’s gene.");
       if (inherited && info.allele!==genes[gene]) detail.append(" Child allele "+alleleName(genes[gene])+".");
@@ -3014,10 +3020,12 @@ function updateChildButton() {
 }
 
 function selectWatchTab(name) {
-  for (const tab of ["prediction","live","birth"]) {
-    $(tab+"Panel").hidden = tab!==name;
-    $(tab+"Tab").setAttribute("aria-pressed",tab===name);
-  }
+  const returning = activePanel();
+  leavePanel();
+  for (const tab of ["prediction","live","birth"]) $(tab+"Panel").hidden = tab!==name;
+  markView(name,"liveProtein");
+  $("neuronWatch").scrollTop = 0;
+  if (returning && innerWidth<=850) $("scene").scrollIntoView({block:"start"});
 }
 
 function openWatch(birth=false) {
@@ -3026,22 +3034,40 @@ function openWatch(birth=false) {
     birthSubject ??= latestBirth ?? inheritedReader() ?? tissue.hidden.find(c=>c.lineage);
     showBirth();
   }
-  showNeuronWatch();
+  showInspector();
   if (isText()) displayContext(shownExample);
   drawScene();
 }
 
 function connectNeuronWatch() {
-  $("predictionTab").onclick = ()=>{selectWatchTab("prediction");drawScene();};
-  $("neuronWatch").addEventListener("pointerdown",()=>{
-    if (transformerGuide) transformerGuide.userWatching = true;
-  });
-  $("liveTab").onclick = ()=>openWatch();
-  $("birthTab").onclick = ()=>openWatch(true);
-  $("watchLesson").onclick = ()=>{
+  function followOneNeuron() {
+    const fromLesson = lessonFrame && liveNeuron(lessonFrame.selected);
+    const protein = lessonFrame?.protein;
+    if (fromLesson?.genes && (fromLesson.role==="hidden" || [4,5].includes(chapter)) &&
+        (fromLesson!==watched || (protein && protein!==watchedGene))) {
+      watchNeuron(fromLesson,protein);
+    }
+    openWatch();
     selectCell(watched);
-    openLesson();
+  }
+  function inspectNeuron(page) {
+    if (lessonFrame && lessonFrame.selected.genes) return showChapter(page);
+    selectCell(watched);
+    openLesson(page);
+  }
+  for (const region of [$("panelNav"),$("neuronWatch")]) {
+    region.addEventListener("click",()=>{if (transformerGuide) transformerGuide.userWatching = true;});
+  }
+  $("predictionTab").onclick = ()=>{
+    selectWatchTab("prediction");
+    if (isText()) displayContext(shownExample);
+    drawScene();
   };
+  $("liveTab").onclick = $("liveProtein").onclick = followOneNeuron;
+  $("birthTab").onclick = ()=>openWatch(true);
+  $("seeGenes").onclick = ()=>inspectNeuron(5);
+  $("seeWires").onclick = ()=>inspectNeuron(4);
+  $("watchLesson").onclick = ()=>inspectNeuron(1);
   $("ownBirth").onclick = ()=>{
     birthSubject = watched;
     $("followBirth").checked = false;
@@ -3059,6 +3085,7 @@ function connectNeuronWatch() {
     }
   };
   $("liveProduct").onchange = ()=>{watchNeuron(watched,$("liveProduct").value);showNeuronWatch();};
+  $("inspector").ontoggle = showInspector;
   $("liveSite").onchange = ()=>{
     watchedSite = lastSites[+$("liveSite").value];
     showNeuronWatch();
@@ -3074,10 +3101,10 @@ function connectNeuronWatch() {
 
 function showInspector() {
   showNeuronWatch();
-  const cell = selected;
+  if ($("livePanel").hidden || !$("inspector").open) return;
+  const cell = watched;
   $("selected").textContent = titleFor(cell);
-  $("inspect").disabled = !cell.genes;
-  const readings = {Charge:cell.charge, Error:trace?.errors?.[cell.site] ?? cell.error};
+  const readings = {Signal:cell.charge, Error:trace?.errors?.[cell.site] ?? cell.error};
   if (cell.genes) Object.assign(readings, {Bias:cell.bias.value, Rate:cell.genes.rate,
     Activity:cell.activity, "Mean |error|":cell.gradient});
   $("details").innerHTML = Object.entries(readings).map(([name,value]) =>
@@ -3556,15 +3583,15 @@ function handleClick(x,y) {
   }
   if (nearest) {
     selectCell(nearest);
-    if (nearest.genes) {
-      if (transformerGuide) transformerGuide.userWatching = true;
+    if (transformerGuide) transformerGuide.userWatching = true;
+    if (nearest.role==="hidden") {
       watchNeuron(nearest);
-      if (!document.querySelector("dialog[open]") && !$("livePanel").hidden) {
+      if (lessonFrame && [0,4,5].includes(chapter)) openLesson(chapter);
+      else {
         openWatch();
-        return;
+        if (innerWidth<=850) $("scene").scrollIntoView({block:"start"});
       }
-    }
-    openLesson($("lesson").open && chapter >= 4 ? chapter : undefined);
+    } else openLesson();
   }
 }
 
@@ -3689,7 +3716,7 @@ function configureTask() {
 
   if (text) {
     $("demoTitle").textContent = "Tiny Shakespeare · " + speciesNames[tissue.settings.species] + " neurons";
-    $("demoHint").textContent = "Violet lines show which characters a neuron reads. Choose Protein to watch its memory change.";
+    $("demoHint").textContent = "Purple lines show which characters a neuron reads. Tap a neuron to watch its memory change.";
     $("trainingLabel").textContent = "Train · first " + Math.min(512,training.length);
   }
   buildVotes();
@@ -3834,7 +3861,7 @@ function endTransformerGuide() {
   $("shakespeare").classList.remove("replay");
   $("shakespeare").textContent = "Run Transformer demo";
   $("demoTitle").textContent = "Tiny Shakespeare · Transformer neurons";
-  $("demoHint").textContent = "Run repeats the checked actions. Choose Protein and tap a neuron to watch it learn.";
+  $("demoHint").textContent = "Run repeats the checked actions. Tap a neuron to watch it learn.";
 }
 
 function startTransformerDemo() {
@@ -3918,7 +3945,7 @@ function finishTransformerDemo() {
   $("demoHint").textContent = "Always guessing the most frequent training character scores "+percent(baseline)+
     " here. "+(frozen ? "The test left the neurons unchanged. " : "")+"Press Run to keep learning.";
   $("goalStatus").textContent = "Demo complete · Run to keep learning";
-  if (!document.querySelector("dialog[open]") && $("cycle").getBoundingClientRect().top>=-5) {
+  if (!activePanel() && $("cycle").getBoundingClientRect().top>=-5) {
     $("tour").scrollIntoView({block:"nearest"});
   }
   showRunState();
@@ -4260,13 +4287,13 @@ function applyDataSets(testNow,draw=false) {
   const switching = draftSpecies!==tissue.settings.species;
   if (switching) switchTask(draftSpecies);
   if (draw) {
-    $("dataPanel").close();
+    leavePanel();
     startDrawing(sets,$("copyPreview").checked ? previewGenes : null);
     return;
   }
   const changed = !sameRange(dataSets.Train,draftSets.Train);
   const newValidation = !sameRange(dataSets.Valid,draftSets.Valid);
-  $("dataPanel").close();
+  leavePanel();
   if (editing) editCells(false);
   if (isGuided()) {
     setGuidedView(false);
@@ -4328,9 +4355,6 @@ function applyDataSets(testNow,draw=false) {
 
 function connectData() {
   $("dataButton").onclick = $("activeData").onclick = ()=>openDataPanel();
-  $("dataPanel").onclose = ()=>{
-    if (!$("dataPanel").open) choices = draftSets = null;
-  };
   $("applyData").onclick = ()=>applyDataSets(false);
   $("applyTest").onclick = ()=>applyDataSets(true);
   $("drawData").onclick = ()=>applyDataSets(false,true);
@@ -4356,7 +4380,7 @@ function connectData() {
     $("drawData").disabled = $("applyData").disabled = $("applyTest").disabled = true;
     try {
       const source = imageSource(JSON.parse(await file.text()),file.name);
-      if ($("dataPanel").open && choices===request) chooseImported(source,role);
+      if (!$("dataPanel").hidden && choices===request) chooseImported(source,role);
     } catch (error) {
       if (choices===request) {
         previewRanges();
@@ -4566,7 +4590,7 @@ function begin(name, samples, settings, saved = null, guided = false, sets = nul
 
   births.clear();
   deaths = [];
-  document.querySelector("dialog[open]")?.close();
+  leavePanel();
   if (tissue) setRunning(false);
   if (!guided) setGuidedView(false);
   dataSets = sets;
@@ -4651,33 +4675,58 @@ function showPlannedType() {
   return type;
 }
 
-// Panels share the sidebar. Opening one never changes the simulation clock.
+// The simulation stays on screen. The sidebar has one set of navigation
+// buttons, shared by live views, lessons, data and settings.
+function activePanel() {
+  return document.querySelector(".sideView:not([hidden])");
+}
+
 function connectPanels() {
-  for (const panel of document.querySelectorAll("dialog")) {
-    $("sidebar").prepend(panel);
-    panel.addEventListener("close",()=>{
-      if (document.querySelector("dialog[open]")) return;
-      showNeuronWatch();
-      drawLearningCurve();
-      drawScene();
-    });
-  }
+  for (const panel of document.querySelectorAll(".sideView")) $("panelNav").after(panel);
   document.addEventListener("keydown",event=>{
-    if (event.key==="Escape") document.querySelector("dialog[open]")?.close();
+    if (event.key==="Escape" && activePanel()) $("predictionTab").click();
   });
 }
 
+function markView(tab,detail) {
+  for (const name of ["prediction","live","birth"]) {
+    $(name+"Tab").setAttribute("aria-pressed",name===tab);
+  }
+  $("neuronViews").hidden = tab!=="live" || !detail;
+  for (const id of ["liveProtein","seeGenes","seeWires"]) {
+    $(id).setAttribute("aria-pressed",id===detail);
+  }
+}
+
+function leavePanel() {
+  const panel = activePanel();
+  if (!panel) return;
+  panel.hidden = true;
+  requestAnimationFrame(()=>{ if (tissue && !activePanel()) drawLearningCurve(); });
+  if (panel.id==="lesson") {
+    lessonFrame = highlightedStep = memoryLink = highlightedTap = chosenInput = null;
+    lessonInputs = errorPages = [];
+    $("lessonBody").replaceChildren();
+  }
+  if (panel.id==="rules" && !$("chargeDelta").validity.valid) $("chargeDelta").value = 0.001;
+  // Applying a new set can also switch networks. Finish that action before releasing its draft.
+  if (panel.id==="dataPanel") queueMicrotask(()=>{
+    if (panel.hidden) choices = draftSets = null;
+  });
+  markView(!$("livePanel").hidden ? "live" : !$("birthPanel").hidden ? "birth" : "prediction","liveProtein");
+}
+
 function showPanel(id) {
+  if (transformerGuide) transformerGuide.userWatching = true;
   const panel = $(id);
-  const previous = document.querySelector("dialog[open]");
-  if (previous && previous!==panel) previous.close();
-  panel.open = true;
+  if (activePanel()!==panel) leavePanel();
+  panel.hidden = false;
   panel.scrollTop = 0;
+  markView(null);
   const layout = document.querySelector(".layout");
-  const top = layout.getBoundingClientRect().top;
-  if (innerWidth<=850 || top<0 || panel.getBoundingClientRect().bottom>innerHeight ||
-      $("scene").getBoundingClientRect().bottom>innerHeight) {
-    const withControls = !isGuided() && innerWidth>850 &&
+  if (innerWidth<=850) layout.scrollIntoView({block:"start"});
+  else if (layout.getBoundingClientRect().top<0 || $("scene").getBoundingClientRect().bottom>innerHeight) {
+    const withControls = !isGuided() &&
       $("scene").getBoundingClientRect().bottom-$("cycle").getBoundingClientRect().top<=innerHeight;
     (withControls ? $("cycle") : layout).scrollIntoView({block:"start"});
   }
@@ -5146,7 +5195,7 @@ function diagram(nodes, backward = false) {
 }
 
 function closeLesson() {
-  if ($("lesson").open) $("lesson").close();
+  if (!$("lesson").hidden) leavePanel();
 }
 
 // Follow one small change through two multiplications, then compare with a fresh prediction.
@@ -5238,48 +5287,43 @@ function openLesson(page) {
   lessonFrame = captureLesson();
   lessonErrors = explainErrors();
   showPanel("lesson");
-  const note = lessonFrame.test ? "Snapshot · learning off" : "Snapshot";
+  const note = lessonFrame.test ? "Test · learning off" : "Example";
   $("lessonSample").textContent = `${note} · ${$("predTitle").textContent} · Answer ${className(shownExample.label)} · Guess ${className(prediction.guess)}`;
   visitLessonNeuron(lessonFrame.selected,page);
 }
 
 function visitLessonNeuron(cell,page) {
+  if (lessonFrame.selected!==cell) lessonFrame.protein = null;
   lessonFrame.selected = cell;
   const live = liveNeuron(cell);
   if (live && live!==selected) selectCell(live);
   lessonInputs = cell.dendrites.slice().sort((a,b) =>
     Math.abs(b.source.charge*lessonWeight(b)) - Math.abs(a.source.charge*lessonWeight(a)));
   chosenInput = lessonInputs[0];
-  $("lessonTitle").textContent = titleFor(cell);
-  $("snapshotInfo").textContent = "Generation "+lessonFrame.generation+" · This example stays still as the network runs.";
+  $("snapshotInfo").textContent = "Round "+lessonFrame.generation+" · This view holds still as the network runs.";
   showChapter(Number.isInteger(page) ? page : cell.role==="input" ? 1 : 2);
 }
 
 function connectLesson() {
-  $("teach").onclick = () => openLesson(0);
-  $("memory").onclick = () => openLesson(4);
-  $("chromosomes").onclick = () => {
-    if (selected.role!=="hidden" && tissue.hidden.length) selectCell(inheritedReader() ?? tissue.readers[0] ?? tissue.hidden[0]);
-    openLesson(5);
-  };
+  for (const button of document.querySelectorAll("[data-neighbors]")) {
+    button.onclick = ()=>{
+      const cell = watched?.role==="hidden" ? watched : tissue.hidden[0];
+      if (cell) selectCell(cell);
+      openLesson(0);
+    };
+  }
   $("explainError").onclick = () => {
     selectCell(tissue.outputs[prediction.guess]);
-    openLesson();
+    openLesson(2);
   };
-  $("lesson").onclose = ()=>{
-    if ($("lesson").open) return;
-    lessonFrame = highlightedStep = memoryLink = highlightedTap = chosenInput = null;
-    lessonInputs = errorPages = [];
-    $("lessonBody").replaceChildren();
-  };
-  Array.from($("chapters").children).forEach((button,index) => button.onclick = () => showChapter(index));
+  Array.from($("chapters").children).forEach((button,i)=>button.onclick = ()=>showChapter(i+1));
   $("prevChapter").onclick = () => {
     if (highlightedStep && errorPage>0) showErrorPage(errorPage-1);
     else showChapter(chapter-1);
   };
   $("nextChapter").onclick = () => {
     if (highlightedStep && errorPage+1<errorPages.length) showErrorPage(errorPage+1);
-    else if (chapter===5) closeLesson();
+    else if (chapter===3) $("predictionTab").click();
     else showChapter(chapter+1);
   };
 }
@@ -5289,10 +5333,18 @@ function showChapter(index) {
   chapter = index;
   highlightedTap = null;
   highlightedStep = null;
+  const math = chapter>=1 && chapter<=3 && selected.role!=="input";
+  const neuron = chapter===4 || chapter===5 || (math && selected.role==="hidden");
+  markView(neuron ? "live" : chapter===0 ? null : "prediction",
+    chapter===5 ? "seeGenes" : chapter===4 ? "seeWires" : null);
+  $("chapters").hidden = $("mathSteps").hidden = !math;
+  $("lessonSample").hidden = chapter===0 || chapter===5;
+  const topic = ["Neighbors","Signal","Error","Weight","Wires","Genes"][chapter];
+  $("lessonTitle").textContent = selected.role==="input" ? titleFor(selected) : topic+" · "+titleFor(selected);
   $("prevChapter").textContent = "Back";
-  Array.from($("chapters").children).forEach((button,i) => button.setAttribute("aria-pressed",i===index));
-  $("prevChapter").disabled = chapter === 0;
-  $("nextChapter").textContent = ["Next · Signal","Next · Error","Try a weight","Next · Wires","Next · Genes","Done"][index];
+  Array.from($("chapters").children).forEach((button,i)=>button.setAttribute("aria-pressed",i+1===chapter));
+  $("prevChapter").disabled = chapter===1;
+  $("nextChapter").textContent = ["","Next · Error","Try a weight","Live prediction"][chapter] ?? "";
   const body = $("lessonBody");
   body.replaceChildren();
   if (chapter === 5) genomeLesson(body);
@@ -5329,6 +5381,11 @@ function showChapter(index) {
 let memoryLink = null;
 // The same chromosome key drives the guide and the live cell inspector.
 // Each band names a numerical gene, the process it controls and its effect.
+function geneName(key) {
+  const label = key.replace(/Gene$/,"").replace(/[A-Z]/g,c=>" "+c.toLowerCase());
+  return label.charAt(0).toUpperCase()+label.slice(1)+" gene";
+}
+
 const geneKey = {
   weightGene:["Wire","Dendrite","Encodes the responsiveness of each incoming weight to learning."],
   biasGene:["Bias","Bias","Encodes how rapidly this cell changes its resting offset."],
@@ -5404,7 +5461,7 @@ function drawChromosomes(root,genes,cell=null,inspectProtein=null) {
         const edit = Number.isFinite(cell?.edits?.[key]) ? " · changed during life from "+formatMath(cell.edits[key]) : "";
         const coding = Object.hasOwn(learningProteins,key);
         const allele = coding ? alleleName(genes[key]) : formatMath(genes[key]);
-        caption.innerHTML = `<b>${key} → ${product} protein</b>
+        caption.innerHTML = `<b>${geneName(key)} → ${product} protein</b>
           <div>${action}</div><small>Allele ${allele}${origin}${edit}</small>`;
         if (cell && !coding) caption.append(" · Setting "+formatMath(cell.proteins[key].state));
         if (cell && (group==="Time" || (coding && !["weightGene","biasGene"].includes(key))) && cell.layer!==1)
@@ -5429,7 +5486,7 @@ function drawChromosomes(root,genes,cell=null,inspectProtein=null) {
   for (const gene of rules) {
     const row = document.createElement("button");
     const state = cell?.proteins[gene].state ?? genes[gene];
-    row.innerHTML = `<b>${gene}</b> → <span>${geneKey[gene][1]}</span><strong>${bandValue(gene,state)}</strong>`;
+    row.innerHTML = `<b>${geneName(gene)}</b> → <span>${geneKey[gene][1]}</span><strong>${bandValue(gene,state)}</strong>`;
     row.onclick = ()=>{
       bands.querySelector('[data-gene="'+gene+'"]').click();
       caption.scrollIntoView({block:"center"});
@@ -5479,7 +5536,7 @@ function drawProteinMap(root,genes,cell,select) {
     const unit = time ? "character sites" : gene==="weightGene" ? "weight sites" : "offset site";
     const note = !cell ? proteinJobs[gene] : !count && time ? "Inactive · needs layer 1" : count+" "+unit;
     const variant = different ? `<small class="different">Inherited · ${alleleName(product.allele)}</small>` : "";
-    button.innerHTML = `<span class="coding"><b>${gene}</b><small>${alleleName(genes[gene])}</small></span>
+    button.innerHTML = `<span class="coding"><b>${geneName(gene)}</b><small>${alleleName(genes[gene])}</small></span>
       <span class="makes">→</span>${moleculeIcon(0.45,color)}
       <span><b>${learningProteins[gene]}</b><small>${note}</small>${variant}</span>
       ${product ? siteStrip(product) : ""}`;
@@ -5526,7 +5583,7 @@ function renderSpeciesChart(root) {
           queryGene:"One site per character. The newest character’s learned query tests the keys at earlier positions.",
           keyGene:"One site per character. Its learned match with the query helps decide how much of the value comes through."
         };
-        $("geneProduct").innerHTML = "<b>"+gene+" → "+learningProteins[gene]+" protein</b><p>"+text[gene]+"</p>"+
+        $("geneProduct").innerHTML = "<b>"+geneName(gene)+" → "+learningProteins[gene]+" protein</b><p>"+text[gene]+"</p>"+
           "<small>Slow ×0.8 · Standard ×1 · Fast ×1.2. These alleles set the rate of binding or learning. Each icon represents one protein. Open Genes & proteins for live states.</small>";
         for (const [i,node] of Array.from(models.children).entries()) node.setAttribute("aria-pressed",learningGenes(species)[i]===gene);
       };
@@ -5576,7 +5633,7 @@ function showTraitTable() {
     root.replaceChildren(table);
   }
   table($("genes"),["Gene","Allele","Protein"],Object.entries(selected.genes).map(([key,value])=>
-    [key,formatMath(value),geneKey[key][1]]));
+    [geneName(key),formatMath(value),geneKey[key][1]]));
   table($("weights"),["From","Weight","Signal","Change"],selected.dendrites.map(edge=>
     [titleFor(edge.source),signed(lessonWeight(edge)),signed(lessonWeight(edge)*edge.source.charge),signed(edge.change)]));
 }
@@ -5590,12 +5647,8 @@ function genomeLesson(body) {
     body.textContent = "An input has no genome. Choose a hidden neuron to inspect its genes and proteins.";
     return;
   }
-  const title = cell.role==="output" ? "Output" : line ? "Born in generation "+line.generation : "Founder";
-  body.innerHTML = `<div class="row spread"><strong>${speciesNames[tissue.settings.species]} · ${title}</strong>
-    <button id="drawGenome" class="compact">Draw with these genes</button></div>
-    <div class="row"><button id="watchLive" class="compact">Watch live</button>
-    <button id="birthOfNeuron" class="compact">Birth record</button></div>
-    <button class="compact" id="findChild">Find inherited memory</button>
+  const title = cell.role==="output" ? "Output" : line ? "Born in round "+line.generation : "Present at the start";
+  body.innerHTML = `<small>${speciesNames[tissue.settings.species]} neuron · ${title}</small>
     <div class="genomeTabs"><button id="showProteins">Gene → Protein</button>
       <button id="showGenes">All ${Object.keys(cell.genes).length} genes</button></div>
     <section id="genePanel">
@@ -5603,38 +5656,29 @@ function genomeLesson(body) {
       <div id="liveBands"></div>
     </section>
     <section id="proteinPanel" hidden>
-      <p>Each gene makes one protein. Pick a row to see what its sites remember. Choose All genes for the growth rules.</p>
+      <p>Each gene makes one protein. Tap a row to see what changed as the neuron learned.</p>
       <div class="proteinMap"></div><div id="molecule"></div>
     </section>
-    <details><summary>Parents, inheritance and fitness</summary><p id="ancestry"></p></details>
+    <details><summary>Parents and inheritance</summary>
+      <p id="ancestry"></p>
+      <div class="row"><button id="birthOfNeuron" class="compact">Birth record</button>
+        <button class="compact" id="findChild">Find inherited memory</button></div>
+    </details>
     <details id="traitTable"><summary>All values and weights</summary>
       <div id="genes"></div>
       <h3>Dendrites · ${cell.dendrites.length}</h3>
       <p>Signal is input × weight. Change is the last adjustment to that weight.</p>
       <div id="weights"></div>
-    </details>`;
+    </details>
+    <button id="drawGenome" class="compact">Draw with these genes</button>`;
   $("traitTable").ontoggle = event=>{
     if (event.target.open && event.target.isConnected) showTraitTable();
   };
-  $("watchLive").disabled = !liveNeuron(cell);
-  $("watchLive").onclick = ()=>{
-    const current = liveNeuron(cell);
-    if (!current) {
-      $("watchLive").textContent = "This neuron is gone";
-      return;
-    }
-    closeLesson();
-    watchNeuron(current,activeProtein);
-    openWatch();
-    $("neuronWatch").scrollIntoView({block:"nearest"});
-  };
   $("birthOfNeuron").hidden = !line;
   $("birthOfNeuron").onclick = ()=>{
-    closeLesson();
     birthSubject = liveNeuron(cell) ?? cell;
     $("followBirth").checked = false;
     openWatch(true);
-    $("neuronWatch").scrollIntoView({block:"nearest"});
   };
   $("drawGenome").hidden = cell.role!=="hidden";
   $("drawGenome").title = "Draw a new network with these alleles and fresh protein states";
@@ -5670,9 +5714,10 @@ function genomeLesson(body) {
   drawProteinMap(rack,cell.genes,cell,(gene,count)=>{
     selectGenomeTab(true);
     activeProtein = gene;
+    lessonFrame.protein = gene;
     info.replaceChildren();
     if (!count && gene!=="weightGene") {
-      info.textContent = "This neuron carries "+gene+". Its "+learningProteins[gene]+" protein only uses character sites in layer 1.";
+      info.textContent = "This neuron carries the "+geneName(gene)+". Its "+learningProteins[gene]+" protein only uses character sites in layer 1.";
       if (tissue.readers.length) {
         const visit = document.createElement("button");
         visit.textContent = "Visit a layer 1 neuron";
@@ -5684,7 +5729,8 @@ function genomeLesson(body) {
     else showMolecule(info,cell,gene.slice(0,-4));
     drawScene();
   });
-  showProtein(cell.memory ? "bindingGene" : "biasGene");
+  const current = lessonFrame.protein ?? (liveNeuron(cell)===watched ? watchedGene : null);
+  showProtein(current ?? (cell.memory ? "bindingGene" : "biasGene"));
 
   function showDendrite() {
     info.innerHTML = "<p>One dendrite protein stores a weight at each input wire. Select a wire to see its state. A newborn inherits only matching sites.</p>";
@@ -6009,7 +6055,7 @@ function proteinComparison(cell,site) {
   const variant = recipe===protein.allele ? "" :
     "<p class='different'>The inherited protein still uses "+alleleName(protein.allele)+". Remaking it would use "+alleleName(recipe)+".</p>";
   const response = site.response==null ? "" : "<p>This saved site has a response of "+site.response+".</p>";
-  return `<div class="copyOrigin"><b>${site.gene}</b> → <b>${learningProteins[site.gene]} protein</b>
+  return `<div class="copyOrigin"><b>${geneName(site.gene)}</b> → <b>${learningProteins[site.gene]} protein</b>
     <div>Gene allele ${alleleName(recipe)} · Protein response ${alleleName(protein.allele)}</div></div>`+variant+response;
 }
 
@@ -6022,7 +6068,7 @@ function parameterMemory(name,p) {
       <div>At prediction<br><b>${formatMath(prior)}</b></div>
       <div>Stored now<br><b class="teal">${formatMath(p.value)}</b></div>
     </div>
-    <small>${p.gene} · starting state ${p.initial==null ? "unknown" : formatMath(p.initial)}</small>
+    <small>${geneName(p.gene)} · starting state ${p.initial==null ? "unknown" : formatMath(p.initial)}</small>
     <p>Last change ${withSign(p.change)} · ${p.steps} updates</p>
     <details><summary>How it remembers past training</summary>
       <p>Adam tracks which way to move and how big recent slopes were. These numbers stay with this ${name.toLowerCase()}.</p>
@@ -6547,7 +6593,7 @@ function editCells(on) {
     drawingGenes = null;
     if (tissue.settings.density===0) {
       $("demoTitle").textContent = $("dataName").textContent+" · "+speciesNames[tissue.settings.species]+" neurons";
-      $("demoHint").textContent = "Follow births by layer and watch training updates below. Tap a neuron for a lesson. Choose Protein to follow it live.";
+      $("demoHint").textContent = "Follow births by layer and watch training updates below. Tap a neuron to see its proteins, genes and wires.";
     }
   }
   $("drawingTools").hidden = !on;
@@ -6688,7 +6734,8 @@ function showActivity() {
   $("activeData").textContent = "Train · " + describeSet(dataSets.Train) + "   /   Validate · " + describeSet(dataSets.Valid);
   const updates = tissue.updates;
   const seen = tissue.outputs[0].lessons;
-  $("stepTotals").textContent = `Growth rounds ${tissue.generation.toLocaleString()}  ·  ${seen.toLocaleString()} ${isText() ? "characters" : "images"} studied  ·  ${updateCount(updates)}`;
+  const item = isText() ? "character" : "image";
+  $("stepTotals").textContent = `Growth round ${tissue.generation.toLocaleString()}  ·  ${seen.toLocaleString()} ${item}${seen===1 ? "" : "s"} studied  ·  ${updateCount(updates)}`;
   $("learningEvent").textContent = [trainingEvent,hint].filter(Boolean).join(" · ");
 }
 
@@ -6816,24 +6863,18 @@ function connectGarden() {
   };
   $("watch").onchange = () => { if (inspectingTest()) setRunning(false); refresh(); };
   $("rules").oninput = () => { showRunOptions(); showActivity(); drawScene(); };
-  $("rules").onclose = () => {
-    if (!$("chargeDelta").validity.valid) $("chargeDelta").value = 0.001;
-    showInspector();
-    showRunState();
-    showActivity();
-  };
   $("hidePreview").onclick = () => { clearPrunePreview(); showInspector(); drawScene(); };
   $("applyPreview").onclick = () => runOnce("prune");
   $("pruneNow").onclick = () => {
     if (!$("scanRules").hidden && !$("chargeDelta").reportValidity()) return;
-    $("rules").close();
+    leavePanel();
     runOnce("prune");
   };
   $("previewPrune").onclick = () => {
     if (!$("scanRules").hidden && !$("chargeDelta").reportValidity()) return;
     setRunning(false);
     const doomed = tissue.pruningCandidates(readRules());
-    $("rules").close();
+    leavePanel();
     if (editing) editCells(false);
     prunePreview = doomed;
     $("pruningOverlay").hidden = false;
@@ -6949,8 +6990,6 @@ function connectControls() {
     renderSpeciesChart($("speciesChart"));
     showPanel("guide");
   };
-  $("inspect").onclick = () => openLesson(5);
-  document.querySelectorAll("[data-close]").forEach(button => button.onclick = () => button.closest("dialog").close());
   $("new").onclick = () => { fillSettings(isGuided() ? defaults : tissue.settings); showPanel("setup"); };
   $("emptyLayers").onclick = () => $("settings").elements.density.value = 0;
   $("settings").addEventListener("invalid",event=>{
@@ -6985,7 +7024,7 @@ function connectControls() {
     const name = fields.dataset.value;
     settings.species = showPlannedType();
     if (settings.species!==tissue.settings.species) populations.set(tissue.settings.species,currentExperiment());
-    $("setup").close();
+    leavePanel();
     if (name==="Current") begin(dataset,null,settings,null,false,dataSets);
     else if (name==="Shakespeare") begin(name,null,settings,null,false,textRanges());
     else begin(name,builtins.get(name).samples,settings);
