@@ -24,7 +24,7 @@ The demos start with random weights. Both check that testing left the learned st
 ## Explore while the network runs
 
 - **Prediction** shows the answer, the guess and the votes. Teal marks the answer. Orange marks a wrong guess.
-- **Protein** follows the gold ring. Tap a neuron and pick a protein, then tap a bead to follow one site. Compare its state before and after a batch. Choose **Explain this neuron** to follow its error.
+- **Protein** follows the gold ring. Tap a neuron and pick a protein, then tap a bead to follow one site. Compare its state before and after a learning update. Choose **Explain this neuron** to follow its error.
 - **Births** shows a child, both parents and the donor of copied proteins. Pick a gene to see where its allele came from. A star marks a mutation draw or an edit.
 - **2D** separates the layers. **3D** lets you drag to orbit. Choose **All connections** to draw every wire. Use **Wiring** to find any cell by layer and address, including a cell behind another one.
 - **Speed** slows the run. The three leftmost settings show signals layer by layer. **Trace signal** pauses for one replay. Use the arrows to move one layer at a time.
@@ -35,7 +35,7 @@ Open **Guide**, **Data**, **New network**, the rules or a lesson without stoppin
 
 Press **Follow the error**, or tap a neuron in the Prediction view. The lesson keeps one real example still while the network continues. The lesson and the live scene can show different guesses. Tap another neuron to take a new snapshot.
 
-1. **Life** lets you change a pretend neighborhood and see which counts allow survival.
+1. **Growth** lets you change a pretend neighborhood and see which counts allow survival.
 2. **Signal** shows one incoming signal multiplied by the weight on the receiving neuron’s dendrite. The neuron adds the other signals and its bias.
 3. **Error** starts at a vote. If the right answer gets 60%, the error for that output is `0.60 − 1 = −0.40`. The negative sign says raising this score a little will help. Follow the orange wire back to the selected neuron.
 4. **Slope** shows how a small weight change affects loss, the penalty for a bad guess. Open the apple picture and switch between boxes of apples and the actual neuron.
@@ -47,7 +47,7 @@ flowchart LR
   S -->|"× local error −0.4"| L["Estimated loss change<br/>−0.008"]
 ```
 
-This example illustrates the chain rule. Multiply the rates along the path. The weight’s slope is `input × local error`. The message sent back to the previous neuron is `weight × local error`. Each neuron adds messages from all its receivers and accounts for its own activation. For an update it averages the slopes from a batch and uses Adam, so a single example may point a different way from the final adjustment.
+This example illustrates the chain rule. Multiply the rates along the path. The weight’s slope is `input × local error`. The message sent back to the previous neuron is `weight × local error`. Each neuron adds messages from all its receivers and accounts for its own activation. For an update it averages the slopes from a group of examples called a batch and uses Adam, so a single example may point a different way from the final adjustment.
 
 ## Pick data and keep the network
 
@@ -66,17 +66,19 @@ Image and text networks are separate. Use **Data** to switch between them in the
 
 ## Grow and prune
 
-**Manual controls** opens the switches for the current network. A pass means going through the training set once. A batch is a small group of examples used for one update.
+Choose **Manual controls** to work with your current network. **Step** does each checked action once. **Run** repeats those same steps. You can change the switches while it runs.
 
-| Switch | What it does |
+| Switch | What happens on each step |
 |---|---|
-| Grow | Advance one generation. Empty sites can gain neurons. Crowded or isolated neurons can die. Survivors keep their learned connections. |
-| Train | Learn from examples. Turn Grow off to hold the wiring fixed. |
-| Prune | Remove neurons that fail the selected rules. Use **Life & pruning** to choose them. |
+| **Grow** | Neurons count their neighbors. New neurons can appear. Crowded or isolated neurons can die. |
+| **Train** | Neurons learn from the next examples. They adjust the weights in their own dendrites. |
+| **Prune** | Remove neurons that meet the rules you chose under **Growth & pruning**. |
 
-**Run** repeats the checked actions. **Step** does one round. **Single actions** does one operation. With both Grow and Train checked, **Life every** sets how many batches separate generations. Use **Until paused** for continuous learning. **To end of pass** stops after the current pass. **To validation goal** checks your target at pass boundaries. A goal can be unreachable.
+Try **Draw neurons → Draw 3 in a row**. Leave only **Grow** checked and press **Step**. Turn on **Train** too and press **Run**. Turn off **Grow** to keep learning with the same neurons. With all three on, each step prunes first, then grows, then trains. Some steps leave the same number of neurons because no site meets a birth or death rule.
 
-Choose **Life & pruning → Pause & preview**. Purple squares mark exactly which neurons qualify. Choose **Prune marked cells** or **Cancel**. The learned rule checks each neuron's thresholds after a grace period. The two signal rules compare forward and reverse signal ranges. **OR** keeps cells that vary in either direction. **AND** requires both. Signal scans can remove cells even before training. Outputs always stay.
+**Run until I pause** keeps training. **Stop after one pass** finishes the current trip through the examples. **Stop at my target score** checks the score on separate validation examples after each pass. A target can be out of reach.
+
+Choose **Growth & pruning → Pause & preview**. Purple squares mark exactly which neurons qualify. Choose **Prune marked cells** or **Cancel**. To remove just the lowest 5%, uncheck the other removal rules before choosing **Lowest 5%**. The learned rule checks each neuron's thresholds after a grace period. The two signal rules compare forward and reverse signal ranges. **OR** keeps cells that vary in either direction. **AND** requires both. Signal scans can remove cells even before training. Outputs always stay.
 
 ## Genes and proteins
 
@@ -110,7 +112,7 @@ flowchart LR
 
 | Chromosome | Genes and roles |
 |---|---|
-| Life | Birth, isolation, crowding and mutation probability |
+| Growth | Birth, isolation, crowding and mutation probability |
 | Wiring | Radius, depth and dendrite limit |
 | Signal | Learning rate, leak and weight decay |
 | Survival | Grace period and minimum activity, error, strength and contribution |
@@ -131,11 +133,15 @@ flowchart LR
 
 **Try a change.** In manual mode, pause at the end of a batch and select the neuron again. **Modify a site** changes one selected state. **Remake whole protein** uses the current allele and resets all sites on that protein, including their optimizer history. **Draw with these genes** starts a new drawing with the selected neuron’s alleles and fresh proteins. Keep Birth at the inherited value to use the exact genes.
 
-**Inheritance.** Under **Life & pruning**, enable **Copy proteins and their states at birth**. A child can receive a copied bias, dendrites connected to the very same surviving source objects, and a compatible layer 1 memory bank. The first parent donates unless a layer 1 child needs the second parent’s memory. New connections start with fresh weight sites. Each rule protein takes its setting from the child’s allele. Learning averages on copied proteins transfer. Pending gradients, age, activity, fitness and the displayed example stay separate. Disable copying to compare with genes alone. Copying defaults on for Transformer neurons.
+**Inheritance.** Under **Growth & pruning**, enable **Copy proteins and their states at birth**. A child can receive a copied bias, dendrites connected to the very same surviving source objects, and a compatible layer 1 memory bank. The first parent donates unless a layer 1 child needs the second parent’s memory. New connections start with fresh weight sites. Each rule protein takes its setting from the child’s allele. Learning averages on copied proteins transfer. Pending gradients, age, activity, fitness and the displayed example stay separate. Disable copying to compare with genes alone. Copying defaults on for Transformer neurons.
 
 **Selection.** Transformer also starts with **Favor helpful parents in local contests**. For each parent, draw two neighboring cells and favor the one with the higher moving estimate of the cost of silencing it, computed from minus its signal times the incoming loss derivative. This local estimate can be wrong. The birth count, inheritance, mutation and survival rules still apply. Compare the selection settings on the same text and seed to see how they affect growth.
 
 ## How the Transformer reads
+
+Read the strip from left to right. The same characters run down the left side of the network, oldest first. **␣** means a space. **↵** means a new line. Tap a character to inspect that moment while training continues.
+
+The text is one line. Why does **All connections** show a grid? Each of the 12 places has 65 possible characters. Think of them as switches. If the first character is **T**, the **T** switch at place 1 is on and the other 64 are off. The grid puts the 12 places in rows and the 65 choices in columns. **Wiring grid** shows their physical addresses on the 28 × 28 input layer. The network uses 780 of the 784 sites. The four spare sites stay off.
 
 The first hidden layer uses sparse, local attention. Each reader owns a scalar query, key and value for each character, plus binding sites. It reserves a few slots within its wiring budget for positions in its inherited span. Positions are counted from the newest character, one step back. Brighter purple lines mean greater attention.
 
@@ -148,8 +154,8 @@ One reader gives each available position a score of `query × key / temperature 
 
 After each training example, a character’s binding moves toward its total attention share. Its response fraction is `(1 − retention) × protein responsiveness`, capped at 1. Repeated characters combine their shares. Unseen characters keep their state. Binding stores exposure, while the rolling window supplies the actual character order.
 
-- The demo opens with 32 consecutive examples, then shuffles the rest of 32,768 training examples. Each batch has 32 examples. Growth runs every 256 batches. Validation uses 512 examples. The final test uses 2,048 separate examples.
-- **Read in order** advances a character at a time. During a shuffled pass it sorts only the remaining examples. The next pass is continuous.
+- The demo starts one character at a time so you can watch the text move. After the first 32 characters, each step trains on 32 examples in shuffled order. Grow runs once on every step. The network practices on 32,768 examples, checks progress on 512 others and takes a separate test on 2,048 more with learning off.
+- **Follow book order** advances a character at a time. During a shuffled pass it sorts only the remaining examples. The next pass is continuous.
 - **Write 100 characters** samples from the learned probabilities using the latest 12 characters. Short prompts use leading spaces. Writing, validation and testing leave the proteins unchanged.
 
 The single HTML file includes excerpts from [Andrej Karpathy’s Tiny Shakespeare corpus](https://github.com/karpathy/char-rnn/blob/master/data/tinyshakespeare/input.txt). The first 100,012 characters provide up to 100,000 training examples. The final 2,584 characters supply the default validation and test passages with their contexts.
@@ -164,21 +170,21 @@ The single HTML file includes excerpts from [Andrej Karpathy’s Tiny Shakespear
 
 **Growth.** Each hidden site sees up to 26 hidden neighbors. Everyone reads the same generation. A potential parent must match the local birth count. A child inherits traits separately from two randomly chosen neighbors, with possible mutation, and must match the birth count too. A cell dies at or below its isolation threshold or at or above its crowding threshold unless contribution protection applies. A surviving connection keeps both its weight and optimizer memory. Vacant slots can accept new inputs. A full cell keeps its connections even when new neighbors appear.
 
-**Pruning.** Open **Life & pruning** to combine low activity, weak error, small weights or low contribution. Activity and error magnitude use exponential moving averages with 2.5% weight on the latest training sample. Contribution is their product. Each cell judges these quantities against its own thresholds after its grace period. Rank pruning optionally compares eligible cells across the population. Optional epoch-end pruning and growth are off by default. Enabling one schedules it at epoch boundaries when the corresponding run switch is off.
+**Pruning.** Open **Growth & pruning** to combine low activity, weak error, small weights or low contribution. Activity and error magnitude use exponential moving averages with 2.5% weight on the latest training sample. Contribution is their product. Each cell judges these quantities against its own thresholds after its grace period. Rank pruning optionally compares eligible cells across the population. Optional epoch-end pruning and growth are off by default. Enabling one schedules it at epoch boundaries when the corresponding run switch is off.
 
 ## Controls and shortcuts
 
 | Control | What it shows or changes |
 |---|---|
 | Run / Pause · Space | Repeat the checked actions. T toggles training. Speed controls the delay between steps. |
-| Train one batch · N | One update. The default batch contains 20 training images. |
-| Accuracy / Loss | Toggle the training and validation curves for up to 100 epochs. Lower cross-entropy is better. Metrics refresh after each epoch and population edit. |
+| N | Pause and take one training step. With images the default group has 20 examples. **Follow book order** takes one character at a time. |
+| Accuracy / Loss | Compare the last 100 scores. Higher accuracy and lower loss are better. Image training checks progress after each pass. Text training also checks along the way. |
 | ‹ / › · arrow keys | Browse validation images independently of the shuffled training sequence. The inspected output stays selected even if the winning class changes. |
 | 2D / 3D · 2 or 3 | Flat planes or an orbiting stack. Scroll in 3D to zoom and use Fit view to reset. |
-| Color selector · G | Charge and error show signs. Weight strength and change use mean absolute values. Brightness is scaled separately within each plane. |
-| Reverse signal | Start with one vote at the selected output and sum weighted paths backward. This shows connectivity. Backprop error includes the target and activation derivatives. |
+| Color selector · G | Signal and error show positive or negative values. Weight strength and change use mean absolute values. Brightness is scaled separately within each plane. |
+| Reverse signal | Start with one vote at the selected output and sum weighted paths backward. This shows connectivity. Error going back includes the target and activation derivatives. |
 | All connections / Selected cell | Draw every connection or focus on the selected cell's incoming wires. Selecting an input shows its receivers. |
-| Strongest paths / Layer skips | Highlight one strongest eligible path per receiver, up to 350 lines. The display limit never changes the math. |
+| Strongest paths / Wires that skip layers | Highlight one strongest eligible path per receiver, up to 350 lines. The display limit never changes the math. |
 | Edit neurons | In 2D, click a hidden site to draw or erase a neuron. A starting density of zero gives a blank canvas. |
 | Grow once · A / Prune once · P | Pause learning and apply one population change. Run with only Grow checked repeats without training. |
 | New network | Set seed, density, layers, radius, depth, budget, learning rate, batch and initialization. Turn off individual traits for uniform network settings. |
@@ -216,7 +222,7 @@ flowchart TD
   Demo --> Batch["trainOnScreen → learnNextExample"]
   Frame --> Selection["stepSelection"]
   Selection -->|Train| Manual
-  Selection -->|Life step| Life
+  Selection -->|Grow or Prune| Population
   Manual["Manual · advanceBatch → learnNextExample"]
   Manual --> Predict
   Demo --> Test["testOneImage → predict only"]
@@ -224,8 +230,8 @@ flowchart TD
   Batch --> Predict["predict → Cell.fire"]
   Predict --> Error["propagateError → Cell.sendError"]
   Error --> Update["Cell.learn → Cell.adjust"]
-  Frame --> Life["changePopulation"]
-  Life --> Grow["Tissue.prune / Tissue.grow"]
+  Demo --> Population["changePopulation"]
+  Population --> Grow["Tissue.prune / Tissue.grow"]
   Grow --> Connect["Tissue.connect → Cell.growDendrites"]
   Update --> Draw["displayImage or refresh → drawScene"]
   Connect --> Draw
