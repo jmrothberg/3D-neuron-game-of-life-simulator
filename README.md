@@ -78,7 +78,7 @@ Watch the board on the left and the growing layers beside it. Orange squares in 
 2. **Watch one step** with **Step**. With all three switches on, the network prunes, grows one generation and studies the next 32 boards. Turn off any switch to leave that action out. **Run** repeats. At the default batch size, the two fastest speeds show every 256 or 1,024 boards. With 12 boards per step, they show every 96 or 384.
 3. **Inspect a neuron** with **Neuron → Genes**. Tap a protein and choose a site. **Births** shows the copy received at birth. **Attention** draws purple paths from the proposed start and destination squares. **Wires** lists the regular dendrites that carry signals between layers.
 4. **Check progress** on the first 96 training and validation boards or the entire range when smaller. The demo finishes one pass, checks all 4,096 validation boards and then scores 8,192 different test boards. Choose **Run until I pause** for more passes. The target score uses validation legality.
-5. **Play against model** below the network pauses learning. Pick your color before starting. Click your piece and its destination. An illegal first choice stays visible in the game message and the model plays its highest scoring legal move. The model promotes to a queen. You can choose your promotion. **End game** returns to the same neurons.
+5. **Play against model** below the network pauses learning. Pick your color before starting. Click your piece and its destination. Games and tests try #1, #2, #3 and so on until they reach a legal move. You see the rank it used. Ties go to the lower pair number. The model promotes to a queen. You can choose your promotion. **End game** returns to the same neurons.
 
 ```mermaid
 flowchart LR
@@ -86,8 +86,10 @@ flowchart LR
   Cells --> Choices["Rank 4,096 square pairs"]
   Choices --> First["First choice"]
   First --> Test["Check legality and<br/>agreement with Stockfish"]
-  First --> Play["Game only<br/>play highest legal choice"]
-  Teacher["Stockfish move"] --> Loss["Two training errors"]
+  Choices --> Play["Game and test<br/>Take the first legal choice"]
+  Play --> Match["Does the played move<br/>match Stockfish?"]
+  Teacher["Stockfish move"] --> Loss["Training errors"]
+  Ratings["Optional cost of each choice"] --> Loss
   Rules["Allowed and illegal pairs"] --> Loss
   Loss -->|Backpropagation| Cells
 ```
@@ -106,15 +108,44 @@ The embedded game data comes from [Fishtest run 653a3f3acc309ae83955f225](https:
 
 Each record stores an opening position, result and one byte per move. The byte identifies the played move in the legal list produced by [chess.js 1.4.0](https://github.com/jhlywa/chess.js). Its BSD license is in the HTML. `GameBoards` reconstructs one game at a time and caches a small sample for progress checks. The network only receives the current board. The move list is used to replay games and compute training errors.
 
-### How the two errors work
+### How a neuron learns from mistakes
 
 A move starts with the same chances as every other pair of squares before the neurons add their scores. The network considers empty starts, friendly destinations and even moves that go nowhere. The legality score counts the first choice **before** a rules check.
 
 - **Teacher error** raises the score of the Stockfish move. Its slope is the move’s probability minus 1 for the teacher’s pair, or minus 0 for another pair.
 - **Rules error** raises legal moves and lowers illegal moves. The neuron compares a separate estimate of legality with 1 for allowed and 0 for forbidden. Each group gets a total weight of 8, divided among its members.
+- **Cost error** asks how expensive each legal choice is. Suppose the model splits its votes evenly between a move that costs 0 points and one that costs 6. Its average cost is 3. The costly move gets a push down and the cheaper one gets a push up. The Cost sensor multiplies each choice’s share of legal votes by its cost minus the average, then by its sensitivity.
 - **Practice** uses all legal square pairs and a sample of wrong pairs on that same board. Training always uses the next real board. Only proposed moves within the current board are sampled. The screen recomputes a full ranking after an update. **How does the error travel back?** works through that full ranking with the current weights.
 
-Each hidden neuron has a small attention mechanism. A piece query multiplies a relative move key and a value determined by the destination, intervening squares, rank, file and special rights. Each neuron’s normal wired signal adjusts the size of its contribution. A shared softmax converts the sum of all votes to move probabilities. One wired output cell adds a common bias to the separate legal-or-illegal estimates. The attention sites belong to the receiving neuron, alongside its regular dendrites. There is no game-tree search.
+**Where the costs come from.** The first 1,024 recorded games have an extra score for each of 3,781,368 legal alternatives on 140,827 boards. Stockfish 19 analyzed all choices at depth 5. A cost point is a drop of about half a pawn compared with the recorded move, rounded and limited to 0–15. A better or equally good move gets zero. A forced mate counts as the extreme end of the scale. These short searches can make mistakes. Later games teach the recorded move and legality. To repeat just the rated examples, choose **Data → Edit sets**, set training to game 1, count 1,024, then **Apply to this network**. This restarts the training range and clears unfinished batches.
+
+### How a neuron can recognize a pattern
+
+Choose **Neuron → Genes → Association gene → Link memory**. Each shape shows a starting symbol in teal and an endpoint in orange. Only training can add marks. The protein remembers relative spacing, which symbol started the link and whether something was in the way. For example, it can learn that a particular symbol often links two squares across and one up.
+
+```mermaid
+flowchart LR
+  A["Association gene<br/>e.g. 2 marks"] --> M["Link memory<br/>starts empty"]
+  B["Allowed pairs between<br/>occupied spaces"] -->|Training only| M
+  M --> C["Count familiar links near<br/>the two chosen spaces"]
+  G["Context gene"] --> P["Context protein<br/>245 adjustable sites"]
+  C --> P
+  P --> Vote["This neuron's vote"]
+  S["Symbol × offset × path and target"] --> Vote
+  W["Signal from its own dendrites"] --> Vote
+```
+
+The Grid neuron treats the input as two groups of symbols. Its Link memory stores the patterns that have reached its threshold. The Context protein learns which patterns help. It compares links near the start with links at the end after lifting the starting symbol. It sees whether each group has zero, one or several links and where a single link came from. No protein is told what a knight does or how much a queen is worth.
+
+The board reader encodes special rights and square contents. Each hidden neuron adds its learned context to its symbol, offset, path and target vote. Its wired signal changes the strength of its vote. A softmax converts all the votes into probabilities. A separate output neuron owns the bias, Validity sensor and Cost sensor. During a game the neurons rank all 4,096 pairs before the rules check. The game never calls Stockfish.
+
+### How a neuron learns more cautiously
+
+The **Maturity gene** sets how quickly a neuron slows down. Its **Update counter** counts the batches that this neuron has finished. Its **Learning rate protein** starts at its own Rate allele. Open **Neuron → Genes** to compare the starting and current rates. The same rule applies to images, text and grids.
+
+`current rate = starting rate × (0.12 + 0.88 / √(1 + updates / maturity allele))`
+
+A newborn that copies working proteins receives the donor’s count and its own copy of the Link memory, including marks waiting for the next update. A genes-only newborn starts with zero updates and empty memory. A mutation can change the child’s allele. An inherited Link memory retains the threshold of the copied molecule.
 
 ### How to tell whether it plays well
 
@@ -162,9 +193,9 @@ Open **Data**. The examples determine which neurons you get.
 
 | Dataset | Neuron | Genes and corresponding proteins per neuron | Outputs |
 |---|---|---:|---|
-| MNIST or Fashion MNIST | Image | 17 | 10 digits or clothing classes |
-| Tiny Shakespeare | Transformer | 25 | 65 possible next characters |
-| Chess · Stockfish | Chess | 21 per hidden neuron | 4,096 square pairs and one rule bias |
+| MNIST or Fashion MNIST | Image | 19 | 10 digits or clothing classes |
+| Tiny Shakespeare | Transformer | 27 | 65 possible next characters |
+| Chess · Stockfish | Grid | 25 per hidden neuron | 4,096 square pairs and one rule bias |
 
 1. Expand **Edit sets**. **Training** teaches, **validation** checks progress, and **test** measures the finished network. Set the first example and count for each. Examples start at 1. Keep the ranges separate. Leave 12 unused examples between text ranges so they share no context.
 2. Choose **Apply to this network** to keep its neurons, genes, proteins, weights and learning history. A new validation range keeps the training order. A new training range restarts the order and pass count and clears any unfinished batch. Changes to either range restart the score graph.
@@ -194,7 +225,7 @@ Choose **Growth & pruning → Pause & preview**. Purple squares mark exactly whi
 
 Use **Guide → Genes, proteins and memory** to compare chromosomes. Choose **Neuron → Genes → All genes** for its actual chromosome, or **Gene → Protein** to inspect changing sites. Pick one row, then choose **Live protein** to watch that same protein learn. The biological terms describe a computer model.
 
-Image neurons have 18 genes, Transformer neurons have 26 and hidden chess neurons have 22. The chess output has 18 because it has no square-pair attention. Input sites just supply signals.
+Input sites supply signals. Every trainable neuron has 19 common genes. Transformer neurons have 8 more. A Grid hidden neuron has 6 more, and a Grid output neuron has 2 more.
 
 Each gene produces **one simulated protein per neuron**. The allele sets a starting property. Rule proteins control local decisions such as birth, wiring and survival. Learning proteins have sites that change through training. Those changes model **post-translational modification**. A gene mutation changes the instructions for making a protein. Modifying a site changes what the current protein does.
 
@@ -226,22 +257,29 @@ flowchart LR
 |---|---|
 | Growth | Birth, isolation, crowding and mutation probability |
 | Wiring | Radius, depth and dendrite limit |
-| Signal | Learning rate, leak, weight decay and batch size |
+| Signal | Learning rate, maturity, leak, weight decay and batch size |
 | Survival | Grace period and minimum activity, error, strength and contribution |
 | Time | Span, read count, retention and attention temperature in Transformer neurons |
 | Proteins | Weight and bias in all three types, plus binding and value in Transformer neurons |
 | Attention | Query and key in Transformer |
-| Chess | Piece, offset, landing and path in Chess neurons |
+| Grid | Symbol, offset, target, path and context |
+| Feedback | Association in Grid hidden neurons, validity and cost in the Grid output |
 
 | Gene | Protein | What a site remembers |
 |---|---|---|
 | Batch gene | Batch counter | How many training examples this neuron has counted and how many it needs before updating. |
 | Weight gene | Dendrite | One site for each incoming wire stores its weight and learning history in the receiving neuron. |
 | Bias gene | Bias | A single site stores the resting offset and its learning history. |
-| Piece gene | Piece query | 13 sites for the 12 pieces and empty squares. |
-| Offset gene | Move key | 120 combinations of forward or backward and sideways distances. |
-| Landing gene | Landing value | 13 possible contents of the destination. |
-| Path gene | Path value | 17 sites for intervening pieces, rank, file and special rights. |
+| Maturity gene | Update counter | Counts completed local updates. |
+| Rate gene | Learning rate | The current step size, which falls as the counter goes up. |
+| Association gene | Link memory | Marks and pending observations by symbol, spacing and path. |
+| Symbol gene | Symbol query | Which input symbol starts the pair. |
+| Offset gene | Offset key | 120 possible distances along and across the grid. |
+| Target gene | Target value | Which symbol occupies the other end. |
+| Path gene | Path value | 17 signals for intervening symbols, position and input labels. |
+| Context gene | Context | How familiar links around the two spaces change this neuron’s vote. |
+| Validity gene | Validity sensor | How much weight to give feedback about allowed actions. |
+| Cost gene | Cost sensor | Sensitivity, last average cost and number of rated examples. |
 | Binding gene | Binding | Each character site stores a bound fraction. Exposure adjusts it toward that character’s share. |
 | Value gene | Value | A learned signal for each character. |
 | Query gene | Query | The newest character’s site supplies the query. |
@@ -251,11 +289,11 @@ flowchart LR
 
 **Try a change.** In manual mode, pause when the chosen neuron finishes its own batch and select it again. **Modify a site** changes one selected state. **Remake whole protein** uses the current allele and resets all sites on that protein, including their optimizer history. **Start empty with these genes** starts a new drawing with the selected neuron’s alleles and fresh proteins. Keep Birth at the inherited value to use the exact genes.
 
-**Inheritance.** Under **Growth & pruning**, enable **Copy proteins and their states at birth**. A child can receive a copied bias, dendrites connected to the very same surviving source objects, and compatible memory or chess protein sites. The first parent donates unless a layer 1 child needs the second parent’s memory. New connections start with fresh weight sites. The child gets independent copies of the donor’s Batch counter, pending slopes on matching sites and learning averages. A new site starts with zero saved slope. Age, activity and fitness start fresh. Disable copying for genes alone and an empty counter.
+**Inheritance.** Under **Growth & pruning**, enable **Copy proteins and their states at birth**. A child can receive a copied bias, dendrites connected to the very same surviving source objects, and compatible memory or grid protein sites. The first parent donates unless a layer 1 child needs the second parent’s memory. New connections start with fresh weight sites. The child gets independent copies of the donor’s Batch counter, pending slopes on matching sites and learning averages. A new site starts with zero saved slope. Age, activity and fitness start fresh. Disable copying for genes alone and an empty counter.
 
 The Batch gene comes from one parent. With individual traits on, a mutation can change the size by one within the range 1–100. The working counter can come from the other parent. For example, a child with gene 5 that inherits a counter at 2 of 3 finishes that batch with one more example, then counts in fives. Choose **Births → Batch** to compare the parents, the child’s allele and the counter at birth.
 
-**Selection.** Chess and Transformer neurons start with **Favor helpful parents in local contests**. For each parent, draw two neighboring cells and favor the one with the higher moving estimate of the cost of silencing it, computed from minus its signal times the incoming loss derivative. This local estimate can be wrong. The birth count, inheritance, mutation and survival rules still apply. Compare the selection settings on the same text and seed to see how they affect growth.
+**Selection.** Grid and Transformer neurons start with **Favor helpful parents in local contests**. For each parent, draw two neighboring cells and favor the one with the higher moving estimate of the cost of silencing it, computed from minus its signal times the incoming loss derivative. This local estimate can be wrong. The birth count, inheritance, mutation and survival rules still apply. Compare the selection settings on the same text and seed to see how they affect growth.
 
 ## How the Transformer reads
 
@@ -317,23 +355,23 @@ Each configuration trained for eight epochs on the first 400 bundled MNIST digit
 
 | Setting | Mean dendrites in network | Validation accuracy | Validation loss | ms / epoch |
 |---|---:|---:|---:|---:|
-| **Auto, zero bias, radius 9, depth 2, cap 48** | **21,712** | **84.0%** | **0.608** | **152** |
-| Fixed fan-in of 5 | 21,712 | 62.4% | 2.993 | 153 |
-| Random bias | 21,712 | 83.4% | 0.613 | 151 |
-| Calibrated | 21,712 | 82.2% | 0.668 | 160 |
-| Depth 1 | 20,904 | 82.8% | 0.674 | 147 |
-| Depth 3 | 21,999 | 83.2% | 0.622 | 152 |
-| Radius 3 | 8,540 | 71.0% | 0.955 | 72 |
-| Radius 14 | 22,550 | 81.0% | 0.626 | 159 |
-| Cap 24 | 11,253 | 80.4% | 0.633 | 91 |
-| Cap 72 | 30,281 | 83.4% | 0.607 | 205 |
-| Uniform network traits | 25,682 | 83.4% | 0.602 | 182 |
+| **Auto, zero bias, radius 9, depth 2, cap 48** | **21,712** | **83.6%** | **0.606** | **201** |
+| Fixed fan-in of 5 | 21,712 | 62.2% | 3.019 | 197 |
+| Random bias | 21,712 | 83.6% | 0.609 | 201 |
+| Calibrated | 21,712 | 82.4% | 0.666 | 204 |
+| Depth 1 | 20,904 | 83.0% | 0.670 | 191 |
+| Depth 3 | 21,999 | 82.8% | 0.618 | 201 |
+| Radius 3 | 8,540 | 70.6% | 0.963 | 91 |
+| Radius 14 | 22,550 | 81.2% | 0.624 | 207 |
+| Cap 24 | 11,253 | 80.0% | 0.634 | 113 |
+| Cap 72 | 30,281 | 83.2% | 0.603 | 303 |
+| Uniform network traits | 25,682 | 83.0% | 0.600 | 238 |
 
-The defaults averaged 99.5% training accuracy and 84.0% validation accuracy. Training accuracy alone overstates performance. The small differences among the depth settings are uncertain on 100 shared validation images. A cap of 24 is useful for faster experiments. Times are approximate and depend on the machine. These are validation scores. The guided run uses a sparser starting population, growth, six passes and a separate test.
+The defaults averaged 99.5% training accuracy and 83.6% validation accuracy. Training accuracy alone overstates performance. The small differences among the depth settings are uncertain on 100 shared validation images. A cap of 24 is useful for faster experiments. Times are approximate and depend on the machine. These are validation scores. The guided run uses a sparser starting population, growth, six passes and a separate test.
 
 ## Read and check the program
 
-Start with `prepareDemo` and `advanceDemo` for MNIST. For Shakespeare, follow `startTransformerDemo`, `stepSelection` and `advanceBatch`. For chess, follow `chessDemo`, `chessStep`, `learnNextExample` and `BoardAttention`. Manual runs share `runStepsForFrame`. Inside each cell, `finishExample` asks `BatchCounter.countExample` whether to adjust its weights. Each receiving neuron owns its weights. `captureLesson` copies one prediction and the cell graph for inspection. The live clock continues in `frame`.
+Start with `prepareDemo` and `advanceDemo` for MNIST. For Shakespeare, follow `startTransformerDemo`, `stepSelection` and `advanceBatch`. For chess, follow `chessDemo`, `chessStep`, `learnNextExample` and `PairAttention`. Manual runs share `runStepsForFrame`. Inside each cell, `finishExample` asks `BatchCounter.countExample` whether to adjust its weights. Each receiving neuron owns its weights. `captureLesson` copies one prediction and the cell graph for inspection. The live clock continues in `frame`.
 
 ```mermaid
 flowchart TD
@@ -346,7 +384,7 @@ flowchart TD
   Selection -->|Grow or Prune| Population
   Manual["Manual · advanceBatch → learnNextExample"]
   Selection --> Chess["chessStep → learnNextExample"]
-  Chess --> Attention["BoardAttention.predict → backpropagate"]
+  Chess --> Attention["PairAttention.predict → backpropagate"]
   Attention --> Error
   Manual --> Predict
   Demo --> Test["testOneImage → predict only"]
@@ -364,7 +402,7 @@ flowchart TD
   Connect --> Draw
 ```
 
-In the browser console, `await verifyChessArchive()` replays the entire game archive and checks the separation from the board sets. This can take several minutes. `checkBatchLearning()` checks neurons with different batch sizes, mutation, inheritance and read-only examples. `checkChessLearning()` checks recorded game order, move counts, numerical slopes, unfiltered ranking, inherited sites and read-only scoring. `checkMemoryLearning()` checks sparse reads, projection gradients, frozen evaluation and independent inheritance. `await checkLearning()` checks wiring limits, numerical gradients across a skip, pruning immunity, surviving synapses, growth from three drawn neurons and signal checks. `await studyMNIST()` runs the 55 trials behind the table in separate networks. Timing varies with hardware and browser load.
+In the browser console, `await verifyChessArchive()` replays the entire game archive and checks the separation from the board sets. This can take several minutes. `checkBatchLearning()` checks neurons with different batch sizes, mutation, inheritance and read-only examples. `checkChessLearning()` checks game order, numerical slopes including cost, raw and ranked choices, inheritance and read-only scoring. `checkGridLearning()` tests the same proteins on symbols without a game engine. `checkMemoryLearning()` checks sparse reads, projection gradients, frozen evaluation and independent inheritance. `await checkLearning()` checks wiring limits, numerical gradients across a skip, pruning immunity, surviving synapses, growth from three drawn neurons and signal checks. `await studyMNIST()` runs the 55 trials behind the table in separate networks. Timing varies with hardware and browser load.
 
 The single [HTML file](https://raw.githubusercontent.com/jmrothberg/3D-neuron-game-of-life-simulator/main/neurosim_web.html) includes the code and demo data. Download it to run offline in a modern browser.
 
