@@ -3703,7 +3703,6 @@ function configureTask() {
   $("textLab").hidden = !text;
   $("writing").hidden = true;
   $("sampleNote").textContent = "";
-  $("neuronType").textContent = speciesNames[tissue.settings.species]+" neurons";
   showDataName();
   $("onlyTime").hidden = !text;
   if ($("onlyTime").hidden && $("paths").value==="time") $("paths").value="focus";
@@ -3715,7 +3714,6 @@ function configureTask() {
   $("activeData").title = $("dataButton").title = "Choose examples for this network";
 
   if (text) {
-    $("demoTitle").textContent = "Tiny Shakespeare · " + speciesNames[tissue.settings.species] + " neurons";
     $("demoHint").textContent = "Purple lines show which characters a neuron reads. Tap a neuron to watch its memory change.";
     $("trainingLabel").textContent = "Train · first " + Math.min(512,training.length);
   }
@@ -3725,7 +3723,12 @@ function configureTask() {
 // Switch tasks without overwriting the other population or its training order.
 const populations = new Map();
 function showDataName() {
-  $("dataName").textContent = isText() ? "Tiny Shakespeare" : dataSets.Train.source.id==="Fashion" ? "Fashion MNIST" : dataSets.Train.source.name;
+  const source = dataSets.Train.source;
+  const name = isText() ? "Tiny Shakespeare" : source.id==="Fashion" ? "Fashion MNIST" : source.name;
+  const neurons = speciesNames[tissue.settings.species]+" neurons";
+  $("dataName").textContent = name;
+  $("neuronType").textContent = neurons;
+  $("demoTitle").textContent = name+" · "+neurons;
 }
 
 function switchTask(species) {
@@ -3860,7 +3863,7 @@ function endTransformerGuide() {
   $("demoNumbers").hidden = true;
   $("shakespeare").classList.remove("replay");
   $("shakespeare").textContent = "Run Transformer demo";
-  $("demoTitle").textContent = "Tiny Shakespeare · Transformer neurons";
+  showDataName();
   $("demoHint").textContent = "Run repeats the checked actions. Tap a neuron to watch it learn.";
 }
 
@@ -4348,7 +4351,6 @@ function applyDataSets(testNow,draw=false) {
     $("testReport").textContent = `Read-only test · ${describeSet(dataSets.Test)} · ${Math.round(result.accuracy*samples.length)}/${samples.length} correct · loss ${result.loss.toFixed(3)}`;
   }
   refresh();
-  $("demoTitle").textContent = $("dataName").textContent+" · "+speciesNames[tissue.settings.species]+" neurons";
   $("demoHint").textContent = "Run repeats the checked actions. Choose Draw neurons for empty layers or Edit neurons to add to this network.";
   message(switching ? "Use Data to switch back to your other network." : "Kept cells, dendrites, proteins and learning history.");
 }
@@ -4592,13 +4594,13 @@ function begin(name, samples, settings, saved = null, guided = false, sets = nul
   deaths = [];
   leavePanel();
   if (tissue) setRunning(false);
+  endTransformerGuide();
   if (!guided) setGuidedView(false);
   dataSets = sets;
   dataset = sets.Train.source.id ?? "Custom";
   training = lessons;
   validation = examplesIn(sets.Valid);
   $("testReport").textContent = "";
-  endTransformerGuide();
   tissue = network;
   resetNeuronWatch();
   reverseClass = 0;
@@ -4754,7 +4756,7 @@ function setGuidedView(guided) {
     walkthrough = null;
     $("runDemo").textContent = "Run MNIST demo";
     $("demoNumbers").hidden = true;
-    $("demoTitle").textContent = "Manual controls";
+    if (tissue) showDataName();
     $("demoHint").textContent = "Check Grow, Train or Prune and press Run. Change the switches at any time. Edit neurons adds to the current network.";
     $("demoSeed").disabled = $("randomSeed").disabled = false;
   }
@@ -6592,7 +6594,7 @@ function editCells(on) {
   else {
     drawingGenes = null;
     if (tissue.settings.density===0) {
-      $("demoTitle").textContent = $("dataName").textContent+" · "+speciesNames[tissue.settings.species]+" neurons";
+      showDataName();
       $("demoHint").textContent = "Follow births by layer and watch training updates below. Tap a neuron to see its proteins, genes and wires.";
     }
   }
