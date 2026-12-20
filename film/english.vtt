@@ -1,0 +1,67 @@
+WEBVTT
+
+00:00.570 --> 00:03.865
+These fifteen cells grew into
+a network that plays chess.
+
+00:04.250 --> 00:05.992
+Jonathan Rothberg's NeuroSim
+
+00:05.992 --> 00:09.667
+takes John Conway's Game of Life
+into three dimensions.
+
+00:09.990 --> 00:12.112
+Each neuron counts its neighbors.
+
+00:12.112 --> 00:14.937
+Some die. Others give rise to new cells.
+
+00:15.140 --> 00:17.738
+A newborn inherits genes from
+two parents.
+
+00:17.738 --> 00:22.690
+It can also copy a parent's proteins,
+including changes made while learning.
+
+00:22.980 --> 00:24.949
+Stockfish shows the network a move.
+
+00:24.949 --> 00:28.909
+When the neurons choose differently,
+an error signal travels back.
+
+00:29.150 --> 00:32.218
+Each neuron adjusts the weights
+on its own dendrites.
+
+00:32.490 --> 00:35.430
+After a hundred thousand games,
+we turn learning off.
+
+00:35.430 --> 00:38.504
+Here's a position
+the network has never trained on.
+
+00:38.760 --> 00:40.955
+White to move. Can you find checkmate?
+
+00:42.450 --> 00:44.240
+The network's very first choice?
+
+00:44.590 --> 00:45.822
+Rook takes rook.
+
+00:46.530 --> 00:47.488
+Checkmate.
+
+00:49.310 --> 00:51.173
+On over eight thousand test boards,
+
+00:51.173 --> 00:54.556
+nearly ninety-five percent
+of its first choices were legal.
+
+00:55.960 --> 00:58.837
+Can we grow intelligence the way biology does?

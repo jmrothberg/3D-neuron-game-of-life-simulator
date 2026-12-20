@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>I taught cells to play chess · A 60-second film</title>
+<meta name="description" content="See 15 simulated neurons grow into a chess network, then try it yourself in Jonathan Rothberg’s NeuroSim.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="I taught cells to play chess · A 60-second film">
+<meta property="og:description" content="See 15 simulated neurons grow into a chess network, then try it yourself in Jonathan Rothberg’s NeuroSim.">
+<meta property="og:url" content="https://jmrothberg.github.io/3D-neuron-game-of-life-simulator/film/">
+<meta property="og:image" content="https://jmrothberg.github.io/3D-neuron-game-of-life-simulator/film/card.jpg">
+<meta property="og:image:width" content="1280">
+<meta property="og:image:height" content="720">
+<meta property="og:image:alt" content="Jonathan Rothberg’s NeuroSim. Four growing layers of neurons and a chessboard showing a back-rank checkmate.">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../apple-touch-icon.png">
+<style>
+  * {box-sizing:border-box}
+  body {
+    margin:0; min-height:100svh; color:#f5fbff; background:#061121;
+    background-image:radial-gradient(ellipse at 75% 15%,#113340aa,transparent 68%);
+    display:grid; place-items:center; font:16px/1.5 system-ui,sans-serif;
+  }
+  main {width:min(94vw,1136px, max(580px, (100svh - 178px) * 16 / 9)); padding:16px 0}
+  header,footer {display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:12px}
+  h1 {font-size:clamp(1.12rem,3vw,1.48rem); margin:0;letter-spacing:-.03em}
+  span, p {color:#b8cfde; font-size:.92rem; margin:0}
+  .player {position:relative; margin:16px 0; aspect-ratio:16/9; border-radius:14px; overflow:hidden; background:#061121; box-shadow:0 0 0 1px #95e6ff2b}
+  video,button,img {display:block; width:100%; height:100%; border:0; padding:0}
+  button {position:absolute; inset:0; cursor:pointer; background:#081626}
+  [hidden] {display:none}
+  a {color:#87f3db; text-underline-offset:4px}
+  .start {background:#53f0cc; color:#061121; font-weight:700; padding:12px 22px; border-radius:28px; text-decoration:none}
+  .start:hover {background:#acffeb}
+  a:focus-visible, button:focus-visible {outline:3px solid #ffcc81; outline-offset:3px}
+  button:focus-visible {outline-offset:-5px}
+  @media(max-width:670px) {
+    main {width:94vw}
+    header,footer {justify-content:center; text-align:center; gap:8px}
+    footer {flex-direction:column-reverse; gap:18px}
+    header span {width:100%}
+    .player {margin:22px 0}
+  }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>Jonathan Rothberg’s NeuroSim</h1>
+    <span>1 minute · English captions</span>
+  </header>
+  <div class="player">
+    <video id="film" controls playsinline preload="metadata" poster="card.jpg" aria-label="I taught cells to play chess">
+      <source src="NeuroSim-60s.mp4" type="video/mp4">
+      <track kind="captions" src="english.vtt" srclang="en" label="English">
+    </video>
+    <button hidden id="play" aria-label="Play the 60-second film"><img src="watch.jpg" alt=""></button>
+  </div>
+  <footer>
+    <p>Grow your own network from 15 neurons.<br>
+      <a href="../neurosim_web.html">Explore all demos</a> &nbsp;·&nbsp; <a href="NeuroSim-60s.mp4" download>Download MP4</a>
+    </p>
+    <a class="start" href="../neurosim_web.html?demo=chess">Run the chess demo →</a>
+  </footer>
+</main>
+<script>
+  const film = document.getElementById("film");
+  const play = document.getElementById("play");
+  // Leave the browser’s own controls available after the first play.
+  play.hidden = false;
+  play.onclick = () => {
+    play.hidden = true;
+    film.focus();
+    film.play().catch(() => { play.hidden = false; });
+  };
+  film.onplaying = () => { play.hidden = true; };
+  // A visitor who just clicked Watch can start here immediately if the browser allows sound.
+  if (window.location.search === "?play") film.play().catch(() => { play.hidden = false; });
+</script>
+</body>
+</html>

@@ -1,12 +1,18 @@
 # Jonathan Rothberg’s NeuroSim
 
+[![Watch the one-minute film — I taught cells to play chess](film/watch.jpg)](https://jmrothberg.github.io/3D-neuron-game-of-life-simulator/film/?play)
+
+**[▶ Watch the film · 60 seconds](https://jmrothberg.github.io/3D-neuron-game-of-life-simulator/film/?play)** &nbsp; · &nbsp; **[Run the chess demo →](https://jmrothberg.github.io/3D-neuron-game-of-life-simulator/)** &nbsp; · &nbsp; [Choose digits, Shakespeare or chess](https://jmrothberg.github.io/3D-neuron-game-of-life-simulator/neurosim_web.html)
+
+The chess link starts a fresh network in your browser. Watch the first 15 neurons grow. Press **Pause** to inspect one, **Run** to continue or **Save** to keep your network.
+
 *JMR’s Neural Game of Life · A growing, learning extension of John Conway’s Game of Life*
 
 **Can we grow intelligence the way biology does?**
 
 In NeuroSim, you can start with a few simulated neurons and watch a network grow in three dimensions. Each neuron counts its neighbors, grows its own dendrites and learns from the signals that reach it. Together, these cells can learn to recognize a handwritten digit, predict the next letter in Shakespeare or play chess.
 
-**[Open the simulator](https://jmrothberg.github.io/3D-neuron-game-of-life-simulator/neurosim_web.html)** · [Read the single source file](neurosim_web.html)
+[Read the browser source](neurosim_web.html) · [Python desktop edition and earlier experiments](old_code/README.md)
 
 ## I taught cells to play chess
 
@@ -16,7 +22,7 @@ I started with **15 neurons in four hidden layers**. As they grew and learned, t
 
 Across 8,192 test positions held out of training, **7,751 first choices were legal (94.6%)**. On 2,044 boards (25.0%), the first choice also matched Stockfish’s move. A legal move can still lose a piece.
 
-To try it yourself, choose **Run chess demo** to grow a fresh network or **Open** to load one you saved. Choose **Play against model** to face your neurons.
+After training, choose **Play against model** to face your neurons. To play with a network you saved, choose **Open** first.
 
 ### What does one neuron remember?
 

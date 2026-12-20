@@ -4,6 +4,16 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="apple-mobile-web-app-title" content="NeuroSim">
+<meta name="description" content="Draw neurons and watch them grow, make connections and learn to read digits, predict letters or play chess.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Jonathan Rothberg’s NeuroSim · A neural Game of Life">
+<meta property="og:description" content="Draw neurons and watch them grow, make connections and learn to read digits, predict letters or play chess.">
+<meta property="og:url" content="https://jmrothberg.github.io/3D-neuron-game-of-life-simulator/neurosim_web.html">
+<meta property="og:image" content="https://jmrothberg.github.io/3D-neuron-game-of-life-simulator/film/card.jpg">
+<meta property="og:image:width" content="1280">
+<meta property="og:image:height" content="720">
+<meta property="og:image:alt" content="Jonathan Rothberg’s NeuroSim. Four growing layers of neurons and a chessboard showing a back-rank checkmate.">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="icon" type="image/png" href="apple-touch-icon.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <title>NeuroSim · JMR’s Neural Game of Life</title>
@@ -9094,6 +9104,7 @@ async function main() {
   prepareDemo();
   $("chessDemo").disabled = $("shakespeare").disabled = $("runDemo").disabled = false;
   connectCamera();
+  if (new URLSearchParams(window.location.search).get("demo") === "chess") chessDemo();
   requestAnimationFrame(frame);
 }
 
