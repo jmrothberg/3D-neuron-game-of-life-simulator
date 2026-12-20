@@ -17,7 +17,7 @@ flowchart LR
 |---|---|---|
 | **Run MNIST demo** | Three hidden layers grow. Neurons practice on 400 digits for six passes, then try 100 separate MNIST test digits. | **Continue training** |
 | **Run Transformer demo** | Two hidden layers read 12 characters from Tiny Shakespeare and guess the next one. Follow the purple lines into a neuron. | **Run** after the test |
-| **Run chess demo** | Growing neurons study 100,000 boards in order. Compare each first choice with the rules and Stockfish. | **Play against model** or **Run** |
+| **Run chess demo** | Four hidden layers study every recorded turn in 100,000 Stockfish games, in order. Compare each first choice with the rules and Stockfish. | **Play against model** or **Run** |
 | **Edit neurons** | Pause and draw or erase neurons in your current network. | Choose **Done editing**, then **Run** |
 
 The demos start with random weights. Each test runs with learning off. **Replay** starts a new run. **Save** downloads your experiment before you replace it or close the tab.
@@ -68,9 +68,13 @@ A normal training step presents as many examples as the starting batch size, or 
 
 ## Teach the neurons chess
 
-Choose **Run chess demo**. Watch the board on the left and the growing layers beside it. Orange squares in **Prediction** mark the neurons’ first choice. A move like **e2e4** goes from e2 to e4. **Legal** means the rules allow that move. **Stockfish match** means the neurons chose the same move as the teacher.
+Choose **Run chess demo** for a fresh four-layer network. One pass includes **100,000 games and 13,947,276 moves**. Each move is one turn by White or Black. The game counter shows completed games. **Prediction** shows which turn the network is studying.
 
-1. **Start from scratch** with **Network settings → Data → Chess · Stockfish**. Pick 1–12 hidden layers. **Reset defaults** gives the demo’s starting settings. **Start empty → Create network → Draw 3 in a row** starts with just your three neurons.
+**To continue a trained network**, choose **Open**, select your NeuroSim JSON and press **Run**. Choose **Play against model** to play the saved neurons. **Run chess demo** starts again from the first game with fresh neurons.
+
+Watch the board on the left and the growing layers beside it. Orange squares in **Prediction** mark the neurons’ first choice. A move like **e2e4** goes from e2 to e4. **Legal** means the rules allow that move. **Stockfish match** means the neurons chose the same move as the teacher.
+
+1. **Start from scratch** with **Network settings → Data → Chess · Stockfish**. Pick 1–12 hidden layers. **Reset defaults** sets four 8 × 8 hidden layers, 8% starting fill, seed 7 and a starting batch size of 32 boards. **Start empty → Create network → Draw 3 in a row** starts with just your three neurons.
 2. **Watch one step** with **Step**. With all three switches on, the network prunes, grows one generation and studies the next 32 boards. Turn off any switch to leave that action out. **Run** repeats. At the default batch size, the two fastest speeds show every 256 or 1,024 boards. With 12 boards per step, they show every 96 or 384.
 3. **Inspect a neuron** with **Neuron → Genes**. Tap a protein and choose a site. **Births** shows the copy received at birth. **Attention** draws purple paths from the proposed start and destination squares. **Wires** lists the regular dendrites that carry signals between layers.
 4. **Check progress** on the first 96 training and validation boards or the entire range when smaller. The demo finishes one pass, checks all 4,096 validation boards and then scores 8,192 different test boards. Choose **Run until I pause** for more passes. The target score uses validation legality.
@@ -88,11 +92,19 @@ flowchart LR
   Loss -->|Backpropagation| Cells
 ```
 
-### Where the boards come from
+### Games and separate checks
 
-The single HTML file contains 112,288 positions from the [Lichess Stockfish evaluation archive](https://database.lichess.org/#evals) under CC0. The demo keeps archive order, including when a pass restarts. Each position is a separate puzzle. Adjacent boards can come from different games. **Data → Edit sets** changes the ranges while keeping the network. Training starts at board 1, validation at 100,001 and testing at 104,097.
+**Stockfish · games** contains 100,000 distinct games from the [official Stockfish Fishtest archive](https://huggingface.co/datasets/official-stockfish/fishtest_pgns/tree/main/23-10-26/653a3f3acc309ae83955f225). The engines play both sides from 51,469 prepared opening positions. A pair of games can share an opening. The simulator replays every recorded move through the recorded result. Many games end when the tournament awards a result before checkmate. The model learns both sides’ moves. Its own predictions never replace a recorded move.
 
-Each retained position has at least eight pieces and a verified legal first move from the deepest available analysis, at depth 14 or more. Repeated piece layouts were excluded after normalizing the side to move and checking reflections. Castling uses the king’s final square. The simulator includes [chess.js 1.4.0](https://github.com/jhlywa/chess.js) for move checks and games. Its BSD license is in the HTML. The teacher moves are recorded. Stockfish never plays for the neurons.
+**Data → Edit sets** lets you choose a starting game and a game count. Try 10 games for a short pass. Training follows the archive from beginning to end. The last batch can cross into the next game. A save keeps the exact place and every neuron’s unfinished work.
+
+**Lichess · boards** contains 112,245 individual positions with recorded Stockfish analysis from the [Lichess evaluation database](https://database.lichess.org/#evals) under CC0. Each has at least eight pieces and a verified legal teacher move from an analysis at depth 14 or more. The default checks use 4,096 validation boards and 8,192 test boards. Comparing piece placement, turn, castling rights and en passant across all 13,947,276 moves excludes 43 shared positions. The last 12,288 remaining boards supply those checks in archive order.
+
+#### How 100,000 games fit in one file
+
+The embedded game data comes from [Fishtest run 653a3f3acc309ae83955f225](https://tests.stockfishchess.org/tests/view/653a3f3acc309ae83955f225), in the [original PGN](https://huggingface.co/datasets/official-stockfish/fishtest_pgns/resolve/main/23-10-26/653a3f3acc309ae83955f225/653a3f3acc309ae83955f225.pgn.gz). The selection keeps the first 100,000 distinct eligible games in file order. Each has a recorded opening, result and matching move count. Incomplete records, time forfeits and games requiring a pawn to promote to a piece other than a queen are omitted. The game data retains its [LGPL v3 license](https://www.gnu.org/licenses/lgpl-3.0.html). The notice and license are in the HTML.
+
+Each record stores an opening position, result and one byte per move. The byte identifies the played move in the legal list produced by [chess.js 1.4.0](https://github.com/jhlywa/chess.js). Its BSD license is in the HTML. `GameBoards` reconstructs one game at a time and caches a small sample for progress checks. The network only receives the current board. The move list is used to replay games and compute training errors.
 
 ### How the two errors work
 
@@ -104,20 +116,11 @@ A move starts with the same chances as every other pair of squares before the ne
 
 Each hidden neuron has a small attention mechanism. A piece query multiplies a relative move key and a value determined by the destination, intervening squares, rank, file and special rights. Each neuron’s normal wired signal adjusts the size of its contribution. A shared softmax converts the sum of all votes to move probabilities. One wired output cell adds a common bias to the separate legal-or-illegal estimates. The attention sites belong to the receiving neuron, alongside its regular dendrites. There is no game-tree search.
 
-### What one run taught us
+### How to tell whether it plays well
 
-With seed 7, two hidden 8 × 8 layers, 15% starting density and a base learning rate of 0.018, 17 founders grew into 73 neurons. There were 69 births, 8 deaths, 5 pruned cells and 2,258 replacements of weak wires. With learning off, **7,590 of 8,192** first choices were legal (92.7%) and **1,500** exactly matched Stockfish (18.3%). These scores measure single moves. They give no chess rating.
+Four layers let neurons combine more signals from the current board. They do not search four moves ahead. The network has to learn which moves tend to work from the examples. Stockfish supplies the training moves. During a game only the neurons score moves.
 
-These smaller trials used the same first 20,000 boards in archive order, the same seed, growth and pruning on, and all 4,096 validation boards. Starting densities varied to keep the founder counts similar. The population size and wiring also vary, so these trials alone cannot isolate the effect of depth.
-
-| Hidden layers | Starting density | Training errors | Founders → survivors | Legal | Stockfish match |
-|---|---:|---|---:|---:|---:|
-| 2 | 15% | Teacher only | 17 → 80 | 90.4% | 20.0% |
-| 2 | 15% | Teacher + rules | 17 → 75 | 91.8% | 19.1% |
-| 4 | 8% | Teacher + rules | 15 → 130 | 91.6% | 19.6% |
-| 6 | 6% | Teacher + rules | 23 → 210 | 91.5% | 19.3% |
-
-The rules error helped early. After 4,096 boards, the two-layer network chose legal moves on 406 of the first 512 validation boards with both errors and 352 with only the teacher error. The advantage narrowed with more training.
+A legal move can still leave a queen undefended. Check the moves played in real games as well as the first-choice legality and Stockfish match scores. To check for large mistakes independently, compare the move played with Stockfish’s top move from the same board. A drop worth two pawns or allowing a forced mate is a useful warning. These checks alone cannot establish a chess rating.
 
 ## Explore while the network runs
 
@@ -361,7 +364,7 @@ flowchart TD
   Connect --> Draw
 ```
 
-In the browser console, `checkBatchLearning()` checks neurons with different batch sizes, mutation, inheritance and read-only examples. `checkChessLearning()` checks numerical slopes, unfiltered ranking, inherited sites and read-only scoring. `checkMemoryLearning()` checks sparse reads, projection gradients, frozen evaluation and independent inheritance. `await checkLearning()` checks wiring limits, numerical gradients across a skip, pruning immunity, surviving synapses, growth from three drawn neurons and signal checks. `await studyMNIST()` runs the 55 trials behind the table in separate networks. Timing varies with hardware and browser load.
+In the browser console, `await verifyChessArchive()` replays the entire game archive and checks the separation from the board sets. This can take several minutes. `checkBatchLearning()` checks neurons with different batch sizes, mutation, inheritance and read-only examples. `checkChessLearning()` checks recorded game order, move counts, numerical slopes, unfiltered ranking, inherited sites and read-only scoring. `checkMemoryLearning()` checks sparse reads, projection gradients, frozen evaluation and independent inheritance. `await checkLearning()` checks wiring limits, numerical gradients across a skip, pruning immunity, surviving synapses, growth from three drawn neurons and signal checks. `await studyMNIST()` runs the 55 trials behind the table in separate networks. Timing varies with hardware and browser load.
 
 The single [HTML file](https://raw.githubusercontent.com/jmrothberg/3D-neuron-game-of-life-simulator/main/neurosim_web.html) includes the code and demo data. Download it to run offline in a modern browser.
 
