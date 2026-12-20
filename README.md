@@ -18,15 +18,29 @@ flowchart LR
 | **Run MNIST demo** | Three hidden layers grow. Neurons practice on 400 digits for six passes, then try 100 separate MNIST test digits. | **Continue training** |
 | **Run Transformer demo** | Two hidden layers read 12 characters from Tiny Shakespeare and guess the next one. Follow the purple lines into a neuron. | **Run** after the test |
 | **Run chess demo** | Growing neurons study 100,000 boards in order. Compare each first choice with the rules and Stockfish. | **Play against model** or **Run** |
-| **Draw neurons** | Start with empty hidden layers. Choose **Draw 3 in a row** and try **Step**. | Select **Grow** and **Train**, then **Run** |
+| **Edit neurons** | Pause and draw or erase neurons in your current network. | Choose **Done editing**, then **Run** |
 
 The demos start with random weights. Each test runs with learning off. **Replay** starts a new run. **Save** downloads your experiment before you replace it or close the tab.
+
+## Pick the layers and starting neurons
+
+Use **Hidden layers** at the top to choose 1–12 layers between the input and output. The network on the left keeps running while you review your choices in **Network settings**. Choose **Prediction** to go back without changing it.
+
+| I want to… | What to do |
+|---|---|
+| Add or erase neurons in my current network | Choose **Edit neurons**. Drag from an empty spot to draw or from a neuron to erase. Choose **Done editing**. |
+| Start with a few neurons I draw myself | Choose **Network settings → Start empty → Create network**. Draw on the grid or choose **Draw 3 in a row**. |
+| Grow a new network with my own settings | Choose **Hidden layers**, adjust **Starting fill (%)**, **Wiring** and **Learning**, then choose **Create network → Run**. |
+| See the starter settings for a dataset | Choose **Network settings**, pick the dataset and choose **Reset defaults**. The preview shows how many neurons will appear. |
+| Bring back the network I just replaced | Choose **Return to my network**. This restores the previous population and its training progress in this tab. Use **Save** for a copy you can reopen later. |
+
+**Run** uses your current network. The demo buttons start fresh with preset settings.
 
 ## Teach the neurons chess
 
 Choose **Run chess demo**. Watch the board on the left and the growing layers beside it. Orange squares in **Prediction** mark the neurons’ first choice. A move like **e2e4** goes from e2 to e4. **Legal** means the rules allow that move. **Stockfish match** means the neurons chose the same move as the teacher.
 
-1. **Start from scratch** with **New network → Chess · Stockfish**. Pick 1–12 hidden layers. **Defaults** gives the demo’s starting settings. **Set to empty → Create network → Draw 3 in a row** starts with just your three neurons.
+1. **Start from scratch** with **Network settings → Data → Chess · Stockfish**. Pick 1–12 hidden layers. **Reset defaults** gives the demo’s starting settings. **Start empty → Create network → Draw 3 in a row** starts with just your three neurons.
 2. **Watch one step** with **Step**. With all three switches on, the network prunes, grows one generation and studies the next 32 boards. Turn off any switch to leave that action out. **Run** repeats. The two fastest speeds redraw after about 256 or 1,024 boards. Every board still gets a turn.
 3. **Inspect a neuron** with **Neuron → Genes**. Tap a protein and choose a site. **Births** shows the copy received at birth. **Attention** draws purple paths from the proposed start and destination squares. **Wires** lists the regular dendrites that carry signals between layers.
 4. **Check progress** on the first 96 training and validation boards or the entire range when smaller. The demo finishes one pass, checks all 4,096 validation boards and then scores 8,192 different test boards. Choose **Run until I pause** for more passes. The target score uses validation legality.
@@ -89,7 +103,7 @@ The side panel stays beside the network, or below it on a phone. Pick a view at 
 
 **2D** separates the layers. **3D** lets you drag to rotate them. Choose **All connections** to draw every wire. To find a neuron behind another one, use **Neuron → Wires** and select its layer and address.
 
-**Guide**, **Data**, **New network** and the rules use the same space. Choose **Prediction**, **Neuron** or **Births** to switch back. Looking around keeps training running. Applying a new dataset, starting a network and previewing a prune are separate actions.
+**Guide**, **Data**, **Network settings** and the rules use the same space. Choose **Prediction**, **Neuron** or **Births** to switch back. Looking around keeps training running. Applying a new dataset, starting a network and previewing a prune are separate actions.
 
 To try the growth rules, choose **Growth & pruning → Try changing the neighbors**. In the MNIST demo, open **Demo rules** instead. Change the neighbors in the picture and see whether the neuron would survive. The experiment leaves the real network alone.
 
@@ -123,7 +137,7 @@ Open **Data**. The examples determine which neurons you get.
 2. Choose **Apply to this network** to keep its neurons, genes, proteins, weights and learning history. A new validation range keeps the training order. A new training range restarts the order and pass count and clears any unfinished batch. Changes to either range restart the score graph.
 3. Choose **Apply & test** for a read-only score. The test set is optional. A new set can contain examples seen earlier in your experiment, so keep test data out of training.
 
-Image, text and chess networks are separate. Use **Data** to switch between them in the same tab. Digits and clothing have different label meanings even though they share the Image neuron type. **Draw neurons** and **New network** start fresh. For your own images, open **Edit sets** and choose a JSON source in each row.
+Image, text and chess networks are separate. Use **Data** to switch between them in the same tab. Digits and clothing have different label meanings even though they share the Image neuron type. **Start empty** opens blank layers for the chosen data. For your own images, open **Edit sets** and choose a JSON source in each row.
 
 ## Grow and prune
 
@@ -135,7 +149,7 @@ Choose **Manual controls** to work with your current network. **Step** does each
 | **Train** | Neurons learn from the next examples. They adjust the weights in their own dendrites. |
 | **Prune** | Remove neurons that meet the rules you chose under **Growth & pruning**. |
 
-Try **Draw neurons → Draw 3 in a row**. Leave only **Grow** checked and press **Step**. Turn on **Train** too and press **Run**. Turn off **Grow** to keep learning with the same neurons. With all three on, each step prunes first, then grows, then trains. Some steps leave the same number of neurons because no site meets a birth or death rule.
+Try **Network settings → Start empty → Create network → Draw 3 in a row**. Leave only **Grow** checked and press **Step**. Turn on **Train** too and press **Run**. Turn off **Grow** to keep learning with the same neurons. With all three on, each step prunes first, then grows, then trains. Some steps leave the same number of neurons because no site meets a birth or death rule.
 
 **Run until I pause** keeps training. **Stop after one pass** finishes the current trip through the examples. **Stop at my target score** checks the score on separate validation examples after each pass. A target can be out of reach.
 
@@ -255,7 +269,7 @@ The single HTML file includes excerpts from [Andrej Karpathy’s Tiny Shakespear
 | Strongest paths / Wires that skip layers | Highlight one strongest eligible path per receiver, up to 350 lines. The display limit never changes the math. |
 | Edit neurons | In 2D, click a hidden site to draw or erase a neuron. A starting density of zero gives a blank canvas. |
 | Grow once · A / Prune once · P | Pause learning and apply one population change. Run with only Grow checked repeats without training. |
-| New network | Set seed, density, layers, radius, depth, budget, learning rate, batch and initialization. Turn off individual traits for uniform network settings. |
+| Network settings | Set starting fill, seed, layers, reach, maximum inputs, learning rate, examples per update and initial weights. Turn off individual traits for uniform network settings. |
 | Save · S / Open · L | Download or open a network JSON. Save before replacing the experiment. |
 | Guide · H | Show the in-app controls. |
 

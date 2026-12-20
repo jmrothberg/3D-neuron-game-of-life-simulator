@@ -134,7 +134,7 @@ input[type=checkbox] {min-height:0; accent-color:var(--aqua)}
 #message.error {color:var(--gold)}
 .guidedOnly {display:none}
 body.guided .guidedOnly {display:block}
-body.guided .toolbar,body.guided #metric,body.guided #edit,body.guided #browse,
+body.guided .toolbar,body.guided #metric,body.guided #browse,
 body.guided #message:not(.error),body.guided .stats div:last-child {display:none}
 body.guided .stats {grid-template-columns:1fr 1fr}
 body.guided #inspector {min-height:auto}
@@ -267,7 +267,6 @@ body.guided .row.guidedOnly {display:flex}
 #cycle label,#drawingTools label {display:flex;align-items:center;gap:5px;font-size:13px}
 #cycle input {min-height:0;accent-color:var(--aqua);width:16px;height:16px;margin:0}
 #cycle select,#drawingTools select {font-size:13px;padding:5px 8px;min-height:30px}
-#drawNeurons {border-color:#57e4ce;color:var(--aqua)}
 #activityLog,#drawingTools {background:#102232;padding:8px 14px;border-bottom:1px solid var(--line);font-size:13px}
 #stream.batchVisible {display:block}
 body:not(.guided) .stage {align-self:start;width:100%}
@@ -412,7 +411,7 @@ body.textMode #testReport {color:var(--aqua)}
 #rangePanel[open] summary {margin-bottom:12px}
 #drawData {border-color:var(--aqua);color:var(--aqua);margin-right:auto}
 #dataNotice {font-size:13px}
-body:has(#drawingTools:not([hidden])) :is(#textLab,#playback,#drawNeurons,#stream) {display:none}
+body:has(#drawingTools:not([hidden])) :is(#textLab,#playback,#stream) {display:none}
 body:has(#drawingTools:not([hidden])) .viewport {min-height:clamp(325px,100vh - 430px,680px)}
 @media (max-width:600px) {
  .choiceGrid button {padding:8px}
@@ -525,7 +524,7 @@ body:has(#drawingTools:not([hidden])) :is(#learningEvent,#events,#runReadout) {d
 #tourActions {align-items:center;justify-content:flex-end}
 #tourActions button {font-size:13px}
 #tourActions #shakespeare {background:#322952;color:#e2daff;border-color:#8573c7}
-body.transformerDemo #tourActions #drawNeurons, body.transformerDemo #shakespeare:not(.replay) {display:none}
+body.transformerDemo #shakespeare:not(.replay) {display:none}
 #cycle {gap:11px;border-radius:12px}
 #cycle .push {margin-left:auto}
 #cycle label:has(input[type=checkbox]) {font-size:14px;font-weight:600}
@@ -556,7 +555,7 @@ body.transformerDemo #tourActions #drawNeurons, body.transformerDemo #shakespear
  #tourActions button {padding:6px 4px}
  #tour {gap:7px}
 }
-body.transformerDemo #runDemo,body:has(#drawingTools:not([hidden])) :is(#shakespeare,#runDemo,#activityDetails) {display:none}
+body.transformerDemo #runDemo,body:has(#drawingTools:not([hidden])) :is(#shakespeare,#runDemo,#chessDemo,#activityDetails) {display:none}
 #watchChild {margin:0 0 5px}
 #family .parents>div {padding:5px 2px}
 #family svg {height:17px}
@@ -779,6 +778,53 @@ body.chessMode .viewport {min-height:clamp(260px,calc(100dvh - 504px),520px)}
   .chessMode #chessScore {font-size:12px}
   .chessMode #playback {flex-wrap:wrap}
 }
+
+#networkControls {display:flex;align-items:center;gap:7px}
+#networkControls label {display:flex;align-items:center;gap:6px;padding-left:8px;font-size:13px;white-space:nowrap}
+#layerCount {min-width:59px;font-weight:650;color:var(--aqua);border-color:#42796f;padding:7px 8px}
+#new {border-color:#42796f;color:var(--aqua)}
+#new[aria-expanded=true] {background:#194043}
+#settings .taskField {display:flex;align-items:center;justify-content:space-between;gap:8px}
+#settings .taskField select {min-width:0;flex:1}
+#settings h3 {font-size:14px;padding:10px 0 6px;color:var(--aqua)}
+#settings #plannedType {padding:7px 0 3px}
+#sidebar #setup .fields {gap:7px 11px;margin:4px 0}
+#sidebar #setup h3 {margin:0}
+#sidebar #setup p {line-height:1.35;font-size:13px}
+#sidebar #setup label {line-height:1.3}
+#sidebar #setup .check {margin:9px 0}
+#sidebar #setup select,#sidebar #setup input[type=number] {min-height:32px;padding:5px}
+#sidebar #setup .panelHead {margin-bottom:5px;padding-block:9px}
+#sidebar #setup footer {border-top:1px solid var(--line);background:var(--panel)}
+@media(min-width:851px) {
+  #sidebar #setup:not([hidden]) {max-height:clamp(345px,calc(100dvh - var(--panelTop,230px) - 68px),920px)}
+}
+@media(max-width:850px) {
+  #sidebar #setup footer {padding-block:6px}
+}
+#settings .wide {grid-column:1/-1}
+#settings .check {display:flex;align-items:flex-start;gap:7px;margin-top:10px}
+#settings .check input {flex:none;min-height:0;margin:4px 0}
+#settings small {margin-top:5px}
+#settings #startingPattern {color:#bddff2}
+#settings [disabled] {opacity:.48}
+#sidebar #setup footer {display:grid;grid-template-columns:auto 1fr;gap:6px}
+#settings select,#settings input {font-size:14px}
+@media(max-width:1120px){
+  header .brand small {display:none}
+  header nav button {font-size:13px;padding:6px 8px}
+}
+@media(max-width:900px){
+  header nav {flex:1;justify-content:end;gap:4px}
+  #networkControls {gap:5px}
+}
+@media(max-width:780px){
+  header nav {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));width:100%;flex-basis:100%}
+  #dataButton,#networkControls {grid-column:1/-1}
+  #networkControls {justify-content:space-between}
+  #networkControls label {padding:0}
+  #networkControls #new {flex:1;max-width:52%}
+}
 </style>
 </head>
 <body class="guided">
@@ -792,8 +838,14 @@ body.chessMode .viewport {min-height:clamp(260px,calc(100dvh - 504px),520px)}
       </svg>
       <h1>NeuroSim</h1><small>JMR’s Neural Game of Life</small>
     </div>
-    <nav><button id="dataButton">Data · <b id="dataName">MNIST</b> <span id="neuronType"></span> ▾</button><button class="flat" id="help">Guide</button><button class="flat" id="load">Open</button><button class="flat" id="save">Save</button>
-      <button id="new">New network</button></nav>
+    <nav aria-label="Network">
+      <button id="dataButton">Data · <b id="dataName">MNIST</b> <span id="neuronType"></span> ▾</button>
+      <div id="networkControls">
+        <label>Hidden layers <select id="layerCount" aria-controls="setup" title="Pick 1–12 hidden layers for a new network"></select></label>
+        <button id="new" aria-controls="setup" aria-expanded="false">Network settings</button>
+      </div>
+      <button class="flat" id="help">Guide</button><button class="flat" id="load">Open</button><button class="flat" id="save">Save</button>
+    </nav>
     <input hidden type="file" accept=".json" id="file">
   </header>
   <section id="tour" aria-label="Current experiment">
@@ -806,7 +858,6 @@ body.chessMode .viewport {min-height:clamp(260px,calc(100dvh - 504px),520px)}
       <button class="primary" id="runDemo" disabled>Run MNIST demo</button>
       <button id="shakespeare" disabled>Run Transformer demo</button>
       <button id="chessDemo" disabled>Run chess demo</button>
-      <button id="drawNeurons" title="Start on empty hidden layers and draw your own neurons">Draw neurons</button>
       <button id="continueDemo" class="primary" hidden>Continue training</button>
       <button id="explore">Manual controls</button>
       <button id="returnNetwork" hidden>Return to my network</button>
@@ -854,7 +905,7 @@ body.chessMode .viewport {min-height:clamp(260px,calc(100dvh - 504px),520px)}
           <option value="focus">Selected cell</option><option value="all">All connections</option><option id="onlyTime" value="time">Attention</option><option value="strong">Strongest paths</option>
           <option value="new">New wiring</option><option value="skip">Wires that skip layers</option><option value="off">No lines</option>
         </select>
-        <button class="push compact" id="edit">Edit neurons</button>
+        <button class="push compact" id="edit" title="Pause to draw or erase neurons in this network">Edit neurons</button>
         <button class="compact" id="home">Fit view</button>
         <button class="manualOnly compact" id="fitCells" aria-pressed="false">Fit neurons</button>
       </div>
@@ -1062,33 +1113,39 @@ body.chessMode .viewport {min-height:clamp(260px,calc(100dvh - 504px),520px)}
   </details>
   <p id="dataNotice" role="status"></p>
   <p id="dataError" role="alert"></p>
-  <footer><button id="drawData">Draw neurons</button><button id="applyTest">Apply &amp; test</button><button class="primary" id="applyData">Apply to this network</button></footer>
+  <footer><button id="drawData">Start empty</button><button id="applyTest">Apply &amp; test</button><button class="primary" id="applyData">Apply to this network</button></footer>
 </section>
 <section class="sideView" hidden id="setup">
   <form id="settings">
-    <div class="panelHead"><h2>New network</h2></div>
-    <p>Start empty to draw your own neurons, or fill some of the hidden layers at random.</p>
+    <div class="panelHead"><h2>Network settings</h2></div>
+    <p id="settingsNote">Create a fresh network. Choose <b>Return to my network</b> to undo.</p>
+    <label class="taskField">Data<select name="dataset"><option value="Current">Current data</option><option>MNIST</option><option value="Fashion">Fashion MNIST</option><option value="Shakespeare">Tiny Shakespeare</option><option value="Chess">Chess · Stockfish</option></select></label>
+    <h3 id="plannedType"></h3>
     <div class="fields">
-      <label>Data<select name="dataset"><option value="Current">Keep current data</option><option>MNIST</option><option value="Fashion">Fashion MNIST</option><option value="Shakespeare">Tiny Shakespeare</option><option value="Chess">Chess · Stockfish</option></select></label>
-      <div class="typeNote">Neuron type<strong id="plannedType"></strong></div>
-      <label>Hidden layers<input type="number" name="layers" min="1" max="12" required></label>
-      <label>Fraction filled (0 to 1)<input type="number" name="density" min="0" max="1" step="0.01" required></label>
+      <label>Hidden layers<select name="layers" aria-label="New network hidden layers"></select></label>
+      <label>Starting fill (%)<input type="number" name="density" min="0" max="100" step="1" required></label>
     </div>
-    <button id="emptyLayers" type="button" class="compact">Set to empty</button>
-    <details><summary>Wiring and learning settings</summary>
-    <p>A dendrite brings a signal into one neuron. Increase its reach to skip layers. Keep a limit on how many it can grow.</p>
+    <label class="check"><input id="emptyLayers" type="checkbox"> Start empty so I can draw neurons</label>
+    <small id="startingPattern"></small>
+    <h3>Wiring</h3>
     <div class="fields">
-      <label>Random seed<input type="number" name="seed" min="0" max="4294967295" required></label>
       <label>Reach in squares<input type="number" name="radius" min="1" max="27" required></label>
-      <label>How many layers back?<input type="number" name="depth" min="1" max="13" required></label>
+      <label>Layers back<input type="number" name="depth" min="1" max="13" required></label>
       <label>Max inputs per neuron<input type="number" name="budget" min="1" max="128" required></label>
-      <label>Initial weights and bias<select name="initialization"><option value="zero">Auto · zero bias</option><option value="centered">Auto · calibrated</option><option value="random">Auto · random bias</option><option value="fixed">Fixed fan-in of 5</option></select></label>
-      <label>Base learning rate<input type="number" name="rate" min="0.0001" max="0.05" step="any" required></label>
-      <label>Examples per update<input type="number" name="batch" min="1" max="100" required></label>
+      <label>Starting seed<input type="number" name="seed" min="0" max="4294967295" required></label>
     </div>
-    <label class="check"><input type="checkbox" name="autonomous"> Let cells inherit individual wiring and learning traits</label></details>
-    <small>Creating replaces the current network. Save first to keep it.</small>
-    <footer><button type="button" id="default">Defaults</button><button class="primary">Create network</button></footer>
+    <small>Layers back sets how far a wire can reach. The seed picks the starting pattern.</small>
+    <h3>Learning</h3>
+    <div class="fields">
+      <label>Learning rate<input type="number" name="rate" min="0.0001" max="0.05" step="any" required></label>
+      <label><span id="batchUnit">Examples per update</span><input type="number" name="batch" min="1" max="100" required></label>
+      <label class="wide">Initial weights and bias<select name="initialization"><option value="zero">Auto · zero bias</option><option value="centered">Auto · calibrated</option><option value="random">Auto · random bias</option><option value="fixed">Fixed fan-in of 5</option></select></label>
+    </div>
+    <label class="check"><input type="checkbox" name="autonomous"> Let neurons inherit their own wiring and learning traits</label>
+    <footer>
+      <button type="button" id="default">Reset defaults</button>
+      <button class="primary" type="submit" id="createNetwork">Create network</button>
+    </footer>
   </form>
 </section>
 <section class="sideView" hidden id="rules">
@@ -1155,6 +1212,7 @@ body.chessMode .viewport {min-height:clamp(260px,calc(100dvh - 504px),520px)}
 </section>
 <section class="sideView" hidden id="guide">
   <div class="panelHead"><h2>Try it yourself</h2></div>
+  <p>Pick <b>Hidden layers</b> at the top to plan a new network. Open <b>Network settings</b> for starting fill, wiring and learning. <b>Edit neurons</b> lets you draw or erase in the current network.</p>
   <p>Start with <b>Run MNIST demo</b>. Watch the network grow, guess a digit, and try again. Slow it down with <b>Speed</b>.</p>
   <p><b>Prediction</b> shows the answer. <b>Neuron</b> shows a neuron’s proteins, genes and wires. <b>Births</b> shows what its parents passed on. You can switch views while the network runs.</p>
   <details open><summary>How does a prediction get better?</summary>
@@ -1165,13 +1223,13 @@ body.chessMode .viewport {min-height:clamp(260px,calc(100dvh - 504px),520px)}
     <button id="learnNow">Follow one real guess</button>
   </details>
   <details><summary>Grow your own 3D network</summary>
-    <p>Choose <b>Draw neurons</b>, then <b>Draw 3 in a row</b>. Leave <b>Grow</b> on and press <b>Step</b> once. Where did new neurons appear?</p>
+    <p>Choose <b>Network settings → Start empty → Create network</b>. Then choose <b>Draw 3 in a row</b>. Leave <b>Grow</b> on and press <b>Step</b> once. Where did new neurons appear?</p>
     <p>Switch to <b>3D</b> and drag to rotate. Choose <b>All connections</b> to see every wire. A dendrite belongs to the neuron that receives its signal.</p>
     <p><b>Step</b> does each checked action once. <b>Run</b> repeats. Turn on <b>Grow</b> and <b>Train</b> to watch neurons grow and learn together. Turn off <b>Grow</b> to stop births and deaths from crowding or isolation.</p>
     <p>Open <b>Growth &amp; pruning</b> to pick removal rules. <b>Pause &amp; preview</b> marks the neurons in purple. You decide whether to remove them.</p>
   </details>
   <details id="chessGuide"><summary>How do neurons learn chess?</summary>
-    <p>Press <b>Run chess demo</b> to start with fresh neurons. To pick 1–12 layers, choose <b>New network → Chess</b>. Start empty to draw, or use the defaults. Press Run to repeat the checked actions.</p>
+    <p>Press <b>Run chess demo</b> to start with fresh neurons. Pick 1–12 <b>Hidden layers</b> at the top. In <b>Network settings</b>, choose <b>Create network</b> to use your settings. Press Run to repeat the checked actions.</p>
     <p>Positions from the Lichess database always stay in archive order. Each has a Stockfish move. They can come from different games.</p>
     <p>Each neuron reads the 8 × 8 board. A piece asks which distance fits it. The path and destination change the answer. Each neuron’s incoming wires help decide how much its answer counts.</p>
     <p><b>First choice</b> is the top pair of squares before any rules help. Orange marks those squares. For example, e2e4 means from e2 to e4. <b>Legal</b> means the move follows the rules. <b>Match</b> means it also agrees with Stockfish.</p>
@@ -4664,8 +4722,9 @@ function showDataName() {
   const name = isChess() ? "Chess" : isText() ? "Tiny Shakespeare" : source.id==="Fashion" ? "Fashion MNIST" : source.name;
   const neurons = speciesNames[tissue.settings.species]+" neurons";
   $("dataName").textContent = name;
+  if ($("setup").hidden) $("layerCount").value=String(tissue.settings.layers);
   $("neuronType").textContent = isChess() ? "· Stockfish" : neurons;
-  $("demoTitle").textContent = isChess() ? "Chess · "+tissue.settings.layers+" hidden layers" : name+" · "+neurons;
+  $("demoTitle").textContent = isChess() ? "Chess · "+tissue.settings.layers+" hidden layer"+(tissue.settings.layers===1 ? "" : "s") : name+" · "+neurons;
 }
 
 function switchTask(species) {
@@ -4690,7 +4749,7 @@ function switchTask(species) {
   setView(true);
   showActivity();
   setRunning(false);
-  $("demoHint").textContent = "Press Run to grow and train this population, or Draw neurons to start with empty layers.";
+  $("demoHint").textContent = "Press Run to grow and train. Edit neurons lets you draw or erase cells here.";
 }
 
 // Show the twelve active characters in reading order. All connections needs
@@ -5189,7 +5248,7 @@ function previewRanges() {
     notes.push("Training order and scores restart. Learned values stay.");
     if (pending) notes.push(`This discards pending gradients from ${pending} examples in the unfinished batch.`);
   }
-  if (!changed) notes.push("Draw neurons starts with empty layers.");
+  if (!changed) notes.push("Start empty opens blank layers for drawing.");
   if (roles.some(role=>(role!=="Test" || draftSets.useTest) && Boolean(draftSets[role].source.fashion)!==Boolean(draftSets.Train.source.fashion))) {
     notes.push("Digit and clothing labels have different meanings. Check your evaluation sources.");
   }
@@ -5297,7 +5356,7 @@ function applyDataSets(testNow,draw=false) {
     $("testReport").textContent = `Read-only test · ${describeSet(dataSets.Test)} · ${Math.round(result.accuracy*samples.length)}/${samples.length} correct · loss ${result.loss.toFixed(3)}`;
   }
   refresh();
-  $("demoHint").textContent = "Run repeats the checked actions. Choose Draw neurons for empty layers or Edit neurons to add to this network.";
+  $("demoHint").textContent = "Run repeats the checked actions. Use Edit neurons to draw or erase. Choose Network settings to start fresh.";
   message(switching ? "Use Data to switch back to your other network." : "Kept cells, dendrites, proteins and learning history.");
 }
 
@@ -5410,6 +5469,14 @@ function restoreMemory(genes,saved) {
 function restoreNetwork(saved, images) {
   const settings = saved.settings;
   for (const key of Object.keys(defaults)) {
+    if (key==="layers") {
+      requireValid(Number.isInteger(settings.layers) && settings.layers>=1 && settings.layers<=12);
+      continue;
+    }
+    if (key==="density") {
+      requireValid(Number.isFinite(settings.density) && settings.density>=0 && settings.density<=1);
+      continue;
+    }
     const field = $("settings").elements[key];
     if (field.type === "number") {
       const value = settings[key];
@@ -5586,6 +5653,7 @@ function begin(name, samples, settings, saved = null, guided = false, sets = nul
   $("fitCells").setAttribute("aria-pressed","false");
   $("fitCells").hidden = in3D;
   $("edit").textContent = "Edit neurons";
+  $("edit").title = "Pause to draw or erase neurons in this network";
   setRunning(false);
   editing = false;
   drawingGenes = null;
@@ -5624,23 +5692,139 @@ async function openFile(file) {
 }
 
 
+// These controls describe a new population. Only Create network replaces
+// the live one. Closing the settings panel restores the live layer count.
 function fillSettings(settings,name="Current") {
   const fields = $("settings").elements;
   for (const key of Object.keys(defaults)) {
-    if (key === "autonomous") fields[key].checked = settings[key];
-    else fields[key].value = settings[key];
+    if (key==="autonomous") fields[key].checked=settings[key];
+    else if (key==="density") fields[key].value=Math.round(100*settings[key]);
+    else fields[key].value=settings[key];
   }
-  fields.dataset.value = name;
-  showPlannedType();
+  fields.dataset.value=name;
+  $("emptyLayers").checked=settings.density===0;
+  delete fields.density.dataset.filled;
+  previewSettings();
 }
 
-function showPlannedType() {
-  const dataset = $("settings").elements.dataset.value;
-  const text = dataset==="Current" ? isText() : dataset==="Shakespeare";
-  const type = (dataset==="Current" ? isChess() : dataset==="Chess") ? "chess" : text ? "transformer" : "image";
-  $("plannedType").dataset.type = type;
-  $("plannedType").textContent = speciesNames[type];
-  return type;
+function plannedSpecies() {
+  const name=$("settings").elements.dataset.value;
+  if (name==="Current") return tissue.settings.species;
+  return name==="Chess" ? "chess" : name==="Shakespeare" ? "transformer" : "image";
+}
+
+function previewSettings() {
+  const fields=$("settings").elements;
+  const species=plannedSpecies();
+  const layers=Number(fields.layers.value);
+  const side=species==="chess" ? 8 : SIDE;
+  $("layerCount").value=fields.layers.value;
+  $("plannedType").textContent=speciesNames[species]+" neurons · "+side+" × "+side+" per layer";
+  $("batchUnit").textContent=({chess:"Boards",transformer:"Letters",image:"Images"})[species]+" per update";
+  fields.density.disabled=$("emptyLayers").checked;
+  if ($("emptyLayers").checked || fields.density.value==="0") {
+    $("startingPattern").textContent="After you create the network, draw on the grid or add a row of three.";
+    return;
+  }
+  if (!fields.seed.validity.valid || !fields.density.validity.valid) {
+    $("startingPattern").textContent="Use a whole number for the seed and 0–100% for the fill.";
+    return;
+  }
+  // Use a private copy of the placement stream, leaving the running network alone.
+  const layout=new Random(fields.seed.valueAsNumber+17);
+  const density=fields.density.valueAsNumber/100;
+  let count=0;
+  for (let i=0;i<layers*side*side;i++) if (layout.next()<density) count++;
+  $("startingPattern").textContent=count ? "Starts with "+count.toLocaleString()+" hidden neurons across "+
+    layers+(layers===1 ? " layer." : " layers.") : "This seed leaves the layers empty. Raise the fill or draw your own neurons.";
+}
+
+const editedSettings=new Set();
+function openNetworkSettings(layers) {
+  const fields=$("settings").elements;
+  if ($("setup").hidden) {
+    fields.dataset.options[0].textContent=$("dataName").textContent+" · current data";
+    fillSettings(tissue.settings);
+    editedSettings.clear();
+    $("new").setAttribute("aria-expanded","true");
+    showPanel("setup");
+  }
+  if (layers!=null) {
+    editedSettings.add("layers");
+    fields.layers.value=String(layers);
+    previewSettings();
+    $("setup").scrollTop=0;
+  }
+}
+
+function createNetwork(event) {
+  event.preventDefault();
+  const fields=event.target.elements;
+  const settings={species:plannedSpecies()};
+  for (const [key,initial] of Object.entries(defaults)) {
+    settings[key]=typeof initial==="number" ? Number(fields[key].value) : fields[key].value;
+  }
+  settings.density=$("emptyLayers").checked ? 0 : settings.density/100;
+  settings.autonomous=fields.autonomous.checked;
+  const name=fields.dataset.value;
+  pauseDemo();
+  setRunning(false);
+  if (isChess()) cancelExam();
+  rememberExperiment();
+  if (settings.species!==tissue.settings.species) populations.set(tissue.settings.species,previousExperiment);
+  leavePanel();
+  if (name==="Current") begin(dataset,null,settings,null,false,dataSets);
+  else if (name==="Chess") begin(name,null,settings,null,false,chessRanges());
+  else if (name==="Shakespeare") begin(name,null,settings,null,false,textRanges());
+  else begin(name,builtins.get(name).samples,settings);
+  const rules={...readRules(),cycleTrain:true,cycleGrow:true};
+  if (!tissue.hidden.length) prepareDrawing(rules);
+  else {
+    restoreRules(rules);
+    showRunState();
+    showActivity();
+    $("demoHint").textContent="Press Run to use your settings. Each demo starts fresh with its own settings.";
+    $("cycle").scrollIntoView({block:"nearest"});
+  }
+}
+
+function connectNetworkSettings() {
+  const form=$("settings"), fields=form.elements;
+  for (let layers=1;layers<=12;layers++) {
+    for (const picker of [$("layerCount"),fields.layers]) picker.add(new Option(String(layers),String(layers)));
+  }
+  $("new").onclick=()=>{ if ($("setup").hidden) openNetworkSettings(); else leavePanel(); };
+  $("layerCount").onchange=event=>openNetworkSettings(event.target.value);
+  $("default").onclick=()=>{
+    editedSettings.clear();
+    fillSettings(defaultsFor(plannedSpecies()),fields.dataset.value);
+  };
+  // Keep deliberate choices if someone picks a layer count before choosing Chess.
+  fields.dataset.onchange=()=>{
+    const name=fields.dataset.value;
+    const settings={...(name==="Current" ? tissue.settings : defaultsFor(plannedSpecies()))};
+    for (const key of editedSettings) {
+      if (key==="density") settings.density=$("emptyLayers").checked ? 0 : fields.density.valueAsNumber/100;
+      else if (key==="autonomous") settings.autonomous=fields.autonomous.checked;
+      else settings[key]=fields[key].value;
+    }
+    fillSettings(settings,name);
+  };
+  $("emptyLayers").onchange=()=>{
+    if ($("emptyLayers").checked) {
+      fields.density.dataset.filled=fields.density.value;
+      fields.density.value=0;
+    } else {
+      fields.density.value=Number(fields.density.dataset.filled) || Math.round(defaultsFor(plannedSpecies()).density*100);
+    }
+    previewSettings();
+  };
+  form.oninput=event=>{
+    if (event.target===fields.dataset) return;
+    editedSettings.add(event.target===$("emptyLayers") ? "density" : event.target.name);
+    previewSettings();
+  };
+  form.onsubmit=createNetwork;
 }
 
 // The simulation stays on screen. The sidebar has one set of navigation
@@ -5671,6 +5855,10 @@ function leavePanel() {
   if (!panel) return;
   panel.hidden = true;
   requestAnimationFrame(()=>{ if (tissue && !activePanel()) drawLearningCurve(); });
+  if (panel.id==="setup") {
+    $("new").setAttribute("aria-expanded","false");
+    $("layerCount").value=String(tissue.settings.layers);
+  }
   if (panel.id==="lesson") {
     lessonFrame = highlightedStep = memoryLink = highlightedTap = chosenInput = null;
     lessonInputs = errorPages = [];
@@ -5698,6 +5886,10 @@ function showPanel(id) {
       $("scene").getBoundingClientRect().bottom-$("cycle").getBoundingClientRect().top<=innerHeight;
     (withControls ? $("cycle") : layout).scrollIntoView({block:"start"});
   }
+  if (id==="setup") {
+    const top=Math.max(0,layout.getBoundingClientRect().top);
+    panel.style.setProperty("--panelTop",top+"px");
+  }
   showPanelStatus();
 }
 
@@ -5723,7 +5915,7 @@ function setGuidedView(guided) {
     $("runDemo").textContent = "Run MNIST demo";
     $("demoNumbers").hidden = true;
     if (tissue) showDataName();
-    $("demoHint").textContent = "Check Grow, Train or Prune and press Run. Change the switches at any time. Edit neurons adds to the current network.";
+    $("demoHint").textContent = "Check Grow, Train or Prune and press Run. Use Edit neurons to draw or erase cells in this network.";
     $("demoSeed").disabled = $("randomSeed").disabled = false;
   }
 }
@@ -6646,7 +6838,7 @@ function genomeLesson(body) {
       <p>Signal is input × weight. Change is the last adjustment to that weight.</p>
       <div id="weights"></div>
     </details>
-    <button id="drawGenome" class="compact">Draw with these genes</button>`;
+    <button id="drawGenome" class="compact">Start empty with these genes</button>`;
   $("traitTable").ontoggle = event=>{
     if (event.target.open && event.target.isConnected) showTraitTable();
   };
@@ -7544,6 +7736,7 @@ function startDrawing(sets=dataSets,genes=null) {
 }
 
 function prepareDrawing(rules=readRules(),genes=null) {
+  message("");
   drawingGenes = genes ? {...genes} : null;
   restoreRules({...rules,drawingBirth:genes ? 0 : 3});
   showRunState();
@@ -7552,7 +7745,7 @@ function prepareDrawing(rules=readRules(),genes=null) {
   $("fitCells").setAttribute("aria-pressed","true");
   $("pace").value = isText() ? "8" : "5";
   changeSpeed();
-  $("demoTitle").textContent = $("dataName").textContent+" · Draw "+speciesNames[tissue.settings.species]+" neurons";
+  $("demoTitle").textContent = $("dataName").textContent+" · Start with empty layers";
   $("demoHint").textContent = "Drag on the grid or draw a row. Press Run to repeat the checked actions.";
   setView(false);
   editCells(true);
@@ -7568,7 +7761,8 @@ function editCells(on) {
   closeLesson();
   editing = on;
   $("edit").classList.toggle("active",on);
-  $("edit").textContent = on ? "Done drawing" : "Edit neurons";
+  $("edit").textContent = on ? "Done editing" : "Edit neurons";
+  $("edit").title = on ? "Return to viewing the network" : "Pause to draw or erase neurons in this network";
   $("fitCells").hidden = on || in3D;
   if (on) clearPrunePreview();
   if (on) updateDrawingHint();
@@ -7829,7 +8023,6 @@ function changeSelection() {
 }
 
 function connectGarden() {
-  $("drawNeurons").onclick = () => startDrawing();
   $("fitCells").onclick = () => {
     if (editing) editCells(false);
     const button = $("fitCells");
@@ -7952,6 +8145,8 @@ function connectControls() {
     drawScene();
   };
   $("edit").onclick = () => {
+    if (isGuided()) { pauseDemo(); showManualControls(); }
+    leavePanel();
     if (isChess()) {cancelExam(); finishGame();}
     setRunning(false);
     if (in3D) setView(false);
@@ -7988,50 +8183,7 @@ function connectControls() {
     renderSpeciesChart($("speciesChart"));
     showPanel("guide");
   };
-  $("new").onclick = () => { fillSettings(isGuided() ? defaults : tissue.settings); showPanel("setup"); };
-  $("emptyLayers").onclick = () => $("settings").elements.density.value = 0;
-  $("settings").addEventListener("invalid",event=>{
-    const group = event.target.closest("details");
-    if (group) group.open = true;
-  },true);
-  $("default").onclick = () => {
-    const species = showPlannedType();
-    fillSettings(defaultsFor(species),$("settings").elements.dataset.value);
-  };
-  $("settings").elements.dataset.onchange = () => {
-    const before = defaultsFor($("plannedType").dataset.type);
-    const after = defaultsFor(showPlannedType());
-    if (before!==after) {
-      const fields = $("settings").elements;
-      for (const key of ["layers","radius","rate","batch","density","budget","depth"]) {
-        if (+fields[key].value===before[key]) fields[key].value = after[key];
-      }
-    }
-  };
-  $("settings").onsubmit = async event => {
-    event.preventDefault();
-    const fields = event.target.elements;
-    const settings = {};
-    for (const [key,initial] of Object.entries(defaults)) {
-      settings[key] = typeof initial === "number" ? +fields[key].value : fields[key].value;
-    }
-    settings.autonomous = fields.autonomous.checked;
-    const name = fields.dataset.value;
-    settings.species = showPlannedType();
-    if (settings.species!==tissue.settings.species) populations.set(tissue.settings.species,currentExperiment());
-    leavePanel();
-    if (name==="Current") begin(dataset,null,settings,null,false,dataSets);
-    else if (name==="Chess") begin(name,null,settings,null,false,chessRanges());
-    else if (name==="Shakespeare") begin(name,null,settings,null,false,textRanges());
-    else begin(name,builtins.get(name).samples,settings);
-    const rules = {...readRules(),cycleTrain:true,cycleGrow:true};
-    if (!settings.density) prepareDrawing(rules);
-    else {
-      restoreRules(rules);
-      showRunState();
-      showActivity();
-    }
-  };
+  connectNetworkSettings();
   $("save").onclick = saveNetwork;
   $("load").onclick = () => $("file").click();
   $("file").onchange = async event => {
