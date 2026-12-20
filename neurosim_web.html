@@ -860,7 +860,7 @@ body.chessMode .viewport {min-height:clamp(260px,calc(100dvh - 504px),520px)}
       <h1>NeuroSim</h1><small>JMR’s Neural Game of Life</small>
     </div>
     <nav aria-label="Network">
-      <button id="dataButton">Data · <b id="dataName">MNIST</b> <span id="neuronType"></span> ▾</button>
+      <button id="dataButton">Data · <b id="dataName">Loading…</b> <span id="neuronType"></span> ▾</button>
       <div id="networkControls">
         <label>Hidden layers <select id="layerCount" aria-controls="setup" title="Pick 1–12 hidden layers for a new network"></select></label>
         <button id="new" aria-controls="setup" aria-expanded="false">Network settings</button>
@@ -871,8 +871,8 @@ body.chessMode .viewport {min-height:clamp(260px,calc(100dvh - 504px),520px)}
   </header>
   <section id="tour" aria-label="Current experiment">
     <div id="tourText">
-      <h2 id="demoTitle" aria-live="polite">Grow neurons, train them, then test them</h2>
-      <p id="demoHint">Run the network from random weights. Watch it learn 400 digits, then classify 100 separate MNIST test images with learning off.</p>
+      <h2 id="demoTitle" aria-live="polite">Loading NeuroSim…</h2>
+      <p id="demoHint">Preparing the examples for digits, Shakespeare and chess.</p>
       <div id="demoNumbers" hidden></div>
     </div>
     <div id="tourActions">
@@ -9088,6 +9088,14 @@ function connectControls() {
   });
 }
 
+// Show the selected demo while the browser downloads the examples below.
+const startWithChess = new URLSearchParams(globalThis.location?.search).get("demo") === "chess";
+if (startWithChess) {
+  $("dataName").textContent = "Chess";
+  describeDemo("Loading the chess demo…",
+    "Training will start automatically with 15 neurons in four layers. Watch them grow as they study Stockfish games.");
+}
+
 async function main() {
   digitSamples = await demo("MNIST");
   testImages = await demo("MNIST-test");
@@ -9104,7 +9112,7 @@ async function main() {
   prepareDemo();
   $("chessDemo").disabled = $("shakespeare").disabled = $("runDemo").disabled = false;
   connectCamera();
-  if (new URLSearchParams(window.location.search).get("demo") === "chess") chessDemo();
+  if (startWithChess) chessDemo();
   requestAnimationFrame(frame);
 }
 
