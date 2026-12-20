@@ -1,6 +1,33 @@
-# NeuroSim · JMR’s Neural Game of Life
+# Jonathan Rothberg’s NeuroSim
+
+*JMR’s Neural Game of Life · A growing, learning extension of John Conway’s Game of Life*
+
+**Can we grow intelligence the way biology does?**
+
+In NeuroSim, you can start with a few simulated neurons and watch a network grow in three dimensions. Each neuron counts its neighbors, grows its own dendrites and learns from the signals that reach it. Together, these cells can learn to recognize a handwritten digit, predict the next letter in Shakespeare or play chess.
 
 **[Open the simulator](https://jmrothberg.github.io/3D-neuron-game-of-life-simulator/neurosim_web.html)** · [Read the single source file](neurosim_web.html)
+
+## I taught cells to play chess
+
+I started with **15 neurons in four hidden layers**. As they grew and learned, they studied 100,000 recorded Stockfish games in order. Then they revisited 1,024 games with extra feedback about how much each move helped or hurt. By test time, the network had **126 hidden neurons and 1,811 dendrites**.
+
+**The neurons found checkmate on their first choice.** On test board 4,472, with learning off, the neurons scored all 4,096 pairs of starting and ending squares. Their top pick sent White’s rook from **e1 to e8**, taking Black’s rook. The black king was trapped behind its own pawns. The simulator checked the rules only after the neurons chose the move. Stockfish gave no advice during play.
+
+Across 8,192 test positions held out of training, **7,751 first choices were legal (94.6%)**. On 2,044 boards (25.0%), the first choice also matched Stockfish’s move. A legal move can still lose a piece.
+
+To try it yourself, choose **Run chess demo** to grow a fresh network or **Open** to load one you saved. Choose **Play against model** to face your neurons.
+
+### What does one neuron remember?
+
+- **Genes** carry instructions. A newborn receives a mix from two parents. A mutation can change one of those instructions.
+- **Proteins** put those instructions to work. Each gene makes one simulated protein. Its state can change with experience, and a child can inherit a copy of that state.
+- **Dendrites** carry incoming signals. The receiving neuron stores a weight on each dendrite. When an error travels back, the neuron learns how to adjust its own weights.
+- **Neighbors** shape the network. Local rules decide where neurons are born and when they die. Optional pruning can remove weak connections and cells.
+
+In the third round of growth, one newborn copied five dendrite weights from one parent. Learning had already changed three of them. Both parents could reach back one layer. A mutation let their child reach back two.
+
+Select a neuron and open **Genes** to see what it inherited. Choose **Live protein** to watch a site change during training. Open **Births** to compare a child with its parents.
 
 ## Try it in one click
 
