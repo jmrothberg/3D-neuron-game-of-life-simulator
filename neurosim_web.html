@@ -493,6 +493,12 @@ body:has(#drawingTools:not([hidden])) :is(#learningEvent,#events,#runReadout) {d
 #liveHint {flex:1}
 #neuronWatch #liveHint {color:var(--aqua)}
 #livePanel>.row:last-child {margin-top:6px}
+#batchDetails {margin:6px 0 8px; padding:6px 9px; border:1px solid var(--line); border-radius:8px}
+#batchDetails summary {font-size:12px; color:var(--aqua); cursor:pointer}
+#batchMeter {width:100%; display:block; height:7px; margin:5px 0; accent-color:var(--aqua)}
+#oneBatch {width:65px}
+#batchDetails .row {margin-top:6px}
+#batchHint {line-height:1.45}
 .stateCompare {display:grid;grid-template-columns:1fr 12px 1fr 1fr;gap:3px;align-items:center;margin:8px 0 4px;text-align:center}
 .stateCompare b {font-size:15px}
 #birthPanel label {font-size:12px;display:flex;align-items:center;gap:4px}
@@ -945,6 +951,7 @@ body.chessMode .viewport {min-height:clamp(260px,calc(100dvh - 504px),520px)}
       <div id="chessScore" aria-label="First choice, before rule checking"></div>
       <div id="playback" class="row">
         <button id="trace" class="compact" title="Pause to replay one example layer by layer">Trace signal</button>
+        <button id="batchReadout" class="compact" aria-controls="setup" title="Set the starting Batch gene in Network settings">Batch size</button>
         <label for="pace">Speed</label>
         <input type="range" id="pace" min="1" max="9" step="1" value="8" aria-label="Simulation and trace speed">
         <output id="paceName" for="pace"></output>
@@ -1031,6 +1038,15 @@ body.chessMode .viewport {min-height:clamp(260px,calc(100dvh - 504px),520px)}
         <div id="livePanel" hidden>
           <div class="row spread"><b id="liveName"></b><small id="liveCount"></small></div>
           <small class="neuronPrompt">Tap a neuron in the network to follow it here.</small>
+          <details id="batchDetails">
+            <summary><span id="counterLabel"></span><progress id="batchMeter" aria-label="This neuron’s batch"></progress></summary>
+            <small id="counterNote"></small>
+            <div class="row" id="batchEdit">
+              <label>Batch gene <input id="oneBatch" type="number" min="1" max="100" required></label>
+              <button id="setOneBatch" class="compact">Set for this neuron</button>
+            </div>
+            <small id="batchEditHint"></small>
+          </details>
           <div class="watchChoices">
             <select id="liveProduct" aria-label="Protein to watch"></select>
             <select id="liveSite" aria-label="Site to follow"></select>
@@ -1138,7 +1154,8 @@ body.chessMode .viewport {min-height:clamp(260px,calc(100dvh - 504px),520px)}
     <h3>Learning</h3>
     <div class="fields">
       <label>Learning rate<input type="number" name="rate" min="0.0001" max="0.05" step="any" required></label>
-      <label><span id="batchUnit">Examples per update</span><input type="number" name="batch" min="1" max="100" required></label>
+      <label>Batch size<input type="number" name="batch" min="1" max="100" aria-describedby="batchHint" required></label>
+      <small id="batchHint" class="wide"></small>
       <label class="wide">Initial weights and bias<select name="initialization"><option value="zero">Auto · zero bias</option><option value="centered">Auto · calibrated</option><option value="random">Auto · random bias</option><option value="fixed">Fixed fan-in of 5</option></select></label>
     </div>
     <label class="check"><input type="checkbox" name="autonomous"> Let neurons inherit their own wiring and learning traits</label>
@@ -1242,6 +1259,12 @@ body.chessMode .viewport {min-height:clamp(260px,calc(100dvh - 504px),520px)}
     <p>The text is one line. The wiring grid shows the switches under it. Each place has 65 choices. One switch turns on per place. Tap any character to see who reads it.</p>
     <p>The newest character asks a question (query). Earlier characters offer clues (keys). Better matches get more attention and send more of their signal (value). Brighter purple lines mean more attention.</p>
     <p>Tap a first-layer neuron. In <b>Live protein</b>, watch a memory site change. Then open <b>Births</b> to see what a child inherited.</p>
+  </details>
+  <details><summary>What does Batch size mean?</summary>
+    <p>A <b>batch</b> is a set of examples a neuron learns from together. Each neuron has one <b>Batch gene</b>. It makes a <b>Batch counter protein</b>.</p>
+    <p>Say the gene is 3. Each wire saves a number telling it how to change. After 3 examples the neuron averages the numbers for each wire, updates its own weights and starts counting again.</p>
+    <p>Choose <b>Neuron → Live protein</b> and open the counter. Slow down <b>Speed</b> to see it fill. Pause to change the gene of just that neuron. Its current batch finishes first.</p>
+    <p><b>Batch size</b> beside Speed sets the starting gene for a new network. Children can inherit a different number. Speed changes how often you see the work.</p>
   </details>
   <details><summary>Genes, proteins and memory</summary>
     <p>A chromosome is a group of genes. Each gene makes one protein in this model. Its starting version is called an allele. A protein can change as a neuron learns while the gene stays the same.</p>
@@ -1360,6 +1383,7 @@ function founderGenes(settings, random) {
   for (const name of learningGenes(settings.species)) {
     genes[name] = autonomous && (isTransformer(settings.species) || settings.species==="chess") ? alleles[variants.integer(0,2)] : 1;
   }
+  genes.batch = settings.batch;
   return genes;
 }
 
@@ -1388,6 +1412,42 @@ class NeuronProtein {
   }
 }
 
+// The Batch gene sets the size of the next batch. A protein inherited mid-batch
+// finishes its donor's work before it starts using the child's allele.
+class BatchCounter extends NeuronProtein {
+  constructor(size) {
+    super("batch",size);
+    this.count = 0;
+    this.lastSize = 0;
+  }
+
+  countExample(nextSize) {
+    this.count++;
+    if (this.count < this.state) return 0;
+    this.lastSize = this.count;
+    this.start(nextSize);
+    return this.lastSize;
+  }
+
+  start(size) {
+    this.count = 0;
+    this.state = this.allele = size;
+  }
+
+  snapshot() {
+    return {size:this.state,count:this.count,lastSize:this.lastSize};
+  }
+
+  restore({size,count,lastSize}) {
+    requireValid(Number.isInteger(size) && size>=1 && size<=100);
+    requireValid(Number.isInteger(count) && count>=0 && count<size);
+    requireValid(Number.isInteger(lastSize) && lastSize>=0 && lastSize<=100);
+    this.start(size);
+    this.count = count;
+    this.lastSize = lastSize;
+  }
+}
+
 // Sites belong to one protein. The wire or character lookup points directly at
 // the site, so a weight or binding level has only one writable location.
 function newSite(gene,value=0) {
@@ -1396,7 +1456,7 @@ function newSite(gene,value=0) {
 
 function inheritSite(p) {
   const site = {...newSite(p.gene,p.initial),value:p.value,momentum:p.momentum,
-    variance:p.variance,steps:p.steps,change:p.change};
+    gradient:p.gradient,variance:p.variance,steps:p.steps,change:p.change};
   if (p.response!=null) site.response = p.response;
   return site;
 }
@@ -1538,7 +1598,7 @@ class Cell {
     this.genes = genes;
     this.proteins = {};
     if (genes) for (const [gene,allele] of Object.entries(genes)) {
-      this.proteins[gene] = new NeuronProtein(gene,allele);
+      this.proteins[gene] = gene==="batch" ? new BatchCounter(allele) : new NeuronProtein(gene,allele);
     }
     this.dendrites = [];
     this.bias = genes ? newSite("biasGene") : null;
@@ -1582,12 +1642,20 @@ class Cell {
     const genes = {}, origins = {}, mutationSources = {};
     const mutation = founderGenes(settings, random);
     const variants = new Random(random.state+site);
+    // Use a separate draw for this trait so batch mutations do not change
+    // which parents, life rules or dendrites the next neuron gets.
+    const batchVariants = new Random(random.state+site+5837);
     for (const name of Object.keys(this.genes)) {
       const coding = Object.hasOwn(learningProteins,name);
-      const stream = coding ? variants : random;
+      const stream = name==="batch" ? batchVariants : coding ? variants : random;
       const parent = stream.next() < 0.5 ? this : partner;
-      const changed = stream.next() < parent.proteins.mutation.state;
+      const changed = (name!=="batch" || settings.autonomous) && stream.next() < parent.proteins.mutation.state;
       genes[name] = changed ? mutation[name] : parent.genes[name];
+      if (changed && name==="batch") {
+        const size = parent.genes.batch;
+        const increase = size===1 || (size<100 && stream.next()<0.5);
+        genes.batch = size + (increase ? 1 : -1);
+      }
       if (changed && coding) {
         const alternatives = alleles.filter(a=>a!==parent.genes[name]);
         genes[name] = alternatives[stream.integer(0,alternatives.length-1)];
@@ -1627,6 +1695,9 @@ class Cell {
       if (donor?.memory) this.lineage.exposures = donor.memory.exposures;
     }
     if (donor) {
+      const counter = this.proteins.batch;
+      counter.restore(donor.proteins.batch.snapshot());
+      if (!counter.count) counter.start(this.genes.batch);
       this.bias = inheritSite(donor.bias);
       this.lineage.bias = this.bias.value;
       for (const edge of this.dendrites) {
@@ -1653,6 +1724,7 @@ class Cell {
   // Freeze provenance before the first lesson. A parent can die, mutate or lose a wire later.
   recordBirth(donor) {
     const line = this.lineage;
+    line.batch = this.proteins.batch.snapshot();
     line.products = {};
     for (const gene of Object.keys(learningProteins)) {
       const product = this.proteins[gene];
@@ -1810,7 +1882,7 @@ class Cell {
   }
 
   // Send error through the very dendrite that carried the signal. Multiple paths add.
-  sendError(learn) {
+  sendError(learn,before) {
     // First-order estimate of the loss increase if this cell fell silent.
     if (learn && this.role==="hidden") this.fitness += 0.01*(-this.error*this.charge-this.fitness);
     if (this.role === "hidden" && this.charge <= 0) this.error *= this.proteins.leak.state;
@@ -1825,6 +1897,8 @@ class Cell {
       d.source.error += d.value * this.error;
       if (learn) d.gradient += this.error * d.source.charge;
     }
+    // All upstream errors have now passed through the original weights.
+    if (learn) this.finishExample(before);
   }
 
   // Adam moments have the same lifetime as their dendrite, including after regrowth.
@@ -1842,7 +1916,20 @@ class Cell {
     p.gradient = 0;
   }
 
-  learn(count) {
+  clearBatch() {
+    this.proteins.batch.start(this.genes.batch);
+    for (const protein of Object.values(this.proteins)) {
+      for (const site of protein.sites) if ("gradient" in site) site.gradient = 0;
+    }
+  }
+
+  finishExample(before) {
+    const count = this.proteins.batch.countExample(this.genes.batch);
+    if (!count) return;
+    if (before) {
+      before.set(this.bias,{value:this.bias.value,mean:this.bias.gradient/count});
+      for (const d of this.dendrites) before.set(d,{value:d.value,mean:d.gradient/count});
+    }
     if (this.memory) this.memory.learn(this,count);
     if (this.genes.pieceGene && this.role==="hidden") for (const gene of Object.keys(chessSites)) {
       for (const site of this.proteins[gene].sites) this.adjust(site,count,this.proteins.decay.state);
@@ -2075,11 +2162,11 @@ class BoardAttention {
     return {guess,probabilities,loss:teacherLoss+rulesLoss,teacherLoss,rulesLoss,teacherSlope,ruleSlope};
   }
 
-  backpropagate(network,learn) {
+  backpropagate(network,learn,before) {
     for (let i=network.cells.length-1;i>=0;i--) {
       const cell = network.cells[i];
       if (cell.role==="hidden") this.attend(cell,true,learn);
-      cell.sendError(learn);
+      cell.sendError(learn,before);
     }
   }
 }
@@ -2095,7 +2182,7 @@ class Tissue {
     this.setTrainingExamples(trainingExamples);
     this.totalBorn = this.totalDied = this.totalPruned = this.totalReplaced = 0;
     this.generation = 0;
-    this.updates = 0;
+    this.completedGroups = 0;
     this.streams = ["life", "wiring", "weights", "biases", "order"];
     this.streams.forEach((key, i) => this[key] = new Random(settings.seed + i * 100003));
     if (this.chess) {
@@ -2316,28 +2403,25 @@ class Tissue {
     return {guess, probabilities, loss};
   }
 
-  propagateError(sample, prediction, learn) {
-    if (this.chess) return this.attention.backpropagate(this,learn);
+  propagateError(sample, prediction, learn, before) {
+    if (this.chess) return this.attention.backpropagate(this,learn,before);
     this.outputs.forEach((cell, digit) => {
       cell.error = prediction.probabilities[digit] - Number(digit === sample.label);
     });
-    for (let i = this.cells.length - 1; i >= 0; i--) this.cells[i].sendError(learn);
+    for (let i = this.cells.length - 1; i >= 0; i--) this.cells[i].sendError(learn,before);
   }
 
-  learnFromExample(sample) {
+  learnFromExample(sample,before) {
     const result = this.chess ? this.attention.predict(this,sample,true,this.ruleWeight) : this.predict(sample);
-    this.propagateError(sample,result,true);
+    this.propagateError(sample,result,true,before);
     return result;
   }
 
-  applyGradients(count) {
-    this.updates++;
-    for (const cell of this.cells) cell.learn(count);
-  }
-
+  // The simulation counts groups for growth and display. Each neuron learns
+  // on its own schedule, even if the group ends in the middle of its batch.
   trainBatch(samples) {
     for (const sample of samples) this.learnFromExample(sample);
-    this.applyGradients(samples.length);
+    this.completedGroups++;
   }
 
   evaluate(samples) {
@@ -2449,7 +2533,7 @@ function checkChessLearning() {
     site.value=value;
     check(Math.abs(numerical-site.gradient)<1e-6,"Wrong chess gradient for "+site.gene);
   }
-  network.applyGradients(1);
+  network.trainBatch(boards.slice(1,chessSettings.batch));
   const births=network.grow(true,true,true).events.filter(event=>event.cause==="birth");
   check(births.length,"Expected a birth");
   const child=births[0].cell;
@@ -2517,12 +2601,13 @@ function checkMemoryLearning() {
   check(child.genes.valueGene!==cell.genes.valueGene && child.proteins.valueGene.allele===cell.proteins.valueGene.allele,
     "Inherited molecule lost its original allele or gene mutation failed");
   check(copy.bound===parent.bound && copy.value.value===parent.value.value &&
-    copy.value.momentum===parent.value.momentum && copy.value.gradient===0,"Protein state mismatch");
+    copy.value.momentum===parent.value.momentum && copy.value.gradient===parent.value.gradient,"Protein state mismatch");
   network.setInputSignals(sample);
-  child.fire(network.active);
-  child.error = 0.1;
-  child.sendError(true);
-  child.learn(1);
+  do {
+    child.fire(network.active);
+    child.error = 0.1;
+    child.sendError(true);
+  } while (child.proteins.batch.count);
   check(copy.value.value!==parent.value.value && donorState===JSON.stringify(memory.snapshot()),"Shared protein state");
   const fresh = cell.offspring(cell.site,cell,network.settings,network.life,1,false);
   fresh.finishBirth(network);
@@ -2531,7 +2616,52 @@ function checkMemoryLearning() {
   return "Passed time wiring, attention gradients, read-only scoring and protein inheritance.";
 }
 
+function checkBatchLearning() {
+  function check(ok,reason) { if (!ok) throw Error(reason); }
+  const life = new Random(7);
+  const genes = founderGenes(defaults,life);
+  const a = new Cell(AREA,{...genes,batch:2});
+  const b = new Cell(AREA+1,{...genes,batch:3});
+  const source = new Cell(0,null,"input");
+  source.charge = 1;
+  for (const neuron of [a,b]) {
+    neuron.dendrites.push({...newSite("weightGene",0.5),source});
+    neuron.linkProteinSites();
+  }
+  function teach(neuron) {
+    neuron.charge = 1;
+    neuron.error = 0.25;
+    neuron.sendError(true);
+  }
+  teach(a);
+  teach(b);
+  a.sendError(false);
+  check(a.proteins.batch.count===1 && !a.bias.steps,"Read-only example advanced counter");
+  a.proteins.mutation.state = 1;
+  const child = a.offspring(AREA+2,a,defaults,life,1,true);
+  child.dendrites.push({...newSite("weightGene"),source});
+  child.finishBirth({});
+  check(child.genes.batch!==2 && child.proteins.batch.state===2,"Mutation changed an unfinished batch");
+  check(child.proteins.batch.count===1 && child.dendrites[0].gradient===0.25,"Lost donor's pending error");
+  teach(child);
+  check(child.bias.steps===1 && child.proteins.batch.state===child.genes.batch,"Child ignored its allele");
+  check(a.bias.steps===0 && a.dendrites[0].gradient===0.25 && child.lineage.batch.count===1,"Shared counter or gradient");
+  const fresh = a.offspring(AREA+3,a,defaults,life,1,false);
+  fresh.finishBirth({});
+  check(!fresh.proteins.batch.count && !fresh.bias.gradient,"Genes-only child inherited pending work");
+  teach(a);
+  teach(b);
+  check(a.bias.steps===1 && !b.bias.steps && b.proteins.batch.count===2,"Both neurons updated on example two");
+  teach(a);
+  teach(b);
+  check(a.proteins.batch.count===1 && b.bias.steps===1 && !b.proteins.batch.count,"Wrong third example");
+  a.clearBatch();
+  check(!a.proteins.batch.count && !a.dendrites[0].gradient && !a.bias.gradient,"Pending work survived reset");
+  return "Passed independent batch sizes, mutation, inherited errors and read-only checks.";
+}
+
 async function checkLearning() {
+  checkBatchLearning();
   const samples = await demo("MNIST");
   const network = new Tissue(defaults,samples.slice(0,400));
   function check(ok,reason) { if (!ok) throw Error(reason); }
@@ -2562,7 +2692,7 @@ async function checkLearning() {
     p.value = original;
     check(Math.abs((high-low)/(2*epsilon) - p.gradient) < 1e-6,"Gradient mismatch");
   }
-  for (const cell of network.cells) cell.learn(1);
+  network.trainBatch(samples.slice(1,network.settings.batch));
   check(network.prune({contribution:true}) === 0,"Newborn immunity failed");
   const prior = network.cells.map(c => [c,c.dendrites.slice()]);
   network.grow();
@@ -3033,14 +3163,24 @@ function drawLessonPath(ctx) {
   ctx.restore();
 }
 
-function updateCount(count) {
-  return count.toLocaleString()+(count===1 ? " update" : " updates");
+function exampleCount(count,species) {
+  const unit = {chess:"board",transformer:"character",image:"image"}[species];
+  return count.toLocaleString()+" "+unit+(count===1 ? "" : "s");
+}
+
+function batchProgress(cell) {
+  const counter = cell.proteins.batch;
+  return counter.count+" of "+counter.state+" counted";
+}
+
+function studiedExamples() {
+  return exampleCount(tissue.outputs[0].lessons,tissue.settings.species)+" studied";
 }
 
 function showPanelStatus() {
   const stage = isGuided() ? $("phase").dataset.state : "Growth round "+tissue.generation;
   const progress = isGuided() && $("phase").dataset.state==="Test" ?
-    $("predTitle").textContent : updateCount(tissue.updates);
+    $("predTitle").textContent : studiedExamples();
   $("panelStatus").textContent = stage+" · "+progress;
 }
 
@@ -3250,6 +3390,7 @@ function resetNeuronWatch() {
 
 const siteState = site=>site.bound ?? site.value;
 function watchNeuron(cell,gene) {
+  if (cell!==watched) $("oneBatch").value = cell.genes.batch;
   watched = cell;
   const available = Object.keys(learningProteins).filter(key=>cell.proteins[key]?.sites.length);
   watchedGene = available.includes(gene) ? gene : cell.memory ? "bindingGene" : available[0];
@@ -3377,6 +3518,32 @@ function drawSiteHistory(values) {
   canvas.title = "Recent state range "+formatMath(low)+" to "+formatMath(high);
 }
 
+function canEditBatch() {
+  return !running && !isGuided() && !game && !chessExam && !inspectingTest();
+}
+
+function showBatchCounter() {
+  if (!watched) return;
+  const counter = watched.proteins.batch;
+  const next = watched.genes.batch;
+  const finished = counter.count===0 && counter.lastSize>0;
+  const progress = finished ? "Last batch · "+counter.lastSize+" of "+counter.lastSize : batchProgress(watched);
+  $("counterLabel").textContent = "Batch gene "+next+" → "+progress;
+  $("batchMeter").setAttribute("aria-valuetext",progress);
+  $("batchMeter").max = finished ? counter.lastSize : counter.state;
+  $("batchMeter").value = finished ? counter.lastSize : counter.count;
+  const remaining = counter.state-counter.count;
+  $("counterNote").textContent = "Batch counter protein · "+batchProgress(watched)+". "+
+    exampleCount(remaining,tissue.settings.species)+" left until this neuron updates."+
+    (counter.state!==next ? " Its next batch will use "+next+"." : "");
+  if (counter.count && Number.isFinite(watchedSite?.gradient)) {
+    $("counterNote").append(" Saved slopes at this site add up to "+formatMath(watchedSite.gradient)+".");
+  }
+  $("batchEdit").hidden = !canEditBatch();
+  $("batchEditHint").textContent = canEditBatch() ? "Changes start with the next empty counter." :
+    "Pause manual training to change just this neuron’s Batch gene.";
+}
+
 function showNeuronWatch() {
   ensureWatch();
   const n = newborns.length;
@@ -3390,7 +3557,10 @@ function showNeuronWatch() {
   const log = siteHistory.get(watchedSite);
   const format = x=>bound ? (100*x).toFixed(2)+"%" : formatMath(x);
   $("liveName").textContent = titleFor(watched);
-  $("liveCount").textContent = "Update "+tissue.updates.toLocaleString();
+  const updates = watched.bias.steps;
+  $("liveCount").title = "Counts this neuron's bias updates, including any copied from a parent.";
+  $("liveCount").textContent = updates.toLocaleString()+(updates===1 ? " weight update" : " weight updates");
+  showBatchCounter();
   $("liveRecipe").textContent = geneName(watchedGene)+" → "+learningProteins[watchedGene]+" protein · "+alleleName(protein.allele);
   $("liveKey").textContent = (bound ? "Purple fill = binding" : "Teal + / orange − · relative size")+" · Bright edge = changed";
   $("liveBefore").textContent = log ? format(log.before) : "—";
@@ -3468,9 +3638,15 @@ function showBirth() {
     <small id="donorNote"></small><div id="originRows"></div><div class="readout" id="productDetail"></div>`;
   $("donorNote").textContent = donor ? "Parent "+donor+" donated compatible proteins. New sites start fresh." :
     "Genes only. The child made its own proteins.";
+  if (line.batch) {
+    const {count,size} = line.batch;
+    $("donorNote").append(" Batch counter"+(donor ? " from "+donor : "")+" at birth · "+
+      count+" of "+size+" counted. Next batch · "+genes.batch+".");
+  }
   const bands = $("geneOrigins");
   for (const key of Object.keys(child.genes)) {
     const button = document.createElement("button");
+    if (!line.origins[key]) continue;
     const origin = line.origins[key], mutation = origin==="mutation";
     const side = mutation ? line.mutationSources?.[key] : origin;
     button.className = mutation ? "mutant" : side==="A" ? "sideA" : "sideB";
@@ -3575,6 +3751,16 @@ function openWatch(birth=false) {
 }
 
 function connectNeuronWatch() {
+  $("setOneBatch").onclick=()=>{
+    if (!canEditBatch() || !watched || watched!==tissue.grid[watched.site] || !$("oneBatch").reportValidity()) return;
+    const size = $("oneBatch").valueAsNumber;
+    if (size===watched.genes.batch) return;
+    watched.edits ??= {};
+    watched.edits.batch = watched.genes.batch;
+    watched.genes.batch = size;
+    if (!watched.proteins.batch.count) watched.proteins.batch.start(size);
+    showBatchCounter();
+  };
   function followOneNeuron() {
     const fromLesson = lessonFrame && liveNeuron(lessonFrame.selected);
     const protein = lessonFrame?.protein;
@@ -3719,7 +3905,7 @@ function refreshImageOrText() {
     shownUpdate = before;
     prediction = result;
     $("predTitle").textContent = "Training #" + (index+1);
-    $("stageHint").textContent = isText() ? "The answer comes right after these 12 characters." : "This is the last image from the training step.";
+    $("stageHint").textContent = isText() ? "The answer comes right after these 12 characters." : "This is the latest training image.";
     if (selected?.role==="output") selected = tissue.outputs[result.guess];
   } else if (inspectingTest()) {
     const {source,first} = dataSets.Test;
@@ -3754,7 +3940,7 @@ function refreshScores() {
   $("epoch").textContent = "Passes · " + epoch;
   const completed = epoch && !cursor ? training.length : cursor;
   $("progress").firstChild.style.width = percent(completed / training.length);
-  $("batch").textContent = completed.toLocaleString() + " of " + training.length.toLocaleString() + (isChess() ? " boards" : isText() ? " characters" : " images") + " · " + tissue.settings.batch + " per update";
+  $("batch").textContent = completed.toLocaleString() + " of " + training.length.toLocaleString() + (isChess() ? " boards" : isText() ? " characters" : " images");
   showRunState();
   $("population").textContent = tissue.hidden.length.toLocaleString()+" hidden neurons";
 
@@ -3767,9 +3953,9 @@ function measure() {
     const subset=validation.slice(0,96);
     const sample=tissue.evaluate(training.slice(0,96));
     const check=tissue.evaluate(subset);
-    const record={epoch,updates:tissue.updates,train:sample.accuracy,trainLoss:sample.loss,
+    const record={epoch,updates:tissue.completedGroups,train:sample.accuracy,trainLoss:sample.loss,
       validation:check.accuracy,loss:check.loss,matched:check.matched/subset.length,checked:subset.length};
-    if (history.at(-1)?.updates===tissue.updates) history.pop();
+    if (history.at(-1)?.updates===tissue.completedGroups) history.pop();
     history.push(record);
     if (history.length>100) history.shift();
     return;
@@ -3778,7 +3964,7 @@ function measure() {
   const check = tissue.evaluate(validation);
   const record = {epoch, train: train.accuracy, trainLoss: train.loss, validation: check.accuracy, loss: check.loss};
   if (isText()) {
-    record.updates = tissue.updates;
+    record.updates = tissue.completedGroups;
     if (history.at(-1)?.updates === record.updates) history.pop();
   } else if (history.at(-1)?.epoch === epoch) history.pop();
   history.push(record);
@@ -3840,7 +4026,7 @@ function changePopulation(prune, grow) {
   message(isGuided() ? summary.join(" · ") : "");
 }
 
-// The manual controls and the demo share the same shuffle, forward pass and gradient updates.
+// Manual controls and demos use the same example order and learning rule for each task.
 // A paused run may have accumulated part of a batch. Finish it before starting the next one.
 function learnNextExample() {
   if (!cursor) {
@@ -3855,28 +4041,44 @@ function learnNextExample() {
   }
   const index = isChess() ? cursor : sequence[cursor];
   const sample = training[index];
+  // Groups schedule the display and growth. Only a neuron's own Batch
+  // counter may release its accumulated gradients, including across passes.
   if (cursor%tissue.settings.batch===0) sampleProtein(false);
-  const result = tissue.learnFromExample(sample);
-  const count = cursor % tissue.settings.batch + 1;
+  const changes = isChess() ? null : new Map();
+  const result = tissue.learnFromExample(sample,changes);
   cursor++;
-  const updated = count === tissue.settings.batch || cursor === training.length;
-  const before = updated ? recordBatch(count) : null;
-  if (updated) {
-    tissue.applyGradients(count);
+  const groupDone = cursor % tissue.settings.batch === 0 || cursor === training.length;
+  const before = changes?.size ? changes : null;
+  if (groupDone) {
+    tissue.completedGroups++;
     sampleProtein(true);
   }
   if (cursor === training.length) {
     cursor = 0;
     epoch++;
   }
-  return {sample,index,result,updated,before};
+  return {sample,index,result,groupDone,before};
 }
 
 function streamingText() {
-  return isText() && ($("ordered").checked || (transformerGuide && !transformerGuide.finished && !tissue.updates));
+  return isText() && ($("ordered").checked || (transformerGuide && !transformerGuide.finished && !tissue.completedGroups));
 }
 
-function advanceBatch(oneCharacter=false) {
+// Only include sites whose own counter released an update on this example.
+function describeWeightChanges(changes) {
+  let neurons=0, wires=0, total=0;
+  for (const site of changes.keys()) {
+    if (site.gene==="biasGene") neurons++;
+    if (site.gene==="weightGene") {
+      wires++;
+      total+=Math.abs(site.change);
+    }
+  }
+  const count = neurons.toLocaleString()+(neurons===1 ? " neuron updated" : " neurons updated");
+  return wires ? count+" · average weight change "+(total/wires).toPrecision(3) : count;
+}
+
+function advanceBatch(oneExample=false) {
   if (inspectingTest()) $("watch").value = "train";
   clearPrunePreview();
   $("testReport").textContent = "";
@@ -3892,14 +4094,12 @@ function advanceBatch(oneCharacter=false) {
     correct += Number(image.result.guess===image.sample.label);
     loss += image.result.loss;
     count++;
-  } while (!image.updated && !oneCharacter);
+  } while (!image.groupDone && !oneExample);
   trainingEvent = "Last step · " + correct + "/" + count + " correct · average loss " + (loss/count).toFixed(3);
-  let total = 0;
-  for (const cell of tissue.cells) for (const d of cell.dendrites) total += Math.abs(d.change);
-  if (tissue.links) trainingEvent += " · average weight change " + (total/tissue.links).toPrecision(3);
-  if (oneCharacter || count<tissue.settings.batch && cursor) {
-    trainingEvent = "Character "+(image.index+1)+" · loss "+image.result.loss.toFixed(3)+
-      (image.updated ? " · weights updated" : " · learning from this group");
+  if (!oneExample && image.before) trainingEvent += " · last example · "+describeWeightChanges(image.before);
+  if (oneExample) {
+    trainingEvent = (isText() ? "Character " : "Image ")+(image.index+1)+" · loss "+image.result.loss.toFixed(3)+
+      (image.before ? " · "+describeWeightChanges(image.before) : " · collecting errors");
   }
   // Keep the final prediction intact while evaluation uses the same cells.
   lastBatchExample = image;
@@ -3919,8 +4119,8 @@ function setRunning(play) {
   if (play && isChess()) {
     if (chessExam) { cancelExam(); refresh(); }
     finishGame();
-    boardsAtPaint=tissue.outputs[0].lessons;
   }
+  if (play) groupsAtPaint=tissue.completedGroups;
   if (play && transformerGuide?.finished) endTransformerGuide();
   if (play && needsNeurons()) return;
   if (play && $("cycleTrain").checked && $("until").value==="goal" && !$("goal").reportValidity()) return;
@@ -3928,7 +4128,8 @@ function setRunning(play) {
   stopTrace();
   const wasRunning=running;
   running = play;
-  if (!play && wasRunning && isChess() && history.length) refresh();
+  if (!$("livePanel").hidden) showBatchCounter();
+  if (!play && wasRunning && history.length && (isChess() || groupsAtPaint!==tissue.completedGroups)) refresh();
   if (play) {
     if (editing) editCells(false);
     lastTick = -Infinity;
@@ -3947,8 +4148,41 @@ const speeds = [
   {label:"5 images / s", layer:800, delay:200},
   {label:"10 images / s", layer:750, delay:100},
   {label:"Every frame", layer:700, delay:0},
-  {label:"One group at a time", layer:240, delay:180, batch:true}
+  {label:"One batch at a time", layer:240, delay:180, batch:true}
 ];
+
+// The same display clock drives manual image, text and chess training.
+let groupsAtPaint = 0;
+function groupsPerFrame() {
+  if (streamingText()) return 1;
+  const pace = +$("pace").value;
+  return pace===9 ? 32 : pace===8 ? 8 : 1;
+}
+
+function runStepsForFrame() {
+  const train = $("cycleTrain").checked;
+  const groups = train ? groupsPerFrame() : 1;
+  if (groups===1) {
+    stepSelection({oneExample:+$("pace").value<=6});
+    groupsAtPaint = tissue.completedGroups;
+    return;
+  }
+
+  // Show the first six groups and the end of every pass. Yield between
+  // training steps so the user can pause even when redraws are far apart.
+  const nextFrame = groupsAtPaint+groups;
+  const started = performance.now();
+  do {
+    stepSelection({deferDisplay:true});
+    if (!running) return;
+    if (!cursor || tissue.completedGroups<=6 || tissue.completedGroups>=nextFrame) {
+      groupsAtPaint = tissue.completedGroups;
+      refresh();
+      if (tissue.completedGroups<6) lastTick = performance.now()+175;
+      return;
+    }
+  } while (performance.now()-started<24);
+}
 
 function speedSetting() {
   return speeds[Number($("pace").value)-1];
@@ -3960,10 +4194,15 @@ function changeSpeed() {
   if (trace || speed.follow && (isGuided() || $("cycleTrain").checked)) label = speed.layer/1000+" s / layer";
   else if (!isGuided()) {
     const delay = manualDelay();
-    label = delay ? delay/1000+" s / step" : "Full speed";
+    if ($("cycleTrain").checked && tissue) {
+      const unit = isChess() ? "board" : isText() ? "character" : "image";
+      if (delay && (+$("pace").value<=6 || streamingText())) label = delay/1000+" s / "+unit;
+      else {
+        const count = streamingText() ? 1 : groupsPerFrame()*tissue.settings.batch;
+        label = count===1 ? "Show each "+unit : "Show every "+exampleCount(count,tissue.settings.species);
+      }
+    } else label = delay ? delay/1000+" s / step" : "Full speed";
   }
-  if (isChess() && $("cycleTrain").checked && !trace && +$("pace").value>=8)
-    label=+$("pace").value===9 ? "Show every 1,024 boards" : "Show every 256 boards";
   $("paceName").textContent = label;
   $("pace").setAttribute("aria-valuetext",label);
   $("lesson").style.setProperty("--period",speed.layer+"ms");
@@ -3973,15 +4212,6 @@ function changeSpeed() {
 // Keep the values used to make the displayed prediction, even at a batch boundary.
 // This short-lived record is for the display only. A cell still owns all learned values.
 let shownExample, shownUpdate = null;
-function recordBatch(count) {
-  const before = new WeakMap();
-  for (const cell of tissue.cells) {
-    before.set(cell.bias,{value:cell.bias.value,mean:cell.bias.gradient/count});
-    for (const d of cell.dendrites) before.set(d,{value:d.value,mean:d.gradient/count});
-  }
-  return before;
-}
-
 function atPrediction(parameter) {
   return shownUpdate?.get(parameter)?.value ?? parameter.value;
 }
@@ -4127,7 +4357,7 @@ function frame(now) {
   }
   if (!trace && running && now-lastTick>=manualDelay()) {
     lastTick = now;
-    stepSelection();
+    runStepsForFrame();
     if (running && $("cycleTrain").checked && speedSetting().follow) startTrace(true);
   }
   requestAnimationFrame(frame);
@@ -4382,7 +4612,7 @@ function chessLesson(body,cell,page) {
   body.innerHTML+="<small>This example checks all pairs. Practice uses all legal pairs and a sample of illegal ones. Each group’s rule errors get weight 8 divided by the number in that group.</small>";
 }
 
-let game=null, chessExam=null, boardsAtPaint=0;
+let game=null, chessExam=null;
 function showChessBoard(board,highlight) {
   const view=$("chessBoard");
   view.replaceChildren();
@@ -4621,8 +4851,8 @@ function finishChessPass() {
 
 // One simulation step always honors the same three switches. At high speed,
 // only repainting is skipped. A step still grows once and trains one group.
-function chessStep(grow,train,prune) {
-  if (grow || prune) changePopulation(prune,grow);
+function chessStep(grow,train,prune,oneExample) {
+  if ((grow || prune) && startsStep(train)) changePopulation(prune,grow);
   if (!train) {
     trainingEvent="";
     return;
@@ -4630,28 +4860,10 @@ function chessStep(grow,train,prune) {
   if (inspectingTest()) $("watch").value="train";
   clearPrunePreview();
   $("testReport").textContent="";
-  do { lastBatchExample=learnNextExample(); } while (!lastBatchExample.updated);
+  do { lastBatchExample=learnNextExample(); } while (!oneExample && !lastBatchExample.groupDone);
   const {teacherLoss,rulesLoss}=lastBatchExample.result;
   trainingEvent="Last practice board · Stockfish loss "+concise(teacherLoss)+" · rules loss "+concise(rulesLoss);
-  if (!cursor || tissue.updates%256===0 || [32,64,128].includes(tissue.updates)) measure();
-}
-
-function runChessSteps(grow,train,prune) {
-  const fast=running && train && +$("pace").value>=8;
-  const started=performance.now();
-  do {
-    chessStep(grow,train,prune);
-    if (!cursor || tissue.updates<7) break;
-  } while (fast && performance.now()-started<24);
-  const seen=tissue.outputs[0].lessons;
-  const stride=+$("pace").value===9 ? 1024 : 256;
-  if (!fast || !cursor || tissue.updates<=6 || seen-boardsAtPaint>=stride) {
-    boardsAtPaint=seen;
-    if (!train) measure();
-    refresh();
-    if (fast && tissue.updates<6) lastTick=performance.now()+175;
-  }
-  if (running && train && !cursor && $("until").value!=="manual") finishChessPass();
+  if (!cursor || (lastBatchExample.groupDone && (tissue.completedGroups%256===0 || [32,64,128].includes(tissue.completedGroups)))) measure();
 }
 
 function connectChess() {
@@ -4674,7 +4886,7 @@ function connectChess() {
 function configureTask() {
   game=null;
   cancelExam();
-  boardsAtPaint=0;
+  groupsAtPaint=0;
   document.body.classList.remove("playing");
   document.body.classList.toggle("chessMode",isChess());
   $("chessLab").hidden=!isChess();
@@ -4722,6 +4934,7 @@ function showDataName() {
   const name = isChess() ? "Chess" : isText() ? "Tiny Shakespeare" : source.id==="Fashion" ? "Fashion MNIST" : source.name;
   const neurons = speciesNames[tissue.settings.species]+" neurons";
   $("dataName").textContent = name;
+  $("batchReadout").textContent = "Batch size · "+exampleCount(tissue.settings.batch,tissue.settings.species);
   if ($("setup").hidden) $("layerCount").value=String(tissue.settings.layers);
   $("neuronType").textContent = isChess() ? "· Stockfish" : neurons;
   $("demoTitle").textContent = isChess() ? "Chess · "+tissue.settings.layers+" hidden layer"+(tissue.settings.layers===1 ? "" : "s") : name+" · "+neurons;
@@ -4899,13 +5112,13 @@ function showTransformerProgress() {
   const latest = history.at(-1);
   const title = "Transformer · Tiny Shakespeare";
   let step,help;
-  if (!tissue.updates) {
+  if (!tissue.completedGroups) {
     step = "1 · Read 12 characters";
     help = tissue.hidden.length+" neurons in two hidden layers. Read the line from left to right. What comes next? ␣ is a space and ↵ starts a new line.";
-  } else if (tissue.updates<=256) {
+  } else if (tissue.completedGroups<=256) {
     step = "2 · Read and learn";
     help = "The network reads 12 characters and predicts the next one. It uses each mistake to change the strength of its connections.";
-  } else if (tissue.updates<=512) {
+  } else if (tissue.completedGroups<=512) {
     step = "3 · Pass on memory";
     help = run.transfers+" new neurons copied memory from a parent. The chart shows which parent passed on each gene and protein.";
     if (!run.userWatching && !run.shownBirth && latestBirth) {
@@ -4991,7 +5204,7 @@ function writeCharacters() {
   refresh();
   $("writing").hidden = false;
   $("writing").textContent = line.slice(-100);
-  $("sampleNote").textContent = "Sample at update " + tissue.updates;
+  $("sampleNote").textContent = "Sample · "+studiedExamples();
 }
 
 function validateImages(samples,minimum = 2) {
@@ -5242,11 +5455,12 @@ function previewRanges() {
   const same = tissue.settings.species===draftSpecies;
   const changed = prior && !sameRange(prior.Train,draftSets.Train);
   const saved = populations.get(draftSpecies)?.network;
-  const pending = same ? cursor%tissue.settings.batch : saved ? saved.cursor%saved.settings.batch : 0;
+  const pending = same ? tissue.cells.some(c=>c.proteins.batch.count) :
+    saved?.cells.some(c=>c.batchState?.count);
   const notes = [];
   if (changed) {
     notes.push("Training order and scores restart. Learned values stay.");
-    if (pending) notes.push(`This discards pending gradients from ${pending} examples in the unfinished batch.`);
+    if (pending) notes.push("Neurons will start fresh batches. Errors waiting in unfinished batches will be cleared.");
   }
   if (!changed) notes.push("Start empty opens blank layers for drawing.");
   if (roles.some(role=>(role!=="Test" || draftSets.useTest) && Boolean(draftSets[role].source.fashion)!==Boolean(draftSets.Train.source.fashion))) {
@@ -5309,16 +5523,8 @@ function applyDataSets(testNow,draw=false) {
     changeSpeed();
   }
   if (changed) {
-    // Start a new image order. Never apply old, unfinished gradients to the new set.
-    if (cursor%tissue.settings.batch) {
-      for (const cell of tissue.cells) {
-        cell.bias.gradient = 0;
-        if (cell.memory) for (const unit of cell.memory.units) {
-          for (const name of cell.memory.names) unit[name].gradient = 0;
-        }
-        for (const d of cell.dendrites) d.gradient = 0;
-      }
-    }
+    // Do not mix errors from two different training sets.
+    for (const cell of tissue.cells) cell.clearBatch();
     training = examplesIn(draftSets.Train);
     tissue.setTrainingExamples(training);
     dataset = draftSets.Train.source.id ?? "Custom";
@@ -5405,12 +5611,13 @@ function snapshotNetwork() {
     site:cell.site, genes:cell.genes, bias:cell.bias, age:cell.age, lessons:cell.lessons,
     proteinAlleles:Object.fromEntries(Object.values(cell.proteins).filter(p=>Object.hasOwn(learningProteins,p.gene)).map(p=>[p.gene,p.allele])),
     gradient:cell.gradient, activity:cell.activity, fitness:cell.fitness, lineage:cell.lineage, edits:cell.edits,
+    batchState:cell.proteins.batch.snapshot(),
     memory:cell.memory?.snapshot(),
     chess:cell.genes.pieceGene ? Object.fromEntries(Object.keys(chessSites).map(g=>[g,cell.proteins[g].sites])) : undefined,
     dendrites:cell.dendrites.map(({source,...weight}) => ({source:source.site,...weight}))
   }));
   const streams = Object.fromEntries(tissue.streams.map(key => [key,tissue[key].state]));
-  const save = {version:2, settings:tissue.settings, generation:tissue.generation, updates:tissue.updates, streams, cells,
+  const save = {version:2, settings:tissue.settings, generation:tissue.generation, updates:tissue.completedGroups, streams, cells,
     dataset, sampleIndex, sequence, cursor, epoch, history, rules:readRules(), selected:selected.site};
   for (const key of ["totalBorn","totalDied","totalPruned","totalReplaced"]) save[key]=tissue[key];
   save.dataSets = saveDataSets(dataSets);
@@ -5488,6 +5695,8 @@ function restoreNetwork(saved, images) {
   const last = settings.layers + 1;
   for (const record of saved.cells) {
     const {site,genes} = record;
+    genes.batch ??= settings.batch;
+    requireValid(Number.isInteger(genes.batch) && genes.batch>=1 && genes.batch<=100);
     requireValid(Number.isInteger(site) && site >= AREA && site < network.grid.length && !network.grid[site]);
     // A legacy weight used a unit response. Preserve that exact behavior.
     const voting = network.chess && site>=last*AREA;
@@ -5521,6 +5730,9 @@ function restoreNetwork(saved, images) {
       cell[key] = record[key];
     }
     cell.bias = restoreParameter(record.bias,genes,"biasGene");
+    cell.proteins.batch.restore(record.batchState ?? {
+      size:settings.batch,count:(saved.cursor ?? 0)%settings.batch,lastSize:cell.bias.steps ? settings.batch : 0
+    });
     cell.fresh = false;
     network.grid[site] = cell;
   }
@@ -5547,8 +5759,8 @@ function restoreNetwork(saved, images) {
   }
   network.connect();
   requireValid(network.outputs.length === (network.chess ? 1 : network.text ? alphabet.length : 10));
-  network.updates = saved.updates ?? network.outputs[0].bias.steps;
-  requireValid(Number.isSafeInteger(network.updates) && network.updates>=0);
+  network.completedGroups = saved.updates ?? network.outputs[0].bias.steps;
+  requireValid(Number.isSafeInteger(network.completedGroups) && network.completedGroups>=0);
   return network;
 }
 
@@ -5720,7 +5932,11 @@ function previewSettings() {
   const side=species==="chess" ? 8 : SIDE;
   $("layerCount").value=fields.layers.value;
   $("plannedType").textContent=speciesNames[species]+" neurons · "+side+" × "+side+" per layer";
-  $("batchUnit").textContent=({chess:"Boards",transformer:"Letters",image:"Images"})[species]+" per update";
+  const size=fields.batch.valueAsNumber;
+  $("batchHint").textContent=fields.batch.validity.valid ?
+    "Each starting neuron gets a Batch gene of "+size+". Its protein counts "+exampleCount(size,species)+
+    ", then the neuron uses the average error to change its own weights." :
+    "Choose a whole number from 1 to 100.";
   fields.density.disabled=$("emptyLayers").checked;
   if ($("emptyLayers").checked || fields.density.value==="0") {
     $("startingPattern").textContent="After you create the network, draw on the grid or add a row of three.";
@@ -5781,6 +5997,7 @@ function createNetwork(event) {
   if (!tissue.hidden.length) prepareDrawing(rules);
   else {
     restoreRules(rules);
+    changeSpeed();
     showRunState();
     showActivity();
     $("demoHint").textContent="Press Run to use your settings. Each demo starts fresh with its own settings.";
@@ -5795,6 +6012,12 @@ function connectNetworkSettings() {
   }
   $("new").onclick=()=>{ if ($("setup").hidden) openNetworkSettings(); else leavePanel(); };
   $("layerCount").onchange=event=>openNetworkSettings(event.target.value);
+  $("batchReadout").onclick=()=>{
+    openNetworkSettings();
+    fields.batch.focus({preventScroll:true});
+    fields.batch.scrollIntoView({block:"nearest"});
+    fields.batch.select();
+  };
   $("default").onclick=()=>{
     editedSettings.clear();
     fillSettings(defaultsFor(plannedSpecies()),fields.dataset.value);
@@ -5926,6 +6149,7 @@ function showManualControls() {
   if ($("paths").value === "off") $("paths").value = "focus";
   $("cycleTrain").checked = true;
   showRunOptions();
+  changeSpeed();
   measure();
   refresh();
   message("Manual view uses 100 validation images from the training file. Select a cell or press Trace.");
@@ -5971,7 +6195,7 @@ function showCellRules() {
   $("layerSummary").textContent = sizes.length + " layers · Input " + sizes[0] + " → " +
     sizes.slice(1,-1).map((n,i) => "L" + (i+1) + " (" + n + ")").join(" → ") + " → Output " + sizes.at(-1);
   $("structure").textContent = s.layers + " hidden layers · Radius ≤ " + s.radius +
-    " · Reach ≤ " + s.depth + " layers · ≤ " + s.budget + " dendrites · " + s.batch + " images per update · Learning rate " + s.rate;
+    " · Reach ≤ " + s.depth + " layers · ≤ " + s.budget + " dendrites · Batch size " + s.batch + " · Learning rate " + s.rate;
   function range(key,format = String) {
     const values = tissue.hidden.map(c => c.genes[key]);
     return format(Math.min(...values)) + "–" + format(Math.max(...values));
@@ -5989,7 +6213,7 @@ function showCellRules() {
     range("rate",v => v.toFixed(5)) + ", leak " + range("leak",concise) +
     ", decay " + range("decay",v => v.toExponential(2)) + ", contribution threshold " +
     range("contributionFloor",v => v.toExponential(2)) +
-    ". Weights scale with the number of live inputs. Bias starts at zero. Update after " + s.batch + " images.";
+    ". Weights scale with the number of live inputs. Bias starts at zero. The starting Batch gene is " + s.batch + ".";
   $("population").textContent = "Generation " + tissue.generation + " · " + tissue.hidden.length +
     " hidden neurons · " + tissue.links.toLocaleString() + " dendrites";
 }
@@ -6114,7 +6338,7 @@ function prepareDemo() {
   $("growthLog").textContent = "Before growth · Neurons start in "+percent(demoSettings.density)+" of the spaces, chosen at random.";
   $("training").textContent = $("validation").textContent = "—";
   $("epoch").textContent = "Not trained yet";
-  $("batch").textContent = "Train first · Test only after all updates";
+  $("batch").textContent = "Train first · Then test with learning off";
   $("progress").firstChild.style.width = "0%";
   passScores = [];
   const seed = $("demoSeed").valueAsNumber;
@@ -6216,7 +6440,7 @@ function trainOnScreen(run,byBatch) {
     run.correct = 0;
     run.loss = 0;
     describeDemo("2 · Training · Pass " + pass + " of " + demoPasses,
-      "Images are shuffled. Each guess is scored before learning. Dendrites update every " + tissue.settings.batch + " images.");
+      "Images are shuffled. Each guess is scored before learning. Each starting neuron counts " + tissue.settings.batch + " images before it changes its weights.");
   }
   const batchSize = tissue.settings.batch;
   if (cursor % batchSize === 0) $("digits").replaceChildren();
@@ -6226,17 +6450,10 @@ function trainOnScreen(run,byBatch) {
     const {sample,result,index} = image;
     run.correct += Number(result.guess === sample.label);
     run.loss += result.loss;
-    if (image.updated) {
-      run.updates++;
-      let totalChange = 0;
-      for (const cell of tissue.cells) {
-        for (const dendrite of cell.dendrites) totalChange += Math.abs(dendrite.change);
-      }
-      run.meanChange = totalChange / Math.max(1,tissue.links);
-    }
-    if (!byBatch || image.updated) displayImage(sample,result,"Training",index,image.before);
+    if (image.groupDone) run.updates++;
+    if (!byBatch || image.groupDone) displayImage(sample,result,"Training",index,image.before);
     appendDigit(sample,result,index,false);
-  } while (byBatch && !image.updated);
+  } while (byBatch && !image.groupDone);
 
   const seen = cursor || training.length;
   const accuracy = run.correct / seen;
@@ -6246,13 +6463,11 @@ function trainOnScreen(run,byBatch) {
   $("epoch").textContent = "Pass " + pass + " / " + demoPasses;
   $("progress").firstChild.style.width = percent(seen/training.length);
   $("batch").textContent = run.correct + "/" + seen + " correct · Mean loss " + (run.loss / seen).toFixed(3);
-  $("streamHint").textContent = "Guess below each image · orange = mistake";
-  const batchStatus = image.updated ? "Weights changed · votes show the prediction before learning" :
-    "Learning from image " + (seen % batchSize) + " of " + batchSize + " in this group";
-  $("stageHint").textContent = batchStatus + (run.updates ?
-    " · Average weight change " + run.meanChange.toPrecision(3) : "");
+  $("streamHint").textContent = "Prediction before learning · orange = mistake";
+  $("stageHint").textContent = image.before ? describeWeightChanges(image.before) :
+    "Collecting errors · image " + ((seen-1) % batchSize + 1) + " of " + batchSize + " in this batch";
   $("demoNumbers").hidden = false;
-  $("demoNumbers").textContent = seen + "/" + training.length + " images · Updates " + run.updates +
+  $("demoNumbers").textContent = seen + "/" + training.length + " images · Steps " + run.updates +
     " · Actual " + image.sample.label + " · Guess " + image.result.guess;
   if (!cursor && epoch <= 3) run.stage = "regrow";
   if (epoch === demoPasses) run.stage = "freeze";
@@ -6273,7 +6488,7 @@ function startTest(run) {
   $("epoch").textContent = "Learning off";
   describeDemo("3 · Testing with learning off",
     "Each image comes from the separate MNIST test files. Only forward predictions run. Orange marks every mistake.",
-    run.updates + " training updates complete · checking that weights stay fixed");
+    run.updates + " training steps complete · checking that weights stay fixed");
 }
 
 function testOneImage(run) {
@@ -6308,7 +6523,7 @@ function finishDemo(run) {
   describeDemo("Test complete · " + run.testCorrect + " of " + run.tested + " correct",
     unchanged ? "Verified that all weights, biases and cell learning state stayed unchanged throughout the test." :
       "Warning — the network changed during testing. Discard this score.",
-    run.updates + " training updates · " + (run.tested-run.testCorrect) + " mistakes · seed " + tissue.settings.seed);
+    run.updates + " training steps · " + (run.tested-run.testCorrect) + " mistakes · seed " + tissue.settings.seed);
 }
 
 // A lesson follows a single real prediction, even across new batches and births.
@@ -6330,7 +6545,7 @@ function captureLesson() {
     tissue:copy, original:grid.slice(), selected:copy.grid[selected.site],
     prediction, shownExample, shownUpdate:updates, protect:$("protect").checked,
     test:Boolean(game) || inspectingTest() || (isGuided() && $("phase").dataset.state==="Test"),
-    generation:tissue.generation, updates:tissue.updates, cursor, network:tissue
+    generation:tissue.generation, updates:tissue.completedGroups, cursor, network:tissue
   };
 }
 
@@ -6548,6 +6763,7 @@ function geneName(key) {
 }
 
 const geneKey = {
+  batch:["Batch","Batch counter","Counts training examples. When full, this neuron averages its stored errors, changes its weights and starts counting again."],
   pieceGene:["Piece","Piece query","Learns one number for each starting piece and for an empty square."],
   offsetGene:["Offset","Move key","Learns a key for each distance forward or back and sideways, relative to the player."],
   landingGene:["Landing","Landing value","Learns how the piece on the destination changes a move’s score."],
@@ -6582,7 +6798,7 @@ const geneKey = {
 const chromosomes = [
   ["Growth","#67ddc7",["birth","isolation","crowding","mutation"]],
   ["Wiring","#87bfff",["radius","depth","budget"]],
-  ["Signal","#efbe72",["rate","leak","decay"]],
+  ["Signal","#efbe72",["rate","leak","decay","batch"]],
   ["Survival","#fd93ac",["immunity","activityFloor","gradientFloor","weightFloor","contributionFloor"]],
   ["Chess","#9cceff",Object.keys(chessSites)],
   ["Time","#bfa7ff",["span","taps","retention","temperature"]],
@@ -6629,8 +6845,9 @@ function drawChromosomes(root,genes,cell=null,inspectProtein=null) {
         const allele = coding ? alleleName(genes[key]) : formatMath(genes[key]);
         caption.innerHTML = `<b>${geneName(key)} → ${product} protein</b>
           <div>${action}</div><small>Allele ${allele}${origin}${edit}</small>`;
-        if (cell && !coding) caption.append(" · Setting "+formatMath(cell.proteins[key].state));
-        if (cell && (group==="Time" || (coding && !["weightGene","biasGene"].includes(key))) && cell.layer!==1)
+        if (cell && key==="batch") caption.append(" · "+batchProgress(cell));
+        else if (cell && !coding) caption.append(" · Setting "+formatMath(cell.proteins[key].state));
+        if (cell?.genes.span && (group==="Time" || (coding && !["weightGene","biasGene"].includes(key))) && cell.layer!==1)
           caption.append(" Active in layer 1.");
         if (coding && inspectProtein) {
           const inspect = document.createElement("button");
@@ -6752,7 +6969,7 @@ function renderSpeciesChart(root) {
           keyGene:"One site per character. Its learned match with the query helps decide how much of the value comes through."
         };
         $("geneProduct").innerHTML = "<b>"+geneName(gene)+" → "+learningProteins[gene]+" protein</b><p>"+(text[gene] ?? geneKey[gene][2])+"</p>"+
-          "<small>Slow ×0.8 · Standard ×1 · Fast ×1.2. These alleles set the rate of binding or learning. Each icon represents one protein. Open Genes & proteins for live states.</small>";
+          "<small>Slow ×0.8 · Standard ×1 · Fast ×1.2. These alleles set the rate of binding or learning. Each icon represents one protein. Open Neuron → Live protein to see it change.</small>";
         for (const [i,node] of Array.from(models.children).entries()) node.setAttribute("aria-pressed",node.dataset.coding===gene);
       };
       for (const gene of learningGenes(species)) root.querySelector('[data-gene="'+gene+'"]').addEventListener("click",()=>describe(gene));
@@ -6817,6 +7034,8 @@ function genomeLesson(body) {
   }
   const title = cell.role==="output" ? "Output" : line ? "Born in round "+line.generation : "Present at the start";
   body.innerHTML = `<small>${speciesNames[tissue.settings.species]} neuron · ${title}</small>
+    <div class="readout">Batch gene ${cell.genes.batch} → Batch counter protein · ${batchProgress(cell)}<br>
+      <small>At ${cell.proteins.batch.state}, this neuron averages the errors it saved and changes its weights.</small></div>
     <div class="genomeTabs"><button id="showProteins">Gene → Protein</button>
       <button id="showGenes">All ${Object.keys(cell.genes).length} genes</button></div>
     <section id="genePanel">
@@ -7160,8 +7379,8 @@ function proteinEditor(panel,site,index=0) {
   const field = binding ? "bound" : "value";
   entry.innerHTML = '<summary>Modify a site</summary>';
   panel.append(entry);
-  if (running || chessExam || game || inspectingTest() || cursor%tissue.settings.batch) {
-    entry.append("Pause just after a weight update and select the neuron again to edit it. Test examples are read-only.");
+  if (running || chessExam || game || inspectingTest() || lessonFrame.selected.proteins.batch.count) {
+    entry.append("Pause when this neuron's Batch counter is empty and select it again to edit a site. Tests are read-only.");
     return;
   }
   const input = document.createElement("input");
@@ -7193,7 +7412,7 @@ function proteinEditor(panel,site,index=0) {
     const cell = liveNeuron(lessonFrame.selected);
     const target = cell?.proteins[site.gene].sites[index];
     if (!target || running || game || chessExam || tissue!==lessonFrame.network || cursor!==lessonFrame.cursor ||
-        tissue.generation!==lessonFrame.generation || tissue.updates!==lessonFrame.updates ||
+        tissue.generation!==lessonFrame.generation || tissue.completedGroups!==lessonFrame.updates ||
         target[field]!==site[field] || inspectingTest()) {
       hint.textContent = "The network changed. Pause and select the neuron again to edit it.";
       return;
@@ -7644,7 +7863,7 @@ function weightLesson(body) {
     <p>${gradient ? `A ${gradient>0?"positive":"negative"} slope suggests a small ${gradient>0?"decrease":"increase"} in weight. A large step can overshoot.` :
       "The slope is zero here. Try a different dendrite or another example."} This experiment leaves the network unchanged.</p>
     <details><summary>How this dendrite learns in a real batch</summary>
-      <p>During training the cell averages up to ${tissue.settings.batch} gradients, clips the average to [−1, 1] and uses Adam. Its recent gradients and their squares influence the next step. One image can disagree with the batch.</p>
+      <p>During training this cell averages ${batch ? selected.proteins.batch.lastSize : selected.proteins.batch.state} gradients, clips the average to [−1, 1] and uses Adam. Its recent gradients and their squares influence the next step. One image can disagree with the batch.</p>
       ${equation(batch?"Batch that just finished":"Training history",update)}
       <p>After ${edge.steps} updates, moving averages m = ${formatMath(edge.momentum)}, v = ${formatMath(edge.variance)}. Divide by 1 − 0.9ᵗ and 1 − 0.999ᵗ respectively to correct for starting at zero, where t is the update count.</p>
       ${equation("Adam step with corrected averages and decay",`Δw = −${formatMath(selected.genes.rate*(edge.response ?? selected.proteins.weightGene.allele))} × m̂ / (√v̂ + 10⁻⁸) − ${formatMath(selected.genes.decay)} × w`)}
@@ -7911,10 +8130,7 @@ function showActivity() {
     !tissue.outputs.some(c=>c.dendrites.length) ? "No output wires yet. Grow nearer the output layer." :
     $("paths").value==="new" ? "New wiring shows the strongest new dendrite per receiver." : "";
   $("activeData").textContent = "Train · " + describeSet(dataSets.Train) + "   /   Validate · " + describeSet(dataSets.Valid);
-  const updates = tissue.updates;
-  const seen = tissue.outputs[0].lessons;
-  const item = isChess() ? "board" : isText() ? "character" : "image";
-  $("stepTotals").textContent = `Growth round ${tissue.generation.toLocaleString()}  ·  ${seen.toLocaleString()} ${item}${seen===1 ? "" : "s"} studied  ·  ${updateCount(updates)}`;
+  $("stepTotals").textContent = "Growth round "+tissue.generation.toLocaleString()+" · "+studiedExamples();
   $("learningEvent").textContent = [trainingEvent,hint].filter(Boolean).join(" · ");
 }
 
@@ -7948,29 +8164,38 @@ function restoreRules(rules) {
   showRunOptions();
 }
 
-// Every manual action runs on the same clock. Read the switches again on every step.
+// Slow playback draws each example inside a step. Repainting never adds a
+// growth round. In book order, each character is a step of its own.
+function startsStep(train) {
+  return !train || streamingText() || cursor % tissue.settings.batch===0;
+}
+
 function stepSelection({grow = $("cycleGrow").checked, train = $("cycleTrain").checked,
-                        prune = $("cyclePrune").checked} = {}) {
+                        prune = $("cyclePrune").checked, oneExample = false, deferDisplay = false} = {}) {
   if (needsNeurons()) return;
   if (transformerGuide?.finished) endTransformerGuide();
   if (editing) editCells(false);
   if (isChess()) {
     finishGame();
     if (chessExam) cancelExam();
-    return runChessSteps(grow,train,prune);
+    chessStep(grow,train,prune,oneExample);
+    if (!train) measure();
+    if (!deferDisplay) refresh();
+    if (running && train && !cursor && $("until").value!=="manual") finishChessPass();
+    return;
   }
-  if (prune || grow) changePopulation(prune,grow);
+  if ((prune || grow) && startsStep(train)) changePopulation(prune,grow);
   if (train) {
-    advanceBatch(streamingText());
+    advanceBatch(oneExample || streamingText());
     // Score at the end of a pass and along the way for long text passages.
-    const checkText = isText() && cursor%tissue.settings.batch===0 && tissue.updates%32===0;
+    const checkText = isText() && cursor%tissue.settings.batch===0 && tissue.completedGroups%32===0;
     if (!cursor || checkText) measure();
   } else if (grow || prune) {
     trainingEvent = "";
     measure();
   }
   if (transformerGuide && train) {
-    if (tissue.updates===1) changeSpeed();
+    if (tissue.completedGroups===1) changeSpeed();
     showTransformerProgress();
     if (!cursor && !transformerGuide.finished) return finishTransformerDemo();
   }
@@ -7992,7 +8217,7 @@ function stepSelection({grow = $("cycleGrow").checked, train = $("cycleTrain").c
       }
     }
   }
-  refresh();
+  if (!deferDisplay || !running) refresh();
 }
 
 function manualDelay() {
@@ -8172,7 +8397,7 @@ function connectControls() {
     const s = tissue.settings;
     $("activeRules").textContent = s.layers+" hidden layers · "+tissue.outputs.length+
       " outputs · reach of "+s.radius+" squares and "+s.depth+" layers · up to "+s.budget+
-      " inputs per neuron · "+s.batch+" examples per update · learning rate "+s.rate+
+      " inputs per neuron · Batch size "+s.batch+" · learning rate "+s.rate+
       (s.autonomous ? " · individual wiring and learning genes" : " · uniform wiring limits and rate")+
       (isText() ? ". First-layer neurons read earlier characters." : "");
     showPanel("rules");
