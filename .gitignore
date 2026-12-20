@@ -102,3 +102,11 @@ title="*
 # Uncomment if you want to exclude these from git:
 # June 2023 screen shots/
 # neuro life sim movies and images/
+
+# The public film and its player live together.
+!/film/NeuroSim-60s.mp4
+
+# Personal experiments, desktop recordings and saved browser networks
+/old_code/local/
+/old_code/python/saved_states/
+/NeuroSim-*.json
